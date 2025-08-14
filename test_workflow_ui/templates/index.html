@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作流可视化编辑器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <i class="fas fa-project-diagram header-icon"></i>
+            <h1>工作流可视化编辑器</h1>
+        </div>
+        <div class="header-controls">
+            <div class="workflow-selector-group">
+                <i class="fas fa-list-alt selector-icon"></i>
+                <label for="workflow-selector">当前工作流:</label>
+                <select id="workflow-selector"></select>
+            </div>
+            <div class="action-buttons">
+                <input type="file" id="load-workflow-input" style="display: none;" accept=".json,.shortcut">
+                <button id="load-btn" class="action-btn">
+                    <i class="fas fa-folder-open"></i>
+                    <span>加载工作流</span>
+                </button>
+                <button id="save-btn" class="action-btn">
+                    <i class="fas fa-save"></i>
+                    <span>保存工作流</span>
+                </button>
+                <button id="export-shortcut-btn" class="action-btn">
+                    <i class="fas fa-download"></i>
+                    <span>导出快捷指令</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+<main>
+    <div id="main-container" class="main-container">
+        <div id="toolbox-container" class="toolbox"></div>
+        <div class="resize-handle" id="resize-handle"></div>
+        <div id="workflow-container">
+            <svg id="workflow-canvas"></svg>
+        </div>
+    </div>
+    
+    <div id="node-detail-panel" class="hidden">
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="panel-icon"></span>
+                <h3 id="node-detail-title"></h3>
+            </div>
+            <div class="panel-header-controls">
+                <button id="save-node-details-btn" title="保存对此节点的更改" class="mini-save-btn">
+                    <i class="fas fa-save"></i>
+                    <span>保存</span>
+                </button>
+                <button id="close-detail-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div id="node-type-info"></div>
+            <div id="node-description"></div>
+            <div id="node-params"></div>
+        </div>
+    </div>
+
+    <div id="ai-dialog-panel" class="hidden">
+        <div class="ai-dialog-header">
+            <div class="ai-dialog-title">
+                <i class="fas fa-robot ai-icon"></i>
+                <h3>AI 分析助手</h3>
+            </div>
+            <button id="close-ai-dialog-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="ai-dialog-body" id="ai-dialog-content"></div>
+        <div class="ai-suggested-questions">
+            <div class="suggested-questions-header">
+                <i class="fas fa-lightbulb suggestion-icon"></i>
+                <span>快速问题</span>
+            </div>
+            <div class="suggested-questions-list">
+                <button class="suggested-question" data-question="该指令实现了什么功能？">
+                    <i class="fas fa-question-circle"></i>
+                    <span>该指令实现了什么功能？</span>
+                </button>
+                <button class="suggested-question" data-question="该节点的作用是什么？">
+                    <i class="fas fa-info-circle"></i>
+                    <span>该节点的作用是什么？</span>
+                </button>
+            </div>
+        </div>
+        <div class="ai-input-container">
+            <div class="ai-input-wrapper">
+                <textarea class="ai-input" id="ai-input" placeholder="输入您的问题或分析需求..."></textarea>
+            </div>
+            <button class="ai-submit-btn" id="ai-submit-btn">
+                <i class="fas fa-paper-plane"></i>
+                <span>发送</span>
+            </button>
+        </div>
+    </div>
+</main>
+    
+    <div id="tooltip" class="hidden"></div>
+    
+    <script src="{{ url_for('static', filename='js/toolbox.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/workflow_new.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/connection_editor.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                if (typeof initNodeConnectionEditor === 'function') {
+                    initNodeConnectionEditor();
+                }
+            }, 500);
+
+            // 绑定预选问题点击事件
+            d3.selectAll('.suggested-question').on('click', function() {
+                const question = d3.select(this).attr('data-question');
+                d3.select('#ai-input').property('value', question);
+                d3.select('#ai-submit-btn').node().click();
+            });
+
+            // 导出为快捷指令按钮事件
+            const exportBtn = document.getElementById('export-shortcut-btn');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', function() {
+                    if (!workflowData) {
+                        alert("没有可导出的工作流数据。");
+                        return;
+                    }
+                    try {
+                        const externalData = convertInternalToExternal(workflowData);
+                        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(externalData, null, 2));
+                        const downloadAnchorNode = document.createElement('a');
+                        downloadAnchorNode.setAttribute("href",     dataStr);
+                        const filename = (currentWorkflowFilename || 'workflow').replace(/\.json$/, '');
+                        downloadAnchorNode.setAttribute("download", filename + ".shortcut.json");
+                        document.body.appendChild(downloadAnchorNode); // required for firefox
+                        downloadAnchorNode.click();
+                        downloadAnchorNode.remove();
+                        alert("已开始下载快捷指令文件。请手动将文件名后缀从 .shortcut.json 修改为 .shortcut。");
+                    } catch (error) {
+                        console.error("导出为快捷指令失败:", error);
+                        alert("导出失败: " + error.message);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

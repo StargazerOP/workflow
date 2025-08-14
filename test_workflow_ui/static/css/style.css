@@ -1,0 +1,1680 @@
+/* ==========================================================================
+   1. 全局样式 & CSS变量
+   ========================================================================== */
+
+:root {
+    /* 颜色 */
+    --background-color: #FFFFFF; /* 背景色 */
+    --canvas-bg: #f2f4f7; /* Dify的工作流画布背景色 */
+    --header-bg: #FFFFFF; /* 头部背景色 */
+    --panel-bg: #FFFFFF; /* 面板背景色 */
+    --toolbox-bg: #FFFFFF; /* 工具箱背景色 */
+    --text-primary: #333333; /* 主要文本颜色 */
+    --text-secondary: #555555; /* 次要文本颜色 */
+    --text-muted: #888888; /* 弱化文本颜色 */
+    --text-accent: #155aef; /* Dify的强调文本颜色 */
+    --text-success: #22c55e; /* Dify的成功状态颜色 */
+    --text-destructive: #ef4444; /* Dify的失败状态颜色 */
+    --text-warning-secondary: #f59e0b; /* Dify的警告状态颜色 */
+
+    /* 主要 & 强调颜色 */
+    --color-primary: #2970FF; /* 主要颜色 */
+    --color-primary-dark: #155aef; /* 深色主要颜色 */
+    --color-accent: #2970FF; /* 强调颜色，与Dify的高亮颜色对齐 */
+    --color-accent-glow: rgba(21, 90, 239, 0.3); /* Dify的高亮光晕效果 */
+
+    /* 连接线颜色 */
+    --link-default: #6c757d; /* 默认连接线颜色 */
+    --link-true: #22c55e; /* 真分支颜色（成功） */
+    --link-false: #ef4444; /* 假分支颜色（失败） */
+    --link-parallel: #2970FF; /* 并行分支颜色 */
+    --link-loop: #8b5cf6; /* 循环连接颜色，灵感来自Dify */
+
+    /* 节点颜色 */
+    --node-stroke: #ffffff; /* Dify的工作流区块边框颜色 */
+    --node-default-bg: #FCFCFD; /* Dify的工作流区块背景色 */
+    --node-shadow: 0 2px 4px rgba(9, 9, 11, 0.04); /* Dify的阴影-2 */
+    --node-shadow-hover: 0 4px 8px rgba(9, 9, 11, 0.05); /* Dify的阴影-10 */
+    --node-shadow-color: rgba(9, 9, 11, 0.05); /* 阴影颜色 */
+    --param-box-fill: rgb(243,244,248); /* 参数框填充色 */
+    --param-box-stroke: rgba(21, 90, 239, 0.4); /* 参数框边框色 */
+    --desc-box-fill: rgb(243,244,248); /* 描述框填充色  */
+    --desc-box-stroke: rgba(133, 133, 173, 0.4); /* 描述框边框色 */
+
+    /* 状态边框颜色 */
+    --border-state-accent-solid: #2970FF; /* 运行中状态 */
+    --border-state-success-solid: #22c55e; /* 成功状态 */
+    --border-state-destructive-solid: #ef4444; /* 失败状态 */
+    --border-state-warning-solid: #f59e0b; /* 异常状态 */
+    --border-highlight: rgba(21, 90, 239, 0.14); /* Dify的工作流高亮边框颜色 */
+
+    /* 尺寸 & 间距 */
+    --node-width: 330px; /* 节点宽度 */
+    --node-height: 60px; /* 节点高度 */
+    --condition-node-height: 80px; /* 条件节点高度 */
+    --node-radius: 15px; /* Dify的圆角（15px） */
+    --box-width: 310px; /* 框宽度 */
+    
+    /* 现代化间距系统 - 参考 Coze Studio */
+    --spacing-xs: 4px;   /* 最小间距 */
+    --spacing-sm: 8px;   /* 小间距 */
+    --spacing-md: 12px;  /* 中等间距 */
+    --spacing-lg: 16px;  /* 大间距 */
+    --spacing-xl: 20px;  /* 超大间距 */
+    
+    /* 节点内边距 */
+    --node-padding: 16px; /* 节点内边距 */
+    --node-header-spacing: 12px; /* 标题与内容间距 */
+    --node-content-spacing: 8px; /* 内容区域间距 */
+    --param-spacing: 4px; /* 参数项间距 */
+
+    /* 效果 */
+    --node-shadow: 0 2px 4px var(--node-shadow-color); /* 节点阴影 */
+    --panel-shadow: 0 4px 15px rgba(9, 9, 11, 0.05); /* 面板阴影 */
+    --highlight-glow: 0 0 8px var(--color-accent-glow); /* 高亮光晕效果 */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Roboto', 'Microsoft YaHei', Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--background-color);
+    overflow: hidden; /* 防止body出现滚动条 */
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    font-size: 0.9rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.main-container {
+    display: flex;
+    height: calc(100vh - 80px);
+    width: 100%;
+    position: relative;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   2. 头部 & 控件
+   ========================================================================== */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background-color: var(--header-bg);
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: var(--panel-shadow);
+    position: relative;
+    z-index: 10;
+    height: 70px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-icon {
+    font-size: 1.8rem;
+    color: var(--color-primary);
+    margin-right: 8px;
+}
+
+header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.workflow-selector-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.selector-icon {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.header-controls label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+    border: none;
+    cursor: pointer;
+}
+
+.action-btn i {
+    font-size: 0.9rem;
+}
+
+#workflow-selector {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding: 8px 36px 8px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background-color: #FCFCFD;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23333333' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 0.8em;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    min-width: 150px;
+}
+
+#workflow-selector:hover {
+    border-color: var(--color-primary);
+    background-color: #FFFFFF;
+}
+
+#workflow-selector:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--border-highlight);
+}
+
+#save-btn, #load-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+}
+
+#save-btn {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+#load-btn {
+    background-color: #22c55e;
+    color: white;
+}
+
+#save-btn:hover, #load-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+#save-btn:hover {
+    background-color: var(--color-primary-dark);
+}
+
+#load-btn:hover {
+    background-color: #16a34a;
+}
+
+#save-btn:active, #load-btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   3. 主画布 & 工作流容器
+   ========================================================================== */
+
+/* 主画布 & 工作流容器 */
+#workflow-container {
+    flex: 1;
+    overflow: auto;
+    min-width: 300px;
+    margin: 0;
+}
+
+#workflow-canvas {
+    width: 100%;
+    height: 100%;
+    /* 点阵背景样式 */
+    --dot-bg: rgb(243,244,248); /* 背景颜色 */
+    --dot-color: #cecece; /* 点阵颜色 */
+    --dot-size: 2px; /* 点阵大小 */
+    --dot-space: 20px; /* 点阵间距 */
+    background:
+        linear-gradient(90deg, var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center,
+        linear-gradient(var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center,
+        var(--dot-color);
+    background-size: var(--dot-space) var(--dot-space);
+}
+
+/* ==========================================================================
+   4. 节点样式
+   ========================================================================== */
+
+.node {
+    cursor: pointer;
+}
+
+.node-shape {
+    stroke: var(--node-stroke, #E5E7EB);
+    stroke-width: 1px;
+    fill: #FFFFFF;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
+    rx: 8px;
+    ry: 8px;
+    width: var(--node-width, 200px);
+    transition: all 0.2s ease;
+    /* 现代化边框 */
+    stroke: #E5E7EB; 
+    stroke-width: 1px; 
+}
+
+.node:hover .node-shape {
+    stroke: var(--color-accent, #2970FF);
+    stroke-width: 1px;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+    transform: translateY(-1px);
+}
+
+.node-selected .node-shape,
+.highlighted-node .node-shape {
+    stroke: var(--color-primary, #2970FF) !important;
+    stroke-width: 2px !important;
+    filter: drop-shadow(0 0 8px rgba(41, 112, 255, 0.2));
+}
+
+.start-node .node-shape, .end-node .node-shape {
+    rx: 20px;
+    ry: 20px;
+}
+
+.node text {
+    font-family: 'Inter', 'PingFang SC', Arial, sans-serif;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: var(--text-primary, #333);
+    pointer-events: none;
+}
+
+.node-name {
+    font-weight: 600;
+    font-size: 14px;
+    text-anchor: start;
+    text-transform: uppercase;
+    /* 现代化间距 */
+    margin-bottom: var(--node-header-spacing, 12px);
+    padding-top: var(--spacing-sm, 8px);
+}
+
+.node-id-label {
+    pointer-events: none;
+    opacity: 0.7;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+/* 新增：节点右上角操作图标样式 */
+.node-action-icon-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* 图标间距 */
+    padding: 5px;
+    pointer-events: auto; /* 确保图标可点击 */
+}
+
+.node-action-icon {
+    font-size: 14px;
+    color: #999; /* 默认灰色 */
+    cursor: pointer;
+    transition: color 0.2s ease-in-out;
+    position: relative; /* 用于tooltip定位 */
+}
+
+.node-action-icon:hover {
+    color: #2970FF; /* 悬浮时变蓝 */
+}
+
+/* 删除图标特殊颜色 */
+.node-action-icon.fa-trash-alt:hover {
+    color: #e74c3c; /* 悬浮时变红 */
+}
+
+/* 悬浮时显示功能名称的Tooltip效果 */
+.node-action-icon:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 5px;
+    background-color: #333;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1001; /* 确保在最上层 */
+}
+
+
+/* 覆盖 .node text 的全局规则，确保图标可点击 */
+.node .param-toggle-icon,
+.node .param-info-icon {
+    pointer-events: auto;
+}
+
+.node-id {
+    font-size: 12px;
+    fill: var(--text-muted, #666);
+}
+
+.node-desc {
+    font-size: 12px;
+    fill: #000000;
+    font-style: normal;
+    font-weight: 500;
+    /* 现代化间距 */
+    margin-top: var(--spacing-sm, 8px);
+    margin-bottom: var(--spacing-md, 12px);
+    padding: var(--spacing-sm, 8px);
+}
+
+.param-box rect, .desc-box rect {
+    rx: 4px;
+    ry: 4px;
+    /* 现代化间距 */
+    margin-bottom: var(--param-spacing, 4px);
+}
+
+.param-box rect {
+    stroke: var(--param-box-stroke, none);
+    stroke-width: 0px;
+    fill: var(--param-box-fill, #fff);
+}
+
+.desc-box rect {
+    stroke: var(--desc-box-stroke, none);
+    stroke-width: 0px;
+    fill: var(--desc-box-fill, #fff);
+    width: var(--box-width, 200px);
+}
+
+.node-param-name {
+    font-size: 11px;
+    fill: var(--color-primary, #2970FF);
+    text-anchor: start;
+    border: 1px solid #e0e0e0;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.param-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: var(--spacing-sm, 8px);
+    box-sizing: border-box;
+    /* 现代化间距 */
+    margin-bottom: var(--param-spacing, 4px);
+}
+
+
+/* 参数名样式 */
+.param-name-column {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* 现代化间距 */
+    margin-right: var(--spacing-sm, 8px);
+    padding: var(--spacing-xs, 4px) 0;
+}
+
+/* 信息图标样式（移除边框） */
+.param-info-icon {
+    font-size: 12px;
+    color: #999;
+    cursor: help;
+    transition: color 0.2s ease;
+    display: inline-block; /* 确保图标紧跟文字 */
+}
+
+/* 图标悬停效果（仅文字变蓝） */
+.param-info-icon.hover {
+    color: #2970FF;
+}
+
+/* 气泡提示样式保持不变 */
+.param-tooltip {
+    min-width: 200px;
+    max-width: 300px;
+    padding: 8px 12px;
+    background-color: #333;
+    color: white;
+    border-radius: 4px;
+    font-size: 12px;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    line-height: 1.4;
+    position: absolute; /* 相对于.name-with-icon定位 */
+    top: -10px;
+    left: 100%;
+    margin-left: 5px;
+    display: none;
+}
+
+/* 提高选择器优先级，确保样式生效 */
+.param-container .param-name-column {
+    flex: 0 0 120px !important; /* 强制固定宽度 */
+    max-width: 120px !important; /* 双重保险 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* 溢出时显示省略号 */
+    padding-right: 8px; /* 预留省略号空间 */
+}
+
+.param-value-column {
+    width: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xs, 4px);
+    /* 现代化间距 */
+    padding: var(--spacing-xs, 4px) 0;
+}
+
+.param-type-selector {
+    flex-shrink: 0;
+    width: 50px;
+    height: 20px;
+    font-size: 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background-color: rgb(243,244,248);
+    padding: var(--spacing-xs, 4px);
+    /* 现代化间距 */
+    margin-right: var(--spacing-xs, 4px);
+}
+
+.param-value-input {
+    min-width: 0;
+    height: 20px;
+    border: 1px solid #888 !important; /* 提高优先级 */
+    border-radius: 3px;
+    padding: var(--spacing-xs, 4px);
+    font-size: 12px;
+    background-color: #fff;
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    box-sizing: border-box;
+    /* 现代化间距 */
+    margin-left: var(--spacing-xs, 4px);
+    width: 100%;
+}
+
+.param-value-input:hover {
+    border-color: #555 !important;
+}
+
+.param-value-input:focus {
+    outline: none;
+    border-color: var(--color-primary, #2970FF) !important;
+    box-shadow: 0 0 0 2px rgba(41, 112, 255, 0.2);
+}
+
+.param-value-selector {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    border: 1px solid #888;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 11px;
+    background-color: rgb(243,244,248);
+    box-sizing: border-box;
+}
+
+.param-value-input.reference {
+    background-color: #e3f2fd;
+    color: #155aef;
+    font-family: monospace;
+}
+
+/* 移除冲突的 .param-box input 样式中的 border: none */
+.param-box input {
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--text-primary, #333);
+    text-align: right;
+    width: 50%;
+    height: 18px;
+    background: transparent;
+    box-sizing: border-box;
+    padding: 0 5px 0 0;
+    text-overflow: ellipsis;
+    outline: none;
+}
+
+/* 备选方案：为 .param-value-input 添加外部容器边框 */
+.param-value-input-wrapper {
+    display: inline-block;
+    width: 100%;
+    border: 1px solid #888;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+.param-value-input-wrapper:hover {
+    border-color: #555;
+}
+
+.param-value-input-wrapper:focus-within {
+    border-color: var(--color-primary, #2970FF);
+    box-shadow: 0 0 0 2px rgba(41, 112, 255, 0.2);
+}
+
+.dragging .node-shape {
+    opacity: 0.7;
+    stroke-width: 2px;
+    stroke: var(--color-accent, #2970FF);
+}
+
+.node-selected .node-shape,
+.highlighted-node .node-shape,
+.reference-highlight .node-shape {
+    stroke: var(--color-primary, #2970FF);
+    stroke-width: 2px;
+    filter: drop-shadow(0 0 8px var(--color-accent-glow, rgba(41, 112, 255, 0.3)));
+}
+
+.node-running .node-shape {
+    stroke: var(--border-state-accent-solid, #2970FF) !important;
+    stroke-width: 2px !important;
+}
+
+.node-success .node-shape {
+    stroke: var(--border-state-success-solid, #28a745) !important;
+    stroke-width: 2px !important;
+}
+
+.node-failed .node-shape {
+    stroke: var(--border-state-destructive-solid, #dc3545) !important;
+    stroke-width: 2px !important;
+}
+
+.node-exception .node-shape {
+    stroke: var(--border-state-warning-solid, #ffc107) !important;
+    stroke-width: 2px !important;
+}
+
+/* 参数名和图标容器 */
+.name-with-icon {
+    display: inline-flex; /* 改为inline-flex，仅包裹内容宽度 */
+    align-items: center;
+    position: relative;
+}
+
+/* 参数名样式 */
+.param-name {
+    font-size: 12px;
+    fill: #333;
+    text-anchor: start;
+}
+
+/* 信息图标样式 */
+.param-info-icon {
+    font-size: 12px;
+    fill: #999;
+    cursor: help;
+}
+
+/* 参数容器样式 */
+.param-container {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+/* 参数值列样式 */
+.param-value-column {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* 模式选择器样式 */
+.param-type-selector {
+    font-size: 12px;
+    margin-right: 5px;
+}
+
+
+/* 选择器样式 */
+.param-value-selector {
+    font-size: 12px;
+    width: 100%;
+    height: 20px;
+    border: 1px solid #888 !important; /* 提高优先级 */
+    border-radius: 3px;
+    padding: 0 4px;
+    background-color: #fff;
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    box-sizing: border-box;
+}
+
+.param-value-column > .param-value-input,
+.param-value-column > .param-value-selector {
+    flex-grow: 1; /* 指令一：允许你伸展，去占据多余的空间！ */
+    min-width: 0;   /* 指令二：为了能更好地伸展，你可以忽略自己本来的最小宽度。 */
+    max-width: 50%; /* ✨ 新增：限制最大宽度为父容器的一半 */
+}
+
+
+/* ==========================================================================
+   5. 连接线 & 连接点样式
+   ========================================================================== */
+
+.link {
+    fill: none;
+    stroke: var(--link-default);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: all 0.2s ease;
+}
+
+.link:hover {
+    stroke-width: 3px;
+    cursor: pointer;
+}
+
+.link-selected {
+    stroke-width: 3px !important;
+    stroke: var(--color-accent) !important;
+    filter: drop-shadow(var(--highlight-glow));
+}
+
+.link-true { stroke: var(--link-true); }
+.link-false { stroke: var(--link-false); stroke-dasharray: 4, 4; }
+.link-parallel { stroke: var(--link-parallel); }
+.link-body { stroke: var(--link-loop); }
+.link-back { stroke: var(--link-loop); stroke-dasharray: 5, 3; }
+
+.drag-line {
+    stroke-width: 2px;
+    pointer-events: none;
+    stroke: var(--color-accent);
+    stroke-dasharray: 5, 5;
+}
+
+/* 节点上的连接点 */
+.connector {
+    fill: var(--node-default-bg);
+    stroke: var(--node-stroke);
+    stroke-width: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.connector:hover {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    r: 8;
+}
+
+/* ==========================================================================
+   6. 面板 & 模态框 (详情, 右键菜单, AI对话框、分割线) (Panels & Modals (Details, Context Menus, AI Dialog))
+   ========================================================================== */
+
+/* 详情面板 (Detail Panel) */
+#node-detail-panel {
+    position: absolute;
+    width: 380px;
+    right: 20px;
+    top: 120px; /* 比现在靠下一些 */
+    bottom: 20px; /* 占到底部 */
+    background: #ffffff !important; /* 参考图片的白色背景 */
+    border-radius: 12px; /* 参考图片的圆角 */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* 参考图片的阴影 */
+    z-index: 100;
+    transition: all 0.3s ease;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f8f8f8; /* 参考图片的浅灰色背景 */
+    border-radius: 12px 12px 0 0;
+    flex-shrink: 0;
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.panel-icon {
+    font-size: 1.1rem;
+    color: var(--color-primary);
+}
+
+.panel-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#save-node-details-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background-color: #4285f4; /* 参考图片的蓝色 */
+    color: white;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#save-node-details-btn:hover {
+    background-color: #3367d6;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(66, 133, 244, 0.2);
+}
+
+#save-node-details-btn i {
+    font-size: 0.8rem;
+}
+
+.panel-header h3 {
+    margin: 0;
+    color: #333333;
+    font-size: 1.2rem;
+    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#close-detail-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    color: rgba(51, 51, 51, 0.7);
+    padding: 4px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease-in-out;
+    width: 28px;
+    height: 28px;
+}
+
+#close-detail-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: rgba(51, 51, 51, 0.9);
+}
+
+#delete-node-btn {
+    background-color: #ebe4e3;
+    color: white;
+    font-size: 12px;
+    padding: 5px 8px;
+    margin-right: 10px;
+    border-radius: 3px;
+}
+
+#delete-node-btn:hover {
+    background-color: #C0392B;
+}
+
+.editable-title {
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333333;
+    padding: 2px 5px;
+    width: 65%;
+    outline: none;
+}
+
+.editable-title:hover, .editable-title:focus {
+    border-color: rgba(0, 0, 0, 0.3);
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.node-title-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333333;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.node-id-display {
+    color: rgba(51, 51, 51, 0.7);
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.panel-body {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+/* 自定义滚动条样式 */
+.panel-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.panel-body::-webkit-scrollbar-track {
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+.panel-body::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.panel-body::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+#node-type-info {
+    margin-bottom: 10px;
+    color: rgba(51, 51, 51, 0.9);
+    font-size: 14px;
+}
+
+#node-description {
+    margin-bottom: 15px;
+    font-style: italic;
+    color: rgba(51, 51, 51, 0.7);
+}
+
+
+
+/* 参数编辑区域 */
+.param-group {
+    margin-bottom: 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 16px;
+    background-color: #f8f8f8; /* 参考图片的浅灰色背景 */
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.node-description {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-all;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: rgba(51, 51, 51, 0.7);
+    font-style: italic;
+}
+
+.param-label-group {
+    display: block;
+    margin-bottom: 10px;
+    color: #333333;
+    font-weight: 600;
+    font-size: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.param-label {
+    display: block;
+    margin: 0 0 6px 0;
+    color: #333333;
+    font-weight: 500;
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.param-item {
+    margin: 0 0 4px 0; /* 重置margin，确保缩进仅由JS控制 */
+}
+
+.tool-name {
+    color: #3498DB;
+    font-weight: bold;
+    font-size: 1.1em;
+    padding: 5px 0;
+}
+
+.param-input {
+    display: block;
+    padding: 8px 12px;
+    margin: 0 0 12px 0;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #333333;
+    box-sizing: border-box;
+    width: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.param-input:focus {
+    outline: none;
+    border-color: #4285f4;
+    box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
+}
+
+.param-input option {
+    background-color: #F5F5F5;
+    color: #333333;
+}
+
+.param-input.param-reference {
+    background-color: #e3f2fd;
+    color: #155aef;
+    font-family: monospace;
+}
+
+.param-reference {
+    color: #3498DB;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.param-description {
+    margin: 8px 0;
+    padding: 8px;
+    background-color: rgba(0, 0, 0, 0.03);
+    border-radius: 4px;
+    color: rgba(51, 51, 51, 0.7);
+    font-style: italic;
+    font-size: 13px;
+}
+
+
+/* AI对话面板 (AI Dialog Panel) */
+#ai-dialog-panel {
+    position: absolute;
+    width: 400px;
+    height: 600px;
+    left: 350px;
+    top: 80px;
+    background: var(--panel-bg);
+    border-radius: 12px;
+    box-shadow: var(--panel-shadow);
+    z-index: 100;
+    transition: all 0.3s ease;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.ai-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f0f2f5;
+    border-radius: 12px 12px 0 0;
+}
+
+.ai-dialog-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-icon {
+    font-size: 1.2rem;
+    color: var(--color-primary);
+}
+
+.ai-dialog-header h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+#close-ai-dialog-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    padding: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+}
+
+#close-ai-dialog-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--link-false);
+}
+
+.ai-dialog-body {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    max-height: 50vh;
+    background: var(--background-color);
+    display: flex;              /* 确保 flex 布局 */
+    flex-direction: column;     /* 垂直排列消息 */
+    gap: 10px;                  /* 增加消息间距，防止重叠 */
+}
+
+/* 消息样式 */
+.ai-message {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    word-break: break-all;
+    display: block;             /* 强制块级布局 */
+}
+
+/* 用户消息 */
+.ai-message.user {
+    background: var(--color-primary);
+    color: white;
+    text-align: left;
+    display: inline-block;      /* 自适应宽度 */
+    max-width: 70%;             /* 限制宽度 */
+    min-width: 36px;            /* 保证短消息可见 */
+    margin-left: auto;          /* 靠右对齐 */
+    word-break: break-all;
+    white-space: pre-wrap;
+}
+
+/* 机器人消息 */
+.ai-message.bot {
+    background: #e9ecef;
+    text-align: left;
+    font-size: 13px;
+    display: inline-block;
+    max-width: 80%;             /* 稍宽以适应长文本 */
+    min-width: 36px;
+    word-break: break-all;
+    white-space: pre-wrap;
+    margin-right: auto;         /* 靠左对齐 */
+}
+
+.ai-message.bot h3 {
+    font-size: 1.1rem;
+    margin: 5px 0;
+}
+
+.ai-message.bot ul {
+    margin: 5px 0;
+    padding-left: 20px;
+}
+
+.ai-message.bot code {
+    background: #dee2e6;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+/* 加载状态优化 */
+.loading {
+    font-style: italic;
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 10px;
+    background: #f8f9fa;        /* 匹配对话框背景 */
+    border-radius: 8px;         /* 圆润边角 */
+    position: relative;         /* 定位动画 */
+    overflow: hidden;           /* 防止动画溢出 */
+}
+
+.loading::after {
+    content: '.';
+    animation: loadingDots 1.5s infinite step-end; /* 三点动画 */
+}
+
+.loading::before {
+    content: '正在加载回答';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;                 /* 文字在上层 */
+}
+
+@keyframes loadingDots {
+    0% { content: '.'; }
+    33% { content: '..'; }
+    66% { content: '...'; }
+    100% { content: '.'; }
+}
+
+.ai-suggested-questions {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f8f9fa;
+}
+
+.suggested-questions-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.suggestion-icon {
+    font-size: 0.9rem;
+    color: var(--color-primary);
+}
+
+.suggested-questions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.suggested-question {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    transition: all 0.2s ease-in-out;
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.suggested-question i {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease-in-out;
+}
+
+.suggested-question:hover {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(41, 112, 255, 0.2);
+}
+
+.suggested-question:hover i {
+    color: white;
+}
+
+/* 输入框容器样式 */
+.ai-input-container {
+    padding: 10px 15px;
+    border-top: 1px solid #e0e0e0;
+    background: var(--panel-bg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 输入框包装器，使用 Grid 布局 */
+.ai-input-wrapper {
+    flex: 1;
+    display: grid;
+    align-items: flex-start; /* 确保内容顶部对齐 */
+}
+
+/* 输入框样式 */
+.ai-input {
+    flex: 1;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--background-color);
+    resize: none;
+    overflow: hidden;
+    line-height: 1.4;
+    padding: 6px 10px;
+    min-height: 28px; /* 默认单行高度 */
+    grid-area: 1 / 1 / 2 / 2;
+    transition: height 0.15s ease;
+}
+
+/* Placeholder 样式，与输入文字排版一致 */
+.ai-input::placeholder {
+    opacity: 0.6;
+    color: var(--text-primary); /* 与输入文字颜色一致 */
+}
+
+/* 伪元素用于自适应高度计算 */
+.ai-input::after {
+    content: attr(data-value) " ";
+    white-space: pre-wrap;
+    visibility: hidden;
+    grid-area: 1 / 1 / 2 / 2;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    min-height: 28px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* 提交按钮样式 */
+.ai-submit-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+    padding: 8px 16px;
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    white-space: nowrap;
+    min-width: 80px;
+    flex-shrink: 0;
+}
+
+.ai-submit-btn:hover {
+    background-color: var(--color-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(41, 112, 255, 0.2);
+}
+
+.ai-submit-btn i {
+    font-size: 0.8rem;
+}
+
+/* 右键菜单 (Context Menu) */
+.context-menu {
+    position: fixed !important;
+    z-index: 1000 !important;
+    background: var(--background-color) !important; /* 白色背景 */
+    color: var(--text-primary) !important; /* 深色文本 */
+    border-radius: 6px !important;
+    min-width: 200px !important;
+    border: 1px solid #e0e0e0 !important;
+    overflow: hidden !important;
+    padding: 8px 0 !important; /* 增加上下内边距，改善整体间距 */
+    box-shadow: var(--panel-shadow) !important;
+}
+
+.context-menu * {
+    background: var(--background-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.menu-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease; /* 添加颜色过渡，提升交互流畅性 */
+    color: var(--text-primary) !important;
+    font-size: 0.9rem;
+    background: var(--background-color) !important;
+}
+
+.menu-item:hover {
+    background-color: #f0f0f0 !important;
+}
+
+.menu-title {
+    background: #e8ecef !important; /* 调整为更深的背景色，增强标题区分度 */
+    color: var(--text-secondary) !important;
+    font-size: 12px; /* 略减小字体，保持紧凑 */
+    font-weight: 600; /* 加粗字体，提升视觉权重 */
+    padding: 8px 15px; /* 统一内边距，与menu-item对齐 */
+    border-bottom: 1px solid #d5d8dc; /* 添加下边框，增强分隔感 */
+    pointer-events: none; /* 保持禁用交互 */
+    text-align: left; /* 左对齐，增强可读性 */
+    line-height: 1.4; /* 优化行高，改善文字显示 */
+}
+
+.menu-view {
+    color: var(--color-primary) !important;
+}
+
+.menu-view:hover {
+    background-color: rgba(52, 152, 219, 0.1) !important;
+}
+
+.menu-ai {
+    color: var(--color-primary) !important;
+}
+
+.menu-ai:hover {
+    background-color: rgba(52, 152, 219, 0.1) !important;
+}
+
+.menu-delete {
+    color: var(--link-false) !important;
+}
+
+.menu-delete:hover {
+    background-color: rgba(231, 76, 60, 0.1) !important;
+}
+
+
+
+
+/* ==========================================================================
+   7. 工具箱 (Toolbox)
+   ========================================================================== */
+
+/* 工具栏 */
+.toolbox {
+    flex: 0 0 320px; /* 初始宽度 400px，调整为 320px */
+    background-color: #f8f8f8;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-right: 1px solid #eeeeee;
+    z-index: 100;
+    overflow: hidden;
+    color: #ebebeb;
+    height: 100vh; /* 占满视口高度 */
+    display: flex;
+    flex-direction: column;
+}
+
+/* 分割线 */
+.splitter:hover {
+    background-color: #3498DB;
+}
+
+/* 工具栏标题 */
+.toolbox-title {
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: #f0f0f0;
+    border-bottom: 1px solid #e0e0e0;
+    color: #333333;
+}
+
+/* 工具栏搜索框容器 */
+.toolbox-search-container {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 0 8px;
+}
+
+/* 搜索图标 */
+.search-icon {
+    position: absolute;
+    left: 12px;
+    color: #888888;
+    font-size: 0.9rem;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* 工具栏搜索框 */
+.toolbox-search {
+    width: 100%;
+    padding: 10px 16px 10px 36px;
+    background-color: #f5f5f5;
+    border: none;
+    color: #333333;
+    font-size: 12px;
+    outline: none;
+    border-radius: 4px;
+}
+
+.toolbox-search::placeholder {
+    color: #888888;
+}
+
+.toolbox-search:focus {
+    background-color: #ffffff;
+}
+
+.toolbox-search:focus + .search-icon {
+    color: var(--color-primary);
+}
+
+/* 类别标题 */
+.toolbox-category-title {
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px; /* 稍微减小字体 */
+    font-weight: bold; /* 加粗 */
+    background-color: rgb(248, 248, 248);
+    color: #333333;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border: 1px solid #e0e0e0; 
+    border-bottom: none;
+}
+
+.toolbox-category-title:hover {
+    background-color: #e8e8e8;
+}
+
+.toolbox-category-title.expanded {
+    background-color: #eaeaea;
+}
+
+.toolbox-category-title::before {
+    content: '▼';
+    margin-right: 8px;
+    font-size: 10px;
+    transition: transform 0.3s ease;
+}
+
+.toolbox-category-title:not(.expanded)::before {
+    transform: rotate(-90deg);
+}
+
+/* 子类别标题 */
+.toolbox-subcategory-title {
+    width: 100%;
+    padding: 8px 12px 8px 24px;
+    text-align: left;
+    font-size: 12px; /* 小于类别标题，但大于工具项 */
+    font-weight: 500; /* 半粗，介于类别和工具项之间 */
+    background-color: #f8f8f8;
+    color: #333333;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border: 1px solid #e0e0e0; 
+    border-bottom: none;
+}
+
+.toolbox-subcategory-title:hover {
+    background-color: #f0f0f0;
+}
+
+.toolbox-subcategory-title.expanded {
+    background-color: #f2f2f2;
+}
+
+.subcategory-icon {
+    font-size: 1.2em; /* 图标大小 */
+    width: 24px; /* 固定宽度，保证对齐 */
+    text-align: center;
+    margin-right: 6px;
+}
+
+.toolbox-subcategory-title::before {
+    content: '▼';
+    margin-right: 6px;
+    font-size: 10px;
+    transition: transform 0.3s ease;
+}
+
+.toolbox-subcategory-title:not(.expanded)::before {
+    transform: rotate(-90deg);
+}
+
+/* 类别内容 */
+.toolbox-category-content {
+    transition: max-height 0.3s ease;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+/* 子类别内容 */
+.toolbox-subcategory-content {
+    transition: max-height 0.3s ease;
+    overflow: hidden;
+    background-color: #fafafa;
+    padding-left: 12px; /* 增加缩进以强化层级 */
+}
+
+/* 工具项列表 */
+.toolbox-items {
+    flex: 1; /* 占满剩余空间 */
+    overflow-y: auto;
+    padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #dadada #f0f0f0;
+}
+
+.toolbox-items::-webkit-scrollbar {
+    width: 8px;
+}
+
+.toolbox-items::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+
+.toolbox-items::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+/* 工具项 */
+.toolbox-item {
+    padding: 6px 12px 6px 36px; /* 左边距与子类别对齐 */
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    background-color: transparent;
+}
+
+.toolbox-item:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-left: 2px solid #3498DB;
+}
+
+.toolbox-item.dragging {
+    opacity: 0.5;
+}
+
+.tool-label {
+    font-size: 11px; /* 小于子类别标题，强化层级 */
+    font-weight: normal; /* 普通粗细 */
+    color: #333333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1; /* 填充可用空间 */
+}
+
+/* 保存按钮mini样式 */
+.mini-save-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    background-color: var(--color-primary);
+    color: #fff;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 60px;
+    height: 28px;
+}
+.mini-save-btn i {
+    font-size: 0.9em;
+}
+.mini-save-btn:hover {
+    background-color: var(--color-primary-dark);
+    color: #fff;
+    transform: translateY(-1px);
+}

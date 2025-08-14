@@ -1,0 +1,175 @@
+1. all_api2info.json
+这是一个JSON格式文件，包含API到API详细信息的映射。每个API条目包含以下信息：
+API名称作为键
+API的完整签名
+参数列表及其类型和描述
+返回值信息
+API功能描述
+参数摘要（用于用户友好显示）
+
+"is.workflow.actions.previewdocument": 
+"is.workflow.actions.previewdocument(WFInput: WFVariablePickerParameter(Object), 
+WFQuickLookActionFullScreen: Bool)
+Parameters:
+    WFInput:  Input.
+    WFQuickLookActionFullScreen:  Full Screen.
+Description:
+    Quick Look: Displays a preview of the input using the system Quick Look.
+ParameterSummary: Show ${WFInput} in Quick Look
+"
+
+
+2. all_api2paraname2paratype.json
+这是一个JSON格式文件，包含API到参数名称再到参数类型的映射关系。文件结构为：
+API名称作为顶级键
+每个API包含一个子对象，其中参数名称作为键
+参数类型作为值，可能包含默认值
+返回值也以特殊键"ThisIsReturnValue:返回值名称"标注
+例如：
+"is.workflow.actions.previewdocument": {
+    "WFInput": "WFVariablePickerParameter(Object)",
+    "WFQuickLookActionFullScreen": "Bool"
+},
+"is.workflow.actions.resizewindow": {
+    "WFConfiguration": "Enum = \"Fit Screen\"",
+    "WFWidth": "Integer",
+    "WFHeight": "Integer",
+    "WFWindow": "WFVariablePickerParameter(Object)",
+    "WFBringToFront": "Bool = True"
+}
+"is.workflow.actions.conditional": {
+    "WFInput": "WFConditionalSubjectParameter",
+    "WFCondition": "WFConditionalOperatorParameter",
+    "WFConditionalActionString": "String",
+    "WFNumberValue": "Integer",
+    "WFAnotherNumber": "Integer",
+    "WFBoundedNumber": "Float",
+    "WFAnotherBoundedNumber": "Float",
+    "WFDate": "WFDatePickerParameter",
+    "WFAnotherDate": "WFDatePickerParameter",
+    "WFMeasurement": "WFUnitQuantityFieldParameter(Object)",
+    "WFAnotherMeasurement": "WFUnitQuantityFieldParameter(Object)",
+    "WFDuration": "WFDurationQuantityFieldParameter",
+    "WFAnotherDuration": "WFDurationQuantityFieldParameter",
+    "WFEnumeration": "WFDynamicEnumerationParameter(Object)",
+    "WFNumericEnumeration": "WFNumericDynamicEnumerationParameter",
+    "WFLinkEnumeration": "WFLinkDynamicEnumerationParameter",
+    "ThisIsReturnValue:If Result": "Object"
+}
+
+
+3. all_api2parasummary.json
+这是一个JSON格式文件，包含API到用户友好的API功能描述的映射。文件结构为：
+API名称作为顶级键
+每个API包含一个子对象，其中不同参数组合作为键
+用户友好的描述模板作为值，通常包含${参数名}占位符
+例如：
+"is.workflow.actions.previewdocument": {
+    "WFInput": "Show ${WFInput} in Quick Look"
+},
+"is.workflow.actions.resizewindow": {
+    "WFBringToFront,WFWindow,WFConfiguration,WFWidth,WFHeight": "Resize ${WFWindow} to ${WFConfiguration} ${WFWidth} × ${WFHeight}",
+    "WFBringToFront,WFWindow,WFConfiguration": "Resize ${WFWindow} to ${WFConfiguration} "
+},
+"is.workflow.actions.conditional": {
+    "WFInput,WFCondition,WFNumberValue,WFAnotherNumber": "If ${WFInput} ${WFCondition} ${WFNumberValue} and ${WFAnotherNumber}",
+    "WFInput,WFCondition,WFBoundedNumber": "If ${WFInput} ${WFCondition} ${WFBoundedNumber}",
+    "WFInput,WFCondition,WFLinkEnumeration": "If ${WFInput} ${WFCondition} ${WFLinkEnumeration}",
+    "WFInput,WFCondition,WFConditionalActionString": "If ${WFInput} ${WFCondition} ${WFConditionalActionString}",
+    "WFInput,WFCondition,WFMeasurement": "If ${WFInput} ${WFCondition} ${WFMeasurement}",
+    "WFInput,WFCondition,WFBoundedNumber,WFAnotherBoundedNumber": "If ${WFInput} ${WFCondition} ${WFBoundedNumber} and ${WFAnotherBoundedNumber}",
+    "WFInput,WFCondition,WFDate,WFAnotherDate": "If ${WFInput} ${WFCondition} ${WFDate} and ${WFAnotherDate}",
+    "WFInput,WFCondition,WFDuration,WFAnotherDuration": "If ${WFInput} ${WFCondition} ${WFDuration} and ${WFAnotherDuration}",
+    "WFInput,WFCondition,WFDuration": "If ${WFInput} ${WFCondition} ${WFDuration}",
+    "WFInput,WFCondition,WFMeasurement,WFAnotherMeasurement": "If ${WFInput} ${WFCondition} ${WFMeasurement} and ${WFAnotherMeasurement}",
+    "WFInput,WFCondition,WFEnumeration": "If ${WFInput} ${WFCondition} ${WFEnumeration}",
+    "WFInput": "If ${WFInput}",
+    "WFInput,WFCondition,WFNumberValue": "If ${WFInput} ${WFCondition} ${WFNumberValue}",
+    "WFInput,WFCondition,WFNumericEnumeration": "If ${WFInput} ${WFCondition} ${WFNumericEnumeration}",
+    "WFInput,WFCondition,WFDate": "If ${WFInput} ${WFCondition} ${WFDate}",
+    "WFInput,WFCondition": "If ${WFInput} ${WFCondition}"
+}
+
+
+4. all_shortcuts_paras_that_is_necessary_in_query.json
+这是一个JSON格式文件，包含在API信息和JSON格式的快捷指令文件中均为**原语数据类型**和**枚举数据类型**的参数的初筛结果。
+这些参数被进一步筛选，确保在查询中被显性或隐性包含。(scb的作者用最终筛选后得到的参数进行参数填充准确率的评测。)文件结构为：
+iCloud URL作为顶级键
+每个URL包含一个子对象，其中步骤索引作为键
+每个步骤包含必要参数及其值
+例如：
+"https://www.icloud.com/shortcuts/98f9218ef2af4472983f6704f64d912a": {
+    "2": {
+        "WFContentItemPropertyName": "ZIP Code"
+    }
+},
+"https://www.icloud.com/shortcuts/9fcb1e13af2d4c798c83d8c364ac2e91": {
+    "3": {
+        "WFContentItemPropertyName": "Name"
+    }
+},
+"https://www.icloud.com/shortcuts/ca35aade6a6d493bbc7012d98d88ae00": {
+    "1": {
+        "WFDateFormatStyle": "Custom"
+    }
+},
+"https://www.icloud.com/shortcuts/b7446d12b0fd4796a7c903b7d36d4f08": {
+    "4": {
+        "InputMode": "to stdin",
+        "RunAsRoot": false
+    },
+    "10": {
+        "WFReplaceTextRegularExpression": true
+    },
+    "14": {
+        "WFAskWhereToSave": false
+    },
+    "15": {
+        "WFNoOutputSurfaceBehavior": "Copy to Clipboard"
+    }
+}
+
+5. shortcut2desc.json
+这是一个JSON格式文件，包含快捷指令的iCloud URL到快捷指令描述文件的映射。文件结构为：
+iCloud URL作为键
+快捷指令的详细描述作为值，描述中包含：
+使用的API名称
+参数名称和值
+返回值名称
+可能的后续API调用
+例如：
+
+"https://www.icloud.com/shortcuts/e6fa8dd9e012484bb85c9967f0b83f02": 
+    "is.workflow.actions.url; 
+    ${WFURLActionURL}=\"https://experience.regmovies.com/unlimited\"; 
+    ; 
+    ReturnName->${URL}; 
+    
+    \nis.workflow.actions.openurl; 
+    Open ${WFInput}=\"${URL}\"; 
+    ; 
+    ReturnName->${Open URLs}; \n",
+ 
+
+{
+  "api_name": {
+    "description": "API的自然语言描述",
+    "parameters": {
+      "param_name": {
+        "type": "参数类型",
+        "description": "参数的自然语言描述",
+        "format": "填充格式说明",
+        "default": "默认值(如果有)",
+        "required": true/false
+      },
+      // 其他参数...
+    },
+    "return_value": {
+      "type": "返回值类型",
+      "description": "返回值描述"
+    },
+    "user_friendly_summary": "用户友好的描述模板",
+    "code_example": "示例代码"
+  }
+}
+
