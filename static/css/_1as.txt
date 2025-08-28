@@ -1,0 +1,278 @@
+    "is.workflow.actions.setvariable": {
+        "Action Name": "is.workflow.actions.setvariable",
+        "整体功能介绍": "该动作用于将指定变量的值设置为当前动作的输入内容。通过此操作，可以将前序步骤的输出结果保存到一个变量中，供后续步骤使用。",
+        "params": {
+            "WFInput": {
+                "description": "输入内容，通常来自前序动作的输出结果，也可以是文本、数字等基础类型数据。",
+                "is_optional": false,
+                "optional_reason": "",
+                "format": "支持多种格式，包括但不限于字符串（String）、整数（Integer）、布尔值（Boolean）或引用前序动作的输出（ActionOutput）。若为ActionOutput类型，则可能包含Aggrandizements字段用于类型转换。",
+                "examples": [
+                    {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "search_result"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    },
+                    {
+                        "Value": "Hello World",
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    },
+                    {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "file_content",
+                            "Aggrandizements": [
+                                {
+                                    "Type": "WFCoercionVariableAggrandizement",
+                                    "CoercionItemClass": "WFStringContentItem"
+                                }
+                            ]
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    }
+                ]
+            },
+            "WFVariableName": {
+                "description": "目标变量名称，用于存储输入内容。",
+                "is_optional": false,
+                "optional_reason": "",
+                "format": "字符串（String），需符合变量命名规范，建议使用有意义的英文单词或缩写。",
+                "examples": [
+                    "Result",
+                    "UserInput",
+                    "DataCache"
+                ]
+            }
+        },
+        "outputs": {
+            "has_output": false,
+            "output_description": "",
+            "custom_output_name_examples": []
+        },
+        "Action调用示例": [
+            {
+                "WFInput": {
+                    "Value": {
+                        "Type": "ActionOutput",
+                        "OutputName": "search_result"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFVariableName": "Result"
+            },
+            {
+                "WFInput": {
+                    "Value": "Welcome to Shortcut Automation",
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFVariableName": "GreetingMessage"
+            }
+        ],
+    },
+
+{
+    "type": "task",
+    "name": "Show Schedule",
+    "icon": "⚙️",
+    "description": "Show schedule for a specific date",
+    "category": "productivity_utilities(生产力与实用工具)",
+    "subcategory": "calendar,_reminders_tasks(日历提醒与任务)",
+    "template": {
+      "tool": {
+        "name": "com.flexibits.fantastical2.iphone.FKRShowScheduleIntent",
+        "params": {
+                    "WFInput": {
+                        "description": "输入内容，通常来自前序动作的输出结果，也可以是文本、数字等基础类型数据。",
+                        "is_optional": false,
+                        "optional_reason": "",
+                        "format": "支持多种格式，包括但不限于字符串（String）、整数（Integer）、布尔值（Boolean）或引用前序动作的输出（ActionOutput）。若为ActionOutput类型，则可能包含Aggrandizements字段用于类型转换。",
+                        "examples": [
+                            {
+                                "Value": {
+                                    "Type": "ActionOutput",
+                                    "OutputName": "search_result"
+                                },
+                                "WFSerializationType": "WFTextTokenAttachment"
+                            },
+                            {
+                                "Value": "Hello World",
+                                "WFSerializationType": "WFTextTokenAttachment"
+                            },
+                            {
+                                "Value": {
+                                    "Type": "ActionOutput",
+                                    "OutputName": "file_content",
+                                    "Aggrandizements": [
+                                        {
+                                            "Type": "WFCoercionVariableAggrandizement",
+                                            "CoercionItemClass": "WFStringContentItem"
+                                        }
+                                    ]
+                                },
+                                "WFSerializationType": "WFTextTokenAttachment"
+                            }
+                        ]
+                    },
+                    "WFVariableName": {
+                        "description": "目标变量名称，用于存储输入内容。",
+                        "is_optional": false,
+                        "optional_reason": "",
+                        "format": "字符串（String），需符合变量命名规范，建议使用有意义的英文单词或缩写。",
+                        "examples": [
+                            "Result",
+                            "UserInput",
+                            "DataCache"
+                        ]
+                    }
+                },
+            "outputs": {"schedule_items","result1"}
+      }
+    },
+    "name_en": "Show Schedule",
+    "name_zh": "显示日程",
+    "description_en": "Show schedule for a specific date",
+    "description_zh": "显示指定日期的日程安排"
+  },
+
+
+
+  function showNodeDetails(nodeId) {
+    const node = nodeMap[nodeId];
+    if (!node) return;
+    
+    // 获取详情面板元素
+    const detailPanel = document.getElementById('node-detail-panel');
+    const titleElement = document.getElementById('node-detail-title');
+    const typeInfoElement = document.getElementById('node-type-info');
+    const descriptionElement = document.getElementById('node-description');
+    const paramsElement = document.getElementById('node-params');
+    
+    // 设置标题和添加名称编辑功能
+    const nodeName = node.name || '未命名节点';
+    titleElement.innerHTML = '';
+    
+    // 创建可编辑的名称输入框
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'editable-title';
+    nameInput.value = nodeName;
+    nameInput.dataset.nodeId = nodeId;
+    
+    // 添加名称更改事件
+    nameInput.addEventListener('change', function() {
+        updateNodeName(nodeId, this.value);
+    });
+    
+    // 添加ID显示
+    const idSpan = document.createElement('span');
+    idSpan.className = 'node-id-display';
+    idSpan.textContent = ` (${nodeId})`;
+    
+    titleElement.appendChild(nameInput);
+    titleElement.appendChild(idSpan);
+    
+    // 设置描述信息
+    descriptionElement.textContent = node.description || '无描述';
+    
+    // 清空参数区域
+    paramsElement.innerHTML = '';
+    if (node.tool && node.tool.params) {
+        addParamGroup(paramsElement, '工具参数', node.tool.params, nodeId);
+    }
+    
+    // 添加输出变量（如果有）
+    const outputVars = [];
+    if (node.tool) {
+        if (node.tool.output_var) {
+            outputVars.push(node.tool.output_var);
+        }
+        if (Array.isArray(node.tool.outputs)) {
+            node.tool.outputs.forEach(out => {
+                if (!outputVars.includes(out)) {
+                    outputVars.push(out);
+                }
+            });
+        }
+    }
+
+    if (outputVars.length > 0) {
+        const outputGroup = document.createElement('div');
+        outputGroup.className = 'param-group';
+        
+        const outputLabel = document.createElement('label');
+        outputLabel.className = 'param-label';
+        outputLabel.textContent = '输出变量';
+        outputGroup.appendChild(outputLabel);
+
+        outputVars.forEach(varName => {
+            const outputValue = document.createElement('div');
+            outputValue.className = 'param-item';
+            outputValue.textContent = varName;
+            outputGroup.appendChild(outputValue);
+        });
+        
+        paramsElement.appendChild(outputGroup);
+    }
+    
+    // 显示详情面板
+    detailPanel.classList.remove('hidden');
+    
+    // 突出显示当前节点
+    highlightNode(nodeId);
+    
+    // 存储当前节点ID，便于后续处理
+    detailPanel.dataset.currentNodeId = nodeId;
+}
+
+// 收集可用变量的辅助函数
+function getAvailableVariables(currentNodeId) {
+    const variables = [];
+    Object.values(nodeMap).forEach(node => {
+        // 不能引用自身
+        if (node.id === currentNodeId) {
+            return;
+        }
+
+        const originalNodeData = workflowData.nodes[node.id];
+        if (!originalNodeData) return;
+
+        // 兼容旧的 output 属性
+        if (originalNodeData.hasOwnProperty('output')) {
+            variables.push({
+                label: `${node.id} Output`,
+                value: `\${${node.id}.output}`
+            });
+        }
+
+        if (originalNodeData.tool) {
+            // 兼容 tool.output_var (string)
+            if (originalNodeData.tool.hasOwnProperty('output_var') && originalNodeData.tool.output_var) {
+                variables.push({
+                    label: `${node.id} (${originalNodeData.tool.output_var})`,
+                    value: `\${${originalNodeData.tool.output_var}}`
+                });
+            }
+            // 兼容 tool.outputs (array)
+            if (originalNodeData.tool.hasOwnProperty('outputs') && Array.isArray(originalNodeData.tool.outputs)) {
+                originalNodeData.tool.outputs.forEach(outputVar => {
+                    variables.push({
+                        label: `${node.id} (${outputVar})`,
+                        value: `\${${outputVar}}`
+                    });
+                });
+            }
+        }
+    });
+    // 去重
+    const uniqueVariables = variables.filter((v, i, a) => a.findIndex(t => (t.value === v.value)) === i);
+    return uniqueVariables;
+}
+
+// 根据输出变量查找节点
+function findNodeByOutputVar(varName) {
+    return Object.values(nodeMap).find(node => 
+        node.tool && node.tool.output_var === varName
+    );
+}

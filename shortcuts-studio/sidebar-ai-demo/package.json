@@ -1,0 +1,23 @@
+{
+  "name": "sidebar-ai-demo",
+  "version": "1.0.0",
+  "description": "独立的侧边栏AI交互组件演示",
+  "main": "demo/SidebarAIDemo.tsx",
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
+    "framer-motion": "^10.16.16",
+    "lucide-react": "^0.263.1",
+    "sonner": "^1.4.41",
+    "clsx": "^2.1.0",
+    "tailwind-merge": "^2.2.0"
+  },
+  "peerDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.0.0",
+    "tailwindcss": "^3.3.0"
+  }
+}

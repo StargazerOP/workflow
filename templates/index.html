@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作流可视化编辑器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        /* AI Chat Panel Styles */
+        /* CSS Variables (from shortcuts-studio/styles/globals.css) */
+        :root {
+        --background: #ffffff;
+        --foreground: #252529;
+        --card: #ffffff;
+        --card-foreground: #252529;
+        --popover: #ffffff;
+        --popover-foreground: #252529;
+        --primary: #030213;
+        --primary-foreground: #ffffff;
+        --secondary: #f2f2f5;
+        --secondary-foreground: #030213;
+        --muted: #ececf0;
+        --muted-foreground: #717182;
+        --accent: #e9ebef;
+        --accent-foreground: #030213;
+        --destructive: #d4183d;
+        --destructive-foreground: #ffffff;
+        --border: rgba(0, 0, 0, 0.1);
+        --input: transparent;
+        --input-background: #f3f3f5;
+        --ring: #a1a1aa;
+        --radius: 0.625rem;
+        }
+
+        .dark {
+        --background: #252529;
+        --foreground: #fcfcfc;
+        --card: #252529;
+        --card-foreground: #fcfcfc;
+        --popover: #252529;
+        --popover-foreground: #fcfcfc;
+        --primary: #fcfcfc;
+        --primary-foreground: #3a3a40;
+        --secondary: #44444b;
+        --secondary-foreground: #fcfcfc;
+        --muted: #44444b;
+        --muted-foreground: #a1a1aa;
+        --accent: #44444b;
+        --accent-foreground: #fcfcfc;
+        --destructive: #7f1d1d;
+        --destructive-foreground: #fef2f2;
+        --border: #44444b;
+        --input: #44444b;
+        --ring: #71717a;
+        }
+
+        /* Main Panel Container */
+        #ai-chat-panel-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 450px;
+            max-height: 80vh; /* Use max-height instead of fixed height */
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); /* shadow-2xl */
+            z-index: 101;
+            display: flex;
+            flex-direction: column;
+            color: var(--foreground);
+            
+            /* Start hidden and prepared for transition */
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.95);
+            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+            pointer-events: none;
+        }
+
+        #ai-chat-panel-container.open {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Header */
+        #ai-chat-panel-container .ai-chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            cursor: move; /* Add cursor to indicate draggable area */
+        }
+
+        #ai-chat-panel-container .header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        #ai-chat-panel-container .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        #ai-chat-panel-container .control-btn {
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            transition: background-color 0.2s;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--foreground);
+        }
+
+        #ai-chat-panel-container .control-btn:hover {
+            background-color: var(--accent);
+        }
+
+        #ai-chat-panel-container .control-btn.active {
+            background-color: var(--accent);
+        }
+
+        /* Content Area */
+        #ai-chat-panel-container .ai-chat-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* Wrapper for scrolling to handle flexbox/padding issues */
+        #ai-chat-panel-container .ai-chat-messages-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        /* Chat View - now only for content and padding */
+        #ai-chat-panel-container .ai-chat-messages {
+            padding: 1rem;
+        }
+
+        #ai-chat-panel-container .ai-chat-message-group {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #ai-chat-panel-container .ai-chat-message-group.user {
+            align-items: flex-end;
+        }
+        #ai-chat-panel-container .ai-chat-message-group.assistant {
+            align-items: flex-start;
+        }
+
+        #ai-chat-panel-container .message-bubble-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            max-width: 95%;
+        }
+
+        /* Reverse bubble and timestamp for user messages */
+        #ai-chat-panel-container .ai-chat-message-group.user .message-bubble-wrapper {
+            flex-direction: row-reverse;
+        }
+
+        #ai-chat-panel-container .message-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        #ai-chat-panel-container .message-mode {
+            font-weight: 500;
+        }
+
+        #ai-chat-panel-container .message-timestamp {
+            color: var(--muted-foreground);
+            font-size: 0.65rem; /* Smaller font for timestamp */
+            white-space: nowrap;
+            margin-bottom: 0.5rem; /* Align with bubble padding */
+        }
+
+        #ai-chat-panel-container .message-bubble {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            max-width: 90%;
+            width: fit-content;
+        }
+
+        #ai-chat-panel-container .message-bubble.user {
+            background-color: #dbeafe; /* bg-blue-50 */
+        }
+
+        #ai-chat-panel-container .message-bubble.assistant {
+            background-color: var(--muted);
+        }
+
+        .dark #ai-chat-panel-container .message-bubble.user {
+            background-color: #1e293b; /* dark:bg-blue-950/30 */
+        }
+
+        .dark #ai-chat-panel-container .message-bubble.assistant {
+            background-color: #374151; /* dark:bg-gray-800 */
+        }
+
+        #ai-chat-panel-container .message-role {
+            font-weight: 500;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            opacity: 0.6;
+        }
+
+        #ai-chat-panel-container .related-nodes {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+        }
+
+        #ai-chat-panel-container .related-nodes-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            margin-right: 0.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Add this new rule to ensure the label is white on user message bubbles */
+        #ai-chat-panel-container .ai-chat-message-group.user .related-nodes-label {
+            color: #ffffff;
+        }
+
+        #ai-chat-panel-container .related-node-tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background-color: var(--accent);
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-right: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Loading Indicator */
+        .loading-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 0;
+        }
+        .loading-indicator .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--muted-foreground);
+            animation: dot-pulse 1.4s infinite ease-in-out both;
+        }
+        .loading-indicator .dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-indicator .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes dot-pulse {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+
+        /* Empty Chat/History Placeholder */
+        #ai-chat-panel-container .empty-state {
+            text-align: center;
+            color: var(--muted-foreground);
+            margin: auto;
+        }
+
+        #ai-chat-panel-container .empty-state .icon {
+            width: 2rem;
+            height: 2rem;
+            margin: 0 auto 0.5rem;
+            opacity: 0.5;
+            stroke-width: 1.5;
+        }
+
+        /* History View */
+        #ai-chat-panel-container .ai-chat-history {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0; /* Added for consistency */
+            padding: 1rem; /* Added padding */
+        }
+
+        #ai-chat-panel-container .history-session {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        #ai-chat-panel-container .history-session:hover {
+            background-color: var(--accent);
+        }
+
+        #ai-chat-panel-container .history-session.current {
+            border-color: #3b82f6; /* border-blue-500 */
+            background-color: #eff6ff; /* bg-blue-50 */
+        }
+
+        .dark #ai-chat-panel-container .history-session.current {
+            border-color: #60a5fa; /* dark:border-blue-400 */
+            background-color: rgba(30, 58, 138, 0.3); /* dark:bg-blue-950/30 */
+        }
+
+        #ai-chat-panel-container .history-session-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #ai-chat-panel-container .history-session-meta {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+            margin-top: 0.25rem;
+        }
+
+        #ai-chat-panel-container .history-delete-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            background: none;
+            border: none;
+            padding: 0.25rem;
+            cursor: pointer;
+            color: var(--muted-foreground);
+        }
+
+        #ai-chat-panel-container .history-session:hover .history-delete-btn {
+            opacity: 1;
+        }
+        #ai-chat-panel-container .history-delete-btn:hover {
+            color: var(--foreground);
+        }
+
+
+        /* Input Area */
+        #ai-chat-panel-container .ai-chat-input-area {
+            border-top: 1px solid var(--border);
+            padding: 1rem;
+            flex-shrink: 0;
+        }
+
+        #ai-chat-panel-container .mode-selector {
+            display: flex;
+            align-items: center;
+            background-color: var(--muted);
+            border-radius: 9999px;
+            padding: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        #ai-chat-panel-container .mode-selector button {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            transition: all 0.2s;
+            border: none;
+            background-color: transparent;
+            color: var(--muted-foreground);
+            cursor: pointer;
+        }
+
+        #ai-chat-panel-container .mode-selector button.active {
+            background-color: var(--background);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        #ai-chat-panel-container .mode-selector button.active.tool-suggestion { color: #2563eb; }
+        .dark #ai-chat-panel-container .mode-selector button.active.tool-suggestion { color: #60a5fa; }
+        #ai-chat-panel-container .mode-selector button.active.point-edit { color: #16a34a; }
+        .dark #ai-chat-panel-container .mode-selector button.active.point-edit { color: #4ade80; }
+        #ai-chat-panel-container .mode-selector button.active.generate { color: #9333ea; }
+        .dark #ai-chat-panel-container .mode-selector button.active.generate { color: #c084fc; }
+
+
+        #ai-chat-panel-container .input-wrapper {
+            position: relative;
+        }
+
+        #ai-chat-panel-container .ai-chat-input {
+            width: 100%;
+            resize: none;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            min-height: 40px;
+            max-height: 120px;
+            outline: none;
+            transition: border-color 0.2s;
+            color: var(--foreground);
+            box-sizing: border-box;
+        }
+
+        #ai-chat-panel-container .ai-chat-input:focus {
+            border-color: #3b82f6; /* focus:border-blue-500 */
+        }
+
+        .dark #ai-chat-panel-container .ai-chat-input:focus {
+            border-color: #60a5fa; /* dark:focus:border-blue-400 */
+        }
+
+        #ai-chat-panel-container .action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+        }
+
+        #ai-chat-panel-container .action-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        #ai-chat-panel-container .select-node-btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background-color: var(--background);
+            color: var(--foreground);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #ai-chat-panel-container .select-node-btn:hover {
+            background-color: var(--accent);
+        }
+
+        #ai-chat-panel-container .char-counter {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        #ai-chat-panel-container .send-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        #ai-chat-panel-container .send-btn:disabled {
+            background-color: var(--muted);
+            color: var(--muted-foreground);
+            cursor: not-allowed;
+        }
+
+        #ai-chat-panel-container .send-btn:not(:disabled) {
+            background-color: #2563eb; /* bg-blue-600 */
+            color: white;
+        }
+
+        #ai-chat-panel-container .send-btn:not(:disabled):hover {
+            background-color: #1d4ed8; /* hover:bg-blue-700 */
+        }
+
+        /* Quick Suggestions */
+        #ai-chat-panel-container .quick-suggestions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        #ai-chat-panel-container .suggestion-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            background-color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #ai-chat-panel-container .suggestion-btn:hover {
+            color: var(--foreground);
+            border-color: #d1d5db; /* hover:border-gray-300 */
+        }
+
+        .dark #ai-chat-panel-container .suggestion-btn:hover {
+            border-color: #4b5563; /* dark:hover:border-gray-600 */
+        }
+
+        /* Helper for icons */
+        #ai-chat-panel-container .icon {
+            width: 1rem;
+            height: 1rem;
+            display: inline-block;
+            vertical-align: middle;
+            stroke-width: 2;
+        }
+
+        /* Point & Edit Specific Styles */
+        #ai-chat-panel-container .selected-nodes-container {
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+        }
+        #ai-chat-panel-container .selected-nodes-container.hidden {
+            display: none;
+        }
+        #ai-chat-panel-container .selected-nodes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        #ai-chat-panel-container .selected-nodes-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted-foreground);
+        }
+        #ai-chat-panel-container .clear-nodes-btn {
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        #ai-chat-panel-container .selected-nodes-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        #ai-chat-panel-container .selected-node-tag {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+        #ai-chat-panel-container .remove-node-btn {
+            background: none;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+        #ai-chat-panel-container .remove-node-btn:hover {
+            color: var(--foreground);
+        }
+
+        /* Style for when node selection is active */
+        body.node-selection-active, body.node-selection-active #workflow-canvas {
+            cursor: crosshair !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <i class="fas fa-project-diagram header-icon"></i>
+            <h1>工作流可视化编辑器</h1>
+        </div>
+        <div class="header-controls">
+            <div class="workflow-selector-group">
+                <i class="fas fa-list-alt selector-icon"></i>
+                <label for="workflow-selector">当前工作流:</label>
+                <select id="workflow-selector"></select>
+            </div>
+            <div class="action-buttons">
+                <input type="file" id="load-workflow-input" style="display: none;" accept=".json,.shortcut">
+                <button id="load-btn" class="action-btn">
+                    <i class="fas fa-folder-open"></i>
+                    <span>加载工作流</span>
+                </button>
+                <button id="save-btn" class="action-btn">
+                    <i class="fas fa-save"></i>
+                    <span>保存工作流</span>
+                </button>
+                <button id="export-shortcut-btn" class="action-btn">
+                    <i class="fas fa-download"></i>
+                    <span>导出快捷指令</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+<main>
+    <div id="main-container" class="main-container">
+        <div id="toolbox-container" class="toolbox"></div>
+        <div class="resize-handle" id="resize-handle"></div>
+        <div id="workflow-container">
+            <svg id="workflow-canvas"></svg>
+            <div id="agent-container">
+            <div id="ai-suggestions" class="absolute -top-14 left-1/2 transform -translate-x-1/2 flex gap-7"></div>
+            <div id="agent-input-box"
+                class="relative bg-white dark:bg-gray-900 rounded-3xl shadow-lg border transition-all duration-200 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600">
+                <div class="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-robot text-blue-500 dark:text-blue-400"></i>
+                        <span class="text-xs font-medium text-blue-600 dark:text-blue-400">AI Agent</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <div id="ai-mode-selector" class="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full p-1">
+                            <button data-mode="Tool Suggestion"
+                                class="px-3 py-1 text-xs font-medium rounded-full transition-all duration-200 text-muted-foreground hover:text-foreground">Tool
+                                Suggestion</button>
+                            <button data-mode="Point & Edit"
+                                class="px-3 py-1 text-xs font-medium rounded-full transition-all duration-200 text-muted-foreground hover:text-foreground">Point
+                                & Edit</button>
+                            <button data-mode="Generate"
+                                class="px-3 py-1 text-xs font-medium rounded-full transition-all duration-200 bg-white dark:bg-gray-700 shadow-sm text-purple-600 dark:text-purple-400">Generate</button>
+                        </div>
+                        <button id="history-btn"
+                            class="ml-2 p-2 text-muted-foreground hover:text-foreground hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
+                            <i class="fas fa-history"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="agent-point-edit-prompt" class="point-edit-prompt hidden">
+                    双击画布中的节点进行选择。已选择 <span id="agent-selected-node-count">0</span> 个节点。
+                </div>
+                <div id="selected-nodes-container"
+                    class="px-4 pt-3 pb-2 border-b border-gray-100 dark:border-gray-800 hidden">
+                    <div class="flex items-center gap-1 mb-2">
+                        <span class="text-xs text-green-600 dark:text-green-400 font-medium">已选择的节点:</span>
+                    </div>
+                    <div id="selected-nodes-list" class="flex flex-wrap gap-1"></div>
+                </div>
+                <div class="p-4">
+                    <textarea id="ai-input"
+                        class="w-full resize-none bg-transparent border-none outline-none text-foreground placeholder-muted-foreground text-sm leading-relaxed min-h-[20px] max-h-[100px]"
+                        rows="1" placeholder="描述您想要创建的工作流..."></textarea>
+                </div>
+                <div class="flex items-center justify-between px-4 pb-4">
+                    <span id="char-counter" class="text-xs text-muted-foreground">0/2000</span>
+                    <button id="ai-submit-btn"
+                        class="flex items-center gap-2 px-4 py-2 rounded-full font-medium text-sm transition-all duration-200 bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 cursor-not-allowed"
+                        disabled>
+                        <i class="fas fa-paper-plane"></i>
+                        <span>发送</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        </div>
+    
+    <div id="node-detail-panel" class="hidden">
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="panel-icon"></span>
+                <h3 id="node-detail-title"></h3>
+            </div>
+            <div class="panel-header-controls">
+                <button id="save-node-details-btn" title="保存对此节点的更改" class="mini-save-btn">
+                    <i class="fas fa-save"></i>
+                    <span>保存</span>
+                </button>
+                <button id="close-detail-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div id="node-type-info"></div>
+            <div id="node-description"></div>
+            <div id="node-params"></div>
+        </div>
+    </div>
+
+</main>
+    
+    <div id="tooltip" class="hidden"></div>
+
+    <!-- AI Chat Panel -->
+    <div id="ai-chat-panel-container" class="hidden">
+        <!-- Panel content will be dynamically generated by ai_chat.js -->
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/toolbox.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/workflow_new.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/connection_editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai_chat.js') }}?v={{ range(1000, 9999) | random }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                if (typeof initNodeConnectionEditor === 'function') {
+                    initNodeConnectionEditor();
+                }
+            }, 500);
+
+            // 绑定预选问题点击事件
+            d3.selectAll('.suggested-question').on('click', function() {
+                const question = d3.select(this).attr('data-question');
+                d3.select('#ai-input').property('value', question);
+                d3.select('#ai-submit-btn').node().click();
+            });
+
+            // 导出为快捷指令按钮事件
+            const exportBtn = document.getElementById('export-shortcut-btn');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', function() {
+                    if (!workflowData) {
+                        alert("没有可导出的工作流数据。");
+                        return;
+                    }
+                    try {
+                        const externalData = convertInternalToExternal(workflowData);
+                        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(externalData, null, 2));
+                        const downloadAnchorNode = document.createElement('a');
+                        downloadAnchorNode.setAttribute("href",     dataStr);
+                        const filename = (currentWorkflowFilename || 'workflow').replace(/\.json$/, '');
+                        downloadAnchorNode.setAttribute("download", filename + ".shortcut.json");
+                        document.body.appendChild(downloadAnchorNode); // required for firefox
+                        downloadAnchorNode.click();
+                        downloadAnchorNode.remove();
+                        alert("已开始下载快捷指令文件。请手动将文件名后缀从 .shortcut.json 修改为 .shortcut。");
+                    } catch (error) {
+                        console.error("导出为快捷指令失败:", error);
+                        alert("导出失败: " + error.message);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,3362 @@
+{
+    "is.workflow.actions.comment": {
+        "中文名称": "添加注释",
+        "英文名称": "Add Comment",
+        "一句话中文描述": "添加注释说明，运行时无操作。",
+        "一句话英文描述": "Add a comment for explanation, does nothing when run."
+    },
+    "is.workflow.actions.url": {
+        "中文名称": "网址传递",
+        "英文名称": "URL Pass",
+        "一句话中文描述": "将指定网址传递给下一个操作",
+        "一句话英文描述": "Passes a specified URL to the next action"
+    },
+    "is.workflow.actions.openurl": {
+        "中文名称": "打开网址",
+        "英文名称": "Open URL",
+        "一句话中文描述": "在Safari中打开指定的网址",
+        "一句话英文描述": "Open a specified URL in Safari"
+    },
+    "com.apple.TVRemoteUIService.WakeAppleTVIntent": {
+        "中文名称": "唤醒Apple TV",
+        "英文名称": "Wake Apple TV",
+        "一句话中文描述": "唤醒指定的Apple TV设备",
+        "一句话英文描述": "Wake up a specified Apple TV"
+    },
+    "com.apple.TVRemoteUIService.LaunchApplicationIntent": {
+        "中文名称": "打开电视应用",
+        "英文名称": "Open TV App",
+        "一句话中文描述": "在指定Apple TV上打开应用",
+        "一句话英文描述": "Open app on specified Apple TV"
+    },
+    "com.apple.TVRemoteUIService.LaunchRemoteIntent": {
+        "中文名称": "打开遥控器",
+        "英文名称": "Launch Remote",
+        "一句话中文描述": "为指定设备打开遥控器界面",
+        "一句话英文描述": "Launch remote control for a device"
+    },
+    "is.workflow.actions.setvariable": {
+        "中文名称": "设置变量",
+        "英文名称": "Set Variable",
+        "一句话中文描述": "将输入内容保存到指定变量",
+        "一句话英文描述": "Save input to a specified variable"
+    },
+    "is.workflow.actions.filter.apps": {
+        "中文名称": "筛选应用",
+        "英文名称": "Filter Apps",
+        "一句话中文描述": "根据条件筛选应用列表",
+        "一句话英文描述": "Filter apps based on conditions"
+    },
+    "is.workflow.actions.runworkflow": {
+        "中文名称": "运行快捷指令",
+        "英文名称": "Run Shortcut",
+        "一句话中文描述": "运行另一个快捷指令",
+        "一句话英文描述": "Runs another shortcut"
+    },
+    "is.workflow.actions.weather.currentconditions": {
+        "中文名称": "获取天气",
+        "英文名称": "Get Weather",
+        "一句话中文描述": "获取指定位置的当前天气",
+        "一句话英文描述": "Get current weather at a location"
+    },
+    "is.workflow.actions.properties.locations": {
+        "中文名称": "获取位置信息",
+        "英文名称": "Get Location Info",
+        "一句话中文描述": "从输入中提取位置相关属性",
+        "一句话英文描述": "Extract location-related properties from input"
+    },
+    "is.workflow.actions.filter.calendarevents": {
+        "中文名称": "筛选日历事件",
+        "英文名称": "Filter Calendar Events",
+        "一句话中文描述": "根据条件筛选日历事件",
+        "一句话英文描述": "Filter calendar events by conditions"
+    },
+    "is.workflow.actions.choosefromlist": {
+        "中文名称": "选择列表项",
+        "英文名称": "Choose Items",
+        "一句话中文描述": "从列表中选择一个或多个项目",
+        "一句话英文描述": "Choose one or multiple items from a list"
+    },
+    "is.workflow.actions.gettraveltime": {
+        "中文名称": "获取行程时间",
+        "英文名称": "Get Travel Time",
+        "一句话中文描述": "获取两地之间的预计行程时间",
+        "一句话英文描述": "Get estimated travel time between two locations"
+    },
+    "is.workflow.actions.showresult": {
+        "中文名称": "显示结果",
+        "英文名称": "Show Result",
+        "一句话中文描述": "显示内容预览或语音播报",
+        "一句话英文描述": "Show preview or speak text"
+    },
+    "is.workflow.actions.getdirections": {
+        "中文名称": "获取路线",
+        "英文名称": "Get Directions",
+        "一句话中文描述": "打开地图应用获取路线",
+        "一句话英文描述": "Open map app to get directions"
+    },
+    "com.fandango.fandango.UpcomingOrderIntent": {
+        "中文名称": "查看电影票",
+        "英文名称": "See Movie Tickets",
+        "一句话中文描述": "查看最近的电影票信息",
+        "一句话英文描述": "View recent movie tickets"
+    },
+    "is.workflow.actions.ask": {
+        "中文名称": "获取输入",
+        "英文名称": "Get Input",
+        "一句话中文描述": "向用户请求输入信息",
+        "一句话英文描述": "Ask user to enter information"
+    },
+    "is.workflow.actions.text.replace": {
+        "中文名称": "文本替换",
+        "英文名称": "Replace Text",
+        "一句话中文描述": "将指定文本中的内容替换为新内容",
+        "一句话英文描述": "Replace specified text with new content"
+    },
+    "is.workflow.actions.openapp": {
+        "中文名称": "打开应用",
+        "英文名称": "Open App",
+        "一句话中文描述": "打开指定的应用程序",
+        "一句话英文描述": "Open the specified app"
+    },
+    "is.workflow.actions.urlencode": {
+        "中文名称": "URL编码",
+        "英文名称": "URL Encode",
+        "一句话中文描述": "将文本进行URL编码或解码",
+        "一句话英文描述": "Encodes or decodes text for URLs"
+    },
+    "is.workflow.actions.output": {
+        "中文名称": "停止输出",
+        "英文名称": "Stop Output",
+        "一句话中文描述": "停止运行并输出内容",
+        "一句话英文描述": "Stop execution and output result"
+    },
+    "is.workflow.actions.url.expand": {
+        "中文名称": "展开链接",
+        "英文名称": "Expand URL",
+        "一句话中文描述": "展开被缩短的链接并清理多余参数",
+        "一句话英文描述": "Expand shortened URLs and clean parameters"
+    },
+    "is.workflow.actions.runapplescript": {
+        "中文名称": "运行AppleScript",
+        "英文名称": "Run AppleScript",
+        "一句话中文描述": "执行一段自定义的AppleScript脚本",
+        "一句话英文描述": "Runs a custom AppleScript script"
+    },
+    "is.workflow.actions.format.date": {
+        "中文名称": "日期格式化",
+        "英文名称": "Format Date",
+        "一句话中文描述": "将日期转换为指定格式",
+        "一句话英文描述": "Format a date into custom style"
+    },
+    "is.workflow.actions.detect.link": {
+        "中文名称": "提取链接",
+        "英文名称": "Extract Links",
+        "一句话中文描述": "从输入中提取链接",
+        "一句话英文描述": "Extract links from input text"
+    },
+    "is.workflow.actions.text.split": {
+        "中文名称": "文本拆分",
+        "英文名称": "Split Text",
+        "一句话中文描述": "按指定方式拆分文本内容",
+        "一句话英文描述": "Split text by separator"
+    },
+    "is.workflow.actions.getitemfromlist": {
+        "中文名称": "获取列表项",
+        "英文名称": "Get List Item",
+        "一句话中文描述": "从列表中获取指定项",
+        "一句话英文描述": "Get specified item from a list"
+    },
+    "com.apple.shortcuts.CreateWorkflowAction": {
+        "中文名称": "创建快捷指令",
+        "英文名称": "Create Shortcut",
+        "一句话中文描述": "创建一个新的快捷指令",
+        "一句话英文描述": "Create a new shortcut"
+    },
+    "com.apple.shortcuts.OpenNavigationDestinationAction": {
+        "中文名称": "打开文件夹",
+        "英文名称": "Open Folder",
+        "一句话中文描述": "打开指定的文件夹",
+        "一句话英文描述": "Open the specified folder"
+    },
+    "is.workflow.actions.getmyworkflows": {
+        "中文名称": "获取快捷指令",
+        "英文名称": "Get Shortcuts",
+        "一句话中文描述": "获取设备上的快捷指令",
+        "一句话英文描述": "Get shortcuts stored on this device"
+    },
+    "is.workflow.actions.filter.files": {
+        "中文名称": "文件筛选",
+        "英文名称": "Filter Files",
+        "一句话中文描述": "筛选符合条件的文件",
+        "一句话英文描述": "Filter files based on conditions"
+    },
+    "is.workflow.actions.count": {
+        "中文名称": "计数",
+        "英文名称": "Count",
+        "一句话中文描述": "统计输入内容的数量",
+        "一句话英文描述": "Counts the number of input items"
+    },
+    "is.workflow.actions.getvariable": {
+        "中文名称": "获取变量",
+        "英文名称": "Get Variable",
+        "一句话中文描述": "获取指定变量的值",
+        "一句话英文描述": "Get the value of a variable"
+    },
+    "is.workflow.actions.openworkflow": {
+        "中文名称": "打开快捷指令",
+        "英文名称": "Open Shortcut",
+        "一句话中文描述": "在编辑器中打开指定的快捷指令",
+        "一句话英文描述": "Open a shortcut in the editor"
+    },
+    "is.workflow.actions.text.combine": {
+        "中文名称": "合并文本",
+        "英文名称": "Combine Text",
+        "一句话中文描述": "将文本按指定方式合并",
+        "一句话英文描述": "Combine text with separator"
+    },
+    "is.workflow.actions.setclipboard": {
+        "中文名称": "复制到剪贴板",
+        "英文名称": "Copy to Clipboard",
+        "一句话中文描述": "将内容复制到剪贴板",
+        "一句话英文描述": "Copies content to the clipboard"
+    },
+    "is.workflow.actions.runshellscript": {
+        "中文名称": "运行脚本",
+        "英文名称": "Run Script",
+        "一句话中文描述": "执行自定义的UNIX Shell脚本",
+        "一句话英文描述": "Runs a custom UNIX shell script"
+    },
+    "is.workflow.actions.getclipboard": {
+        "中文名称": "获取剪贴板",
+        "英文名称": "Get Clipboard",
+        "一句话中文描述": "获取剪贴板内容并传递给下一个操作",
+        "一句话英文描述": "Get clipboard content and pass it to the next action"
+    },
+    "is.workflow.actions.detect.text": {
+        "中文名称": "提取文本",
+        "英文名称": "Extract Text",
+        "一句话中文描述": "从输入中提取文本内容",
+        "一句话英文描述": "Extracts text content from input"
+    },
+    "is.workflow.actions.gettext": {
+        "中文名称": "获取文本",
+        "英文名称": "Get Text",
+        "一句话中文描述": "将指定文本传递给下一个操作",
+        "一句话英文描述": "Passes specified text to the next action"
+    },
+    "is.workflow.actions.setitemname": {
+        "中文名称": "设置名称",
+        "英文名称": "Set Name",
+        "一句话中文描述": "为输入内容设置新名称",
+        "一句话英文描述": "Sets a new name for the input item"
+    },
+    "is.workflow.actions.documentpicker.save": {
+        "中文名称": "保存文件",
+        "英文名称": "Save File",
+        "一句话中文描述": "将文件保存到指定位置",
+        "一句话英文描述": "Save a file to a specified location"
+    },
+    "is.workflow.actions.file": {
+        "中文名称": "文件操作",
+        "英文名称": "File Action",
+        "一句话中文描述": "选择并传递文件或文件夹。",
+        "一句话英文描述": "Select and pass files or folders."
+    },
+    "is.workflow.actions.openin": {
+        "中文名称": "打开文件",
+        "英文名称": "Open File",
+        "一句话中文描述": "用指定应用打开文件",
+        "一句话英文描述": "Open file in specified app"
+    },
+    "com.apple.TVRemoteUIService.SleepAppleTVIntent": {
+        "中文名称": "休眠Apple TV",
+        "英文名称": "Sleep Apple TV",
+        "一句话中文描述": "让指定的Apple TV进入休眠状态。",
+        "一句话英文描述": "Puts the specified Apple TV to sleep."
+    },
+    "com.apple.TVRemoteUIService.PauseContentIntent": {
+        "中文名称": "暂停内容",
+        "英文名称": "Pause Content",
+        "一句话中文描述": "暂停或播放指定设备的媒体内容。",
+        "一句话英文描述": "Pause or play media content on a specified device."
+    },
+    "com.apple.TVRemoteUIService.SwitchUserAccountIntent": {
+        "中文名称": "切换用户账号",
+        "英文名称": "Switch User",
+        "一句话中文描述": "切换到指定设备上的指定用户账号",
+        "一句话英文描述": "Switch to a user account on a device"
+    },
+    "com.apple.TVRemoteUIService.ReduceLoudSoundsIntent": {
+        "中文名称": "降低音量",
+        "英文名称": "Lower Volume",
+        "一句话中文描述": "将指定设备的音量调低。",
+        "一句话英文描述": "Lowers the volume on a selected device."
+    },
+    "com.apple.TVRemoteUIService.ToggleSystemAppearanceIntent": {
+        "中文名称": "切换系统外观",
+        "英文名称": "Toggle Appearance",
+        "一句话中文描述": "切换设备的深色或浅色模式",
+        "一句话英文描述": "Switch device between dark and light mode"
+    },
+    "is.workflow.actions.number": {
+        "中文名称": "数字操作",
+        "英文名称": "Number Action",
+        "一句话中文描述": "将一个数字传递给下一个操作",
+        "一句话英文描述": "Passes a number to the next action"
+    },
+    "is.workflow.actions.delay": {
+        "中文名称": "等待",
+        "英文名称": "Wait",
+        "一句话中文描述": "等待指定的秒数继续执行",
+        "一句话英文描述": "Waits for a specified number of seconds"
+    },
+    "com.amazon.Lassen.BookOpenSiriDonationIntent": {
+        "中文名称": "打开我的书",
+        "英文名称": "Open My Book",
+        "一句话中文描述": "打开用户正在阅读的书",
+        "一句话英文描述": "Open the book you're reading"
+    },
+    "is.workflow.actions.email": {
+        "中文名称": "邮件地址",
+        "英文名称": "Email Address",
+        "一句话中文描述": "提供一个邮件地址",
+        "一句话英文描述": "Provides an email address"
+    },
+    "is.workflow.actions.getitemtype": {
+        "中文名称": "获取项目类型",
+        "英文名称": "Get Item Type",
+        "一句话中文描述": "获取输入项目的数据类型",
+        "一句话英文描述": "Get the type of input item"
+    },
+    "is.workflow.actions.sendemail": {
+        "中文名称": "发送邮件",
+        "英文名称": "Send Email",
+        "一句话中文描述": "发送一封电子邮件",
+        "一句话英文描述": "Send an email message"
+    },
+    "is.workflow.actions.adjustdate": {
+        "中文名称": "调整日期",
+        "英文名称": "Adjust Date",
+        "一句话中文描述": "对指定日期进行增减或调整",
+        "一句话英文描述": "Adjust a date by adding or subtracting time"
+    },
+    "is.workflow.actions.addnewreminder": {
+        "中文名称": "添加提醒",
+        "英文名称": "Add Reminder",
+        "一句话中文描述": "创建一个新的提醒事项",
+        "一句话英文描述": "Create a new reminder"
+    },
+    "is.workflow.actions.stagemanager.set": {
+        "中文名称": "设置分屏管理",
+        "英文名称": "Set Stage Manager",
+        "一句话中文描述": "设置或切换分屏管理模式",
+        "一句话英文描述": "Set or toggle Stage Manager mode"
+    },
+    "is.workflow.actions.resizewindow": {
+        "中文名称": "调整窗口大小",
+        "英文名称": "Resize Window",
+        "一句话中文描述": "调整指定窗口的大小",
+        "一句话英文描述": "Resize the specified window"
+    },
+    "is.workflow.actions.movewindow": {
+        "中文名称": "移动窗口",
+        "英文名称": "Move Window",
+        "一句话中文描述": "将窗口移动到指定位置",
+        "一句话英文描述": "Move window to specified position"
+    },
+    "is.workflow.actions.properties.safariwebpage": {
+        "中文名称": "获取网页信息",
+        "英文名称": "Get Web Info",
+        "一句话中文描述": "从Safari网页中提取内容或属性",
+        "一句话英文描述": "Extract content or properties from a Safari web page"
+    },
+    "is.workflow.actions.getarticle": {
+        "中文名称": "获取文章",
+        "英文名称": "Get Article",
+        "一句话中文描述": "从指定链接提取文章内容",
+        "一句话英文描述": "Extract article content from a given link"
+    },
+    "is.workflow.actions.properties.articles": {
+        "中文名称": "获取文章详情",
+        "英文名称": "Get Article Detail",
+        "一句话中文描述": "获取文章的指定属性内容",
+        "一句话英文描述": "Get specified detail of an article"
+    },
+    "is.workflow.actions.nothing": {
+        "中文名称": "无操作",
+        "英文名称": "Do Nothing",
+        "一句话中文描述": "这个动作不执行任何操作。",
+        "一句话英文描述": "This action does nothing."
+    },
+    "is.workflow.actions.getitemname": {
+        "中文名称": "获取名称",
+        "英文名称": "Get Name",
+        "一句话中文描述": "获取输入项的名称",
+        "一句话英文描述": "Get the name of the input item"
+    },
+    "is.workflow.actions.alert": {
+        "中文名称": "显示提醒",
+        "英文名称": "Show Alert",
+        "一句话中文描述": "显示带有消息和按钮的提醒",
+        "一句话英文描述": "Show an alert with message and buttons"
+    },
+    "is.workflow.actions.waittoreturn": {
+        "中文名称": "等待返回",
+        "英文名称": "Wait to Return",
+        "一句话中文描述": "暂停执行直到返回快捷指令",
+        "一句话英文描述": "Pause until you return to Shortcuts"
+    },
+    "is.workflow.actions.share": {
+        "中文名称": "分享内容",
+        "英文名称": "Share Content",
+        "一句话中文描述": "将指定内容调用分享菜单",
+        "一句话英文描述": "Shares the specified content"
+    },
+    "is.workflow.actions.generatebarcode": {
+        "中文名称": "生成二维码",
+        "英文名称": "Generate QR Code",
+        "一句话中文描述": "根据文本生成二维码图片",
+        "一句话英文描述": "Generate QR code from text"
+    },
+    "is.workflow.actions.setplaybackdestination": {
+        "中文名称": "设置播放设备",
+        "英文名称": "Set Playback Device",
+        "一句话中文描述": "更改当前音频播放设备",
+        "一句话英文描述": "Change the current audio playback device"
+    },
+    "is.workflow.actions.listeningmode.set": {
+        "中文名称": "设置聆听模式",
+        "英文名称": "Set Listening Mode",
+        "一句话中文描述": "设置设备的降噪模式",
+        "一句话英文描述": "Set noise control mode for device"
+    },
+    "is.workflow.actions.contacts": {
+        "中文名称": "联系人",
+        "英文名称": "Contacts",
+        "一句话中文描述": "传递指定联系人到下一个操作。",
+        "一句话英文描述": "Passes specified contacts to the next action."
+    },
+    "is.workflow.actions.phonenumber": {
+        "中文名称": "电话号码",
+        "英文名称": "Phone Number",
+        "一句话中文描述": "提供一个电话号码。",
+        "一句话英文描述": "Provides a phone number."
+    },
+    "is.workflow.actions.selectcontacts": {
+        "中文名称": "选择联系人",
+        "英文名称": "Select Contact",
+        "一句话中文描述": "从通讯录中选择联系人",
+        "一句话英文描述": "Pick a contact from your address book"
+    },
+    "com.apple.mobilephone.call": {
+        "中文名称": "拨打电话",
+        "英文名称": "Call Contact",
+        "一句话中文描述": "拨打电话给指定联系人",
+        "一句话英文描述": "Call a phone number from input"
+    },
+    "is.workflow.actions.filter.contacts": {
+        "中文名称": "筛选联系人",
+        "英文名称": "Filter Contacts",
+        "一句话中文描述": "筛选符合条件的联系人",
+        "一句话英文描述": "Filter contacts based on criteria"
+    },
+    "is.workflow.actions.getlatestlivephotos": {
+        "中文名称": "获取最新实况照片",
+        "英文名称": "Get Latest Live Photos",
+        "一句话中文描述": "从照片库中获取最新的实况照片。",
+        "一句话英文描述": "Get the latest live photos from the photo library."
+    },
+    "is.workflow.actions.detect.images": {
+        "中文名称": "获取图片",
+        "英文名称": "Get Images",
+        "一句话中文描述": "从输入中提取图片内容",
+        "一句话英文描述": "Extract images from input content"
+    },
+    "is.workflow.actions.encodemedia": {
+        "中文名称": "媒体编码",
+        "英文名称": "Encode Media",
+        "一句话中文描述": "将媒体重新编码并转换格式",
+        "一句话英文描述": "Re-encode media and convert format"
+    },
+    "is.workflow.actions.makegif": {
+        "中文名称": "制作GIF",
+        "英文名称": "Make GIF",
+        "一句话中文描述": "将图片或视频制作为动态GIF",
+        "一句话英文描述": "Create animated GIF from images or video"
+    },
+    "is.workflow.actions.savetocameraroll": {
+        "中文名称": "保存到相册",
+        "英文名称": "Save to Album",
+        "一句话中文描述": "将照片或视频保存到指定相册",
+        "一句话英文描述": "Save photos or videos to a specified album"
+    },
+    "is.workflow.actions.previewdocument": {
+        "中文名称": "快速预览",
+        "英文名称": "Quick Look",
+        "一句话中文描述": "预览输入内容的详细信息",
+        "一句话英文描述": "Preview the input content"
+    },
+    "is.workflow.actions.dictionary": {
+        "中文名称": "字典",
+        "英文名称": "Dictionary",
+        "一句话中文描述": "创建一个包含键值对的字典。",
+        "一句话英文描述": "Creates a dictionary with key-value pairs."
+    },
+    "is.workflow.actions.getvalueforkey": {
+        "中文名称": "获取字典值",
+        "英文名称": "Get Dictionary Value",
+        "一句话中文描述": "从字典中获取指定键的值",
+        "一句话英文描述": "Get the value for a key in a dictionary"
+    },
+    "is.workflow.actions.date": {
+        "中文名称": "日期操作",
+        "英文名称": "Date Action",
+        "一句话中文描述": "获取当前或指定日期",
+        "一句话英文描述": "Get current or specified date"
+    },
+    "is.workflow.actions.gettimebetweendates": {
+        "中文名称": "计算日期间隔",
+        "英文名称": "Date Difference",
+        "一句话中文描述": "计算两个日期之间的时间差",
+        "一句话英文描述": "Calculate time difference between two dates"
+    },
+    "is.workflow.actions.math": {
+        "中文名称": "数学计算",
+        "英文名称": "Math Calculate",
+        "一句话中文描述": "对数字进行加减乘除等运算",
+        "一句话英文描述": "Perform basic or advanced math operations"
+    },
+    "is.workflow.actions.geturlcomponent": {
+        "中文名称": "获取URL组件",
+        "英文名称": "Get URL Component",
+        "一句话中文描述": "获取URL的指定部分",
+        "一句话英文描述": "Get a part of the URL"
+    },
+    "is.workflow.actions.downloadurl": {
+        "中文名称": "获取网址内容",
+        "英文名称": "Get URL Content",
+        "一句话中文描述": "获取指定网址的内容",
+        "一句话英文描述": "Get content from a URL"
+    },
+    "is.workflow.actions.detect.dictionary": {
+        "中文名称": "提取字典",
+        "英文名称": "Extract Dictionary",
+        "一句话中文描述": "从输入中提取字典内容",
+        "一句话英文描述": "Extract dictionary from input"
+    },
+    "is.workflow.actions.setvalueforkey": {
+        "中文名称": "设置字典值",
+        "英文名称": "Set Dictionary Value",
+        "一句话中文描述": "设置字典中的键值对",
+        "一句话英文描述": "Sets a key-value pair in a dictionary"
+    },
+    "is.workflow.actions.list": {
+        "中文名称": "创建列表",
+        "英文名称": "Make List",
+        "一句话中文描述": "创建一个包含多个项目的列表",
+        "一句话英文描述": "Create a list with multiple items"
+    },
+    "com.sindresorhus.One-Thing.GetTextIntent": {
+        "中文名称": "获取文本",
+        "英文名称": "Get Text",
+        "一句话中文描述": "获取菜单栏显示的文本内容",
+        "一句话英文描述": "Get the text shown in the menu bar"
+    },
+    "com.sindresorhus.One-Thing.SetTextIntent": {
+        "中文名称": "设置文本",
+        "英文名称": "Set Text",
+        "一句话中文描述": "设置菜单栏显示的文本内容",
+        "一句话英文描述": "Sets the text displayed in the menu bar"
+    },
+    "is.workflow.actions.getcurrentsong": {
+        "中文名称": "获取当前歌曲",
+        "英文名称": "Get Current Song",
+        "一句话中文描述": "获取音乐应用中当前播放的歌曲",
+        "一句话英文描述": "Get the current playing song in Music app"
+    },
+    "is.workflow.actions.text.changecase": {
+        "中文名称": "更改文本大小写",
+        "英文名称": "Change Text Case",
+        "一句话中文描述": "将文本转换为指定的大小写格式",
+        "一句话英文描述": "Change text to specified case format"
+    },
+    "is.workflow.actions.rss": {
+        "中文名称": "获取RSS内容",
+        "英文名称": "Get RSS Items",
+        "一句话中文描述": "从指定RSS地址获取最新内容",
+        "一句话英文描述": "Get latest items from an RSS feed"
+    },
+    "is.workflow.actions.getwebpagecontents": {
+        "中文名称": "获取网页内容",
+        "英文名称": "Get Web Content",
+        "一句话中文描述": "获取指定网页的内容",
+        "一句话英文描述": "Get the content of a web page"
+    },
+    "is.workflow.actions.calculateexpression": {
+        "中文名称": "计算表达式",
+        "英文名称": "Calculate Expression",
+        "一句话中文描述": "计算输入的数学表达式结果",
+        "一句话英文描述": "Calculate the result of a math expression"
+    },
+    "is.workflow.actions.quit.app": {
+        "中文名称": "退出应用",
+        "英文名称": "Quit App",
+        "一句话中文描述": "退出指定或全部应用",
+        "一句话英文描述": "Quit selected or all apps"
+    },
+    "is.workflow.actions.showwebpage": {
+        "中文名称": "显示网页",
+        "英文名称": "Show Web",
+        "一句话中文描述": "在浏览器中显示指定网页",
+        "一句话英文描述": "Show the specified web page in browser"
+    },
+    "is.workflow.actions.handoffplayback": {
+        "中文名称": "交接播放",
+        "英文名称": "Handoff Playback",
+        "一句话中文描述": "将音乐或播客播放从一个设备切换到另一个设备。",
+        "一句话英文描述": "Transfer music or podcast playback between devices."
+    },
+    "is.workflow.actions.gethomeaccessorystate": {
+        "中文名称": "获取家居状态",
+        "英文名称": "Get Home State",
+        "一句话中文描述": "获取智能家居设备的状态",
+        "一句话英文描述": "Gets the state of a home accessory"
+    },
+    "is.workflow.actions.homeaccessory": {
+        "中文名称": "家居配件",
+        "英文名称": "Home Accessory",
+        "一句话中文描述": "设置家居配件或场景",
+        "一句话英文描述": "Set home accessories or scenes"
+    },
+    "is.workflow.actions.filter.photos": {
+        "中文名称": "筛选照片",
+        "英文名称": "Filter Photos",
+        "一句话中文描述": "根据条件筛选照片",
+        "一句话英文描述": "Filter photos based on conditions"
+    },
+    "com.bloombuilt.dayone-mac.CreateEntryIntent": {
+        "中文名称": "创建日记条目",
+        "英文名称": "Create Entry",
+        "一句话中文描述": "在Day One中创建新日记条目",
+        "一句话英文描述": "Create a new entry in Day One"
+    },
+    "is.workflow.actions.sendmessage": {
+        "中文名称": "发送消息",
+        "英文名称": "Send Message",
+        "一句话中文描述": "发送消息到指定联系人",
+        "一句话英文描述": "Send message to specified contact"
+    },
+    "is.workflow.actions.location": {
+        "中文名称": "位置操作",
+        "英文名称": "Location Action",
+        "一句话中文描述": "传递指定位置信息到下一个操作。",
+        "一句话英文描述": "Passes a specified location to the next action."
+    },
+    "is.workflow.actions.weather.forecast": {
+        "中文名称": "获取天气预报",
+        "英文名称": "Get Weather Forecast",
+        "一句话中文描述": "获取指定地点的天气预报",
+        "一句话英文描述": "Get weather forecast for a location"
+    },
+    "is.workflow.actions.properties.weather.conditions": {
+        "中文名称": "获取天气详情",
+        "英文名称": "Get Weather Detail",
+        "一句话中文描述": "从输入中获取指定的天气信息",
+        "一句话英文描述": "Get specified weather detail from input"
+    },
+    "is.workflow.actions.searchlocalbusinesses": {
+        "中文名称": "查找地点",
+        "英文名称": "Find Places",
+        "一句话中文描述": "根据关键词查找附近的地点",
+        "一句话英文描述": "Find nearby places by keyword"
+    },
+    "is.workflow.actions.round": {
+        "中文名称": "四舍五入",
+        "英文名称": "Round Number",
+        "一句话中文描述": "将输入的数字按指定方式四舍五入",
+        "一句话英文描述": "Rounds a number using specified settings"
+    },
+    "is.workflow.actions.measurement.create": {
+        "中文名称": "创建测量",
+        "英文名称": "Create Measurement",
+        "一句话中文描述": "创建包含数值和单位的测量。",
+        "一句话英文描述": "Create a measurement with value and unit."
+    },
+    "is.workflow.actions.pausemusic": {
+        "中文名称": "播放暂停",
+        "英文名称": "Play Pause",
+        "一句话中文描述": "播放或暂停当前媒体",
+        "一句话英文描述": "Play or pause current media"
+    },
+    "is.workflow.actions.runsshscript": {
+        "中文名称": "运行SSH脚本",
+        "英文名称": "Run SSH Script",
+        "一句话中文描述": "通过SSH运行远程脚本",
+        "一句话英文描述": "Run a script on a remote computer via SSH"
+    },
+    "com.apple.shortcuts.SearchShortcutsAction": {
+        "中文名称": "搜索快捷指令",
+        "英文名称": "Search Shortcuts",
+        "一句话中文描述": "在快捷指令中搜索内容",
+        "一句话英文描述": "Search for content in Shortcuts"
+    },
+    "is.workflow.actions.setparkedcar": {
+        "中文名称": "设置停车位置",
+        "英文名称": "Set Parked Car",
+        "一句话中文描述": "将当前位置设为停车地点",
+        "一句话英文描述": "Set current location as parked car"
+    },
+    "is.workflow.actions.takephoto": {
+        "中文名称": "拍照",
+        "英文名称": "Take Photo",
+        "一句话中文描述": "使用相机拍摄照片",
+        "一句话英文描述": "Take photos using the camera"
+    },
+    "is.workflow.actions.getparkedcarlocation": {
+        "中文名称": "获取停车位置",
+        "英文名称": "Get Parked Car",
+        "一句话中文描述": "获取地图中记录的停车位置信息",
+        "一句话英文描述": "Get parked car location from Maps"
+    },
+    "is.workflow.actions.properties.parkedcar": {
+        "中文名称": "获取停车信息",
+        "英文名称": "Get Parked Car Info",
+        "一句话中文描述": "获取已停车辆的详细信息",
+        "一句话英文描述": "Get details of parked car"
+    },
+    "is.workflow.actions.searchmaps": {
+        "中文名称": "地图搜索",
+        "英文名称": "Search Maps",
+        "一句话中文描述": "在地图应用中搜索位置",
+        "一句话英文描述": "Search for a location in a map app"
+    },
+    "com.apple.clock.OpenTab": {
+        "中文名称": "打开时钟标签",
+        "英文名称": "Open Clock Tab",
+        "一句话中文描述": "打开时钟应用指定标签页",
+        "一句话英文描述": "Open a tab in the Clock app"
+    },
+    "is.workflow.actions.personalhotspot.set": {
+        "中文名称": "设置热点",
+        "英文名称": "Set Hotspot",
+        "一句话中文描述": "打开或关闭个人热点",
+        "一句话英文描述": "Turn personal hotspot on or off"
+    },
+    "is.workflow.actions.image.removebackground": {
+        "中文名称": "移除背景",
+        "英文名称": "Remove Background",
+        "一句话中文描述": "从图片中移除背景",
+        "一句话英文描述": "Removes background from an image"
+    },
+    "is.workflow.actions.getdevicedetails": {
+        "中文名称": "获取设备信息",
+        "英文名称": "Get Device Info",
+        "一句话中文描述": "获取当前设备的详细信息",
+        "一句话英文描述": "Get details about the current device"
+    },
+    "com.flexibits.fantastical2.iphone.FKRUpcomingCalendarItemIntent": {
+        "中文名称": "下一项",
+        "英文名称": "Next Item",
+        "一句话中文描述": "显示下一个日历事项",
+        "一句话英文描述": "Show next calendar item"
+    },
+    "com.flexibits.fantastical2.iphone.FKRShowScheduleIntent": {
+        "中文名称": "显示日程",
+        "英文名称": "Show Schedule",
+        "一句话中文描述": "显示指定日期的日程安排",
+        "一句话英文描述": "Show schedule for a specific date"
+    },
+    "com.flexibits.fantastical2.iphone.FKRChangeCalendarSetIntent": {
+        "中文名称": "切换日历组",
+        "英文名称": "Change Calendar Set",
+        "一句话中文描述": "切换当前使用的日历组",
+        "一句话英文描述": "Switches the active calendar set"
+    },
+    "com.flexibits.fantastical2.iphone.FKROpenOnDateIntent": {
+        "中文名称": "打开指定日期",
+        "英文名称": "Open On Date",
+        "一句话中文描述": "在指定日期打开Fantastical",
+        "一句话英文描述": "Open Fantastical on a specific date"
+    },
+    "com.apple.TVRemoteUIService.SkipContentIntent": {
+        "中文名称": "跳过内容",
+        "英文名称": "Skip Content",
+        "一句话中文描述": "在Apple TV上跳过内容",
+        "一句话英文描述": "Skip content on Apple TV"
+    },
+    "com.apple.TVRemoteUIService.ToggleCaptionsIntent": {
+        "中文名称": "切换字幕",
+        "英文名称": "Toggle Captions",
+        "一句话中文描述": "开启或关闭设备字幕",
+        "一句话英文描述": "Enable or disable captions on a device"
+    },
+    "com.apple.news.FRTagIntent": {
+        "中文名称": "显示话题",
+        "英文名称": "Show Topic",
+        "一句话中文描述": "展示你选择话题的相关故事",
+        "一句话英文描述": "Show stories about a selected topic"
+    },
+    "is.workflow.actions.notification": {
+        "中文名称": "显示通知",
+        "英文名称": "Show Notification",
+        "一句话中文描述": "显示带有标题和内容的通知",
+        "一句话英文描述": "Show a notification with title and message"
+    },
+    "is.workflow.actions.getcurrentlocation": {
+        "中文名称": "获取位置",
+        "英文名称": "Get Location",
+        "一句话中文描述": "获取设备当前的位置信息",
+        "一句话英文描述": "Get the current location of the device"
+    },
+    "is.workflow.actions.gethalfwaypoint": {
+        "中文名称": "获取中点",
+        "英文名称": "Get Halfway",
+        "一句话中文描述": "获取两个位置的中点",
+        "一句话英文描述": "Get the halfway point between two locations"
+    },
+    "is.workflow.actions.detect.address": {
+        "中文名称": "提取地址",
+        "英文名称": "Extract Address",
+        "一句话中文描述": "从输入中提取地址信息",
+        "一句话英文描述": "Extract addresses from input"
+    },
+    "is.workflow.actions.getmapslink": {
+        "中文名称": "获取地图链接",
+        "英文名称": "Get Maps Link",
+        "一句话中文描述": "根据输入内容生成地图搜索链接",
+        "一句话英文描述": "Generates a map search URL from input"
+    },
+    "is.workflow.actions.searchweb": {
+        "中文名称": "搜索网页",
+        "英文名称": "Search Web",
+        "一句话中文描述": "在指定网站搜索文本内容。",
+        "一句话英文描述": "Searches the web for provided text."
+    },
+    "is.workflow.actions.giphy": {
+        "中文名称": "搜索GIF",
+        "英文名称": "Search GIF",
+        "一句话中文描述": "通过Giphy搜索指定关键词的GIF",
+        "一句话英文描述": "Search GIFs by keyword on Giphy"
+    },
+    "is.workflow.actions.getlastvideo": {
+        "中文名称": "获取最新视频",
+        "英文名称": "Get Latest Videos",
+        "一句话中文描述": "从照片库中获取最近的视频。",
+        "一句话英文描述": "Gets the most recent videos from the photo library."
+    },
+    "is.workflow.actions.trimvideo": {
+        "中文名称": "剪辑媒体",
+        "英文名称": "Trim Media",
+        "一句话中文描述": "剪辑选中的音频或视频文件",
+        "一句话英文描述": "Trim selected audio or video file"
+    },
+    "is.workflow.actions.searchpodcasts": {
+        "中文名称": "查找播客",
+        "英文名称": "Find Podcasts",
+        "一句话中文描述": "在Apple播客中搜索指定内容",
+        "一句话英文描述": "Search for podcasts on Apple Podcasts"
+    },
+    "is.workflow.actions.podcasts.subscribe": {
+        "中文名称": "订阅播客",
+        "英文名称": "Subscribe Podcast",
+        "一句话中文描述": "根据输入链接订阅播客",
+        "一句话英文描述": "Subscribe to a podcast from input URL"
+    },
+    "is.workflow.actions.getpodcastsfromlibrary": {
+        "中文名称": "获取播客",
+        "英文名称": "Get Podcasts",
+        "一句话中文描述": "从播客库中获取节目列表",
+        "一句话英文描述": "Get list of podcasts from library"
+    },
+    "is.workflow.actions.getrichtextfrommarkdown": {
+        "中文名称": "从Markdown生成富文本",
+        "英文名称": "Rich Text from Markdown",
+        "一句话中文描述": "将Markdown文本转换为富文本",
+        "一句话英文描述": "Convert Markdown text to rich text"
+    },
+    "is.workflow.actions.properties.podcastshow": {
+        "中文名称": "获取播客详情",
+        "英文名称": "Get Podcast Info",
+        "一句话中文描述": "获取播客的指定信息",
+        "一句话英文描述": "Get specific info of a podcast"
+    },
+    "is.workflow.actions.getepisodesforpodcast": {
+        "中文名称": "获取播客集",
+        "英文名称": "Get Podcast Episodes",
+        "一句话中文描述": "获取指定播客的所有集数",
+        "一句话英文描述": "Get all episodes of a podcast"
+    },
+    "is.workflow.actions.properties.podcast": {
+        "中文名称": "获取播客信息",
+        "英文名称": "Get Podcast Info",
+        "一句话中文描述": "获取播客的指定信息",
+        "一句话英文描述": "Get specified info of a podcast"
+    },
+    "is.workflow.actions.playpodcast": {
+        "中文名称": "播放播客",
+        "英文名称": "Play Podcast",
+        "一句话中文描述": "使用播客应用播放指定播客",
+        "一句话英文描述": "Play a selected podcast in the Podcasts app"
+    },
+    "is.workflow.actions.workout.start": {
+        "中文名称": "开始锻炼",
+        "英文名称": "Start Workout",
+        "一句话中文描述": "开始一个Apple Watch锻炼",
+        "一句话英文描述": "Start a workout on Apple Watch"
+    },
+    "is.workflow.actions.seek": {
+        "中文名称": "媒体跳转",
+        "英文名称": "Media Seek",
+        "一句话中文描述": "跳转到媒体指定时间或设备",
+        "一句话英文描述": "Seek media to time or device"
+    },
+    "is.workflow.actions.measurement.convert": {
+        "中文名称": "转换测量单位",
+        "英文名称": "Convert Measurement",
+        "一句话中文描述": "将测量值转换为指定单位",
+        "一句话英文描述": "Convert measurement to specified unit"
+    },
+    "is.workflow.actions.setvolume": {
+        "中文名称": "设置音量",
+        "英文名称": "Set Volume",
+        "一句话中文描述": "设置设备的媒体或铃声音量。",
+        "一句话英文描述": "Sets the media or ringtone volume of the device."
+    },
+    "com.sindresorhus.Actions.GetAudioPlaybackDestinationIntent": {
+        "中文名称": "获取音频输出设备",
+        "英文名称": "Get Audio Output",
+        "一句话中文描述": "获取当前音频播放设备",
+        "一句话英文描述": "Get current audio playback device"
+    },
+    "is.workflow.actions.format.number": {
+        "中文名称": "格式化数字",
+        "英文名称": "Format Number",
+        "一句话中文描述": "将数字格式化为指定小数位数的文本",
+        "一句话英文描述": "Format a number to specified decimal places"
+    },
+    "is.workflow.actions.dictatetext": {
+        "中文名称": "语音转文字",
+        "英文名称": "Dictate Text",
+        "一句话中文描述": "将语音内容转为文字",
+        "一句话英文描述": "Converts speech to text"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleSoundDetectionIntent": {
+        "中文名称": "声音识别控制",
+        "英文名称": "Sound Detection",
+        "一句话中文描述": "开启或暂停声音识别功能",
+        "一句话英文描述": "Toggle or control sound detection"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXSetSoundDetectorIntent": {
+        "中文名称": "设置声音识别",
+        "英文名称": "Set Sound Recognizer",
+        "一句话中文描述": "设置声音识别的开关或切换状态",
+        "一句话英文描述": "Set the sound recognizer on/off or toggle state"
+    },
+    "is.workflow.actions.dnd.set": {
+        "中文名称": "设置专注模式",
+        "英文名称": "Set Focus Mode",
+        "一句话中文描述": "开启或关闭指定的专注模式",
+        "一句话英文描述": "Turn on or off a specific focus mode"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXSetBackgroundSoundIntent": {
+        "中文名称": "设置背景音效",
+        "英文名称": "Set Background Sound",
+        "一句话中文描述": "更改设备的背景音效类型",
+        "一句话英文描述": "Change the background sound type"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleBackgroundSoundsIntent": {
+        "中文名称": "切换背景音效",
+        "英文名称": "Toggle Background Sounds",
+        "一句话中文描述": "开启或关闭背景音效设置",
+        "一句话英文描述": "Turn on or off background sounds"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXSetBackgroundSoundVolumeIntent": {
+        "中文名称": "设置背景音量",
+        "英文名称": "Set Background Volume",
+        "一句话中文描述": "设置背景声音的音量大小",
+        "一句话英文描述": "Sets the volume for background sounds"
+    },
+    "is.workflow.actions.image.convert": {
+        "中文名称": "图片转换",
+        "英文名称": "Convert Image",
+        "一句话中文描述": "将图片转换为指定格式",
+        "一句话英文描述": "Convert image to specified format"
+    },
+    "is.workflow.actions.overlaytext": {
+        "中文名称": "叠加文字",
+        "英文名称": "Overlay Text",
+        "一句话中文描述": "在图片上叠加指定文字",
+        "一句话英文描述": "Overlay text on an image"
+    },
+    "is.workflow.actions.gethtmlfromrichtext": {
+        "中文名称": "富文本转HTML",
+        "英文名称": "RichText to HTML",
+        "一句话中文描述": "将富文本转换为HTML格式。",
+        "一句话英文描述": "Convert rich text to HTML."
+    },
+    "is.workflow.actions.text.match": {
+        "中文名称": "文本匹配",
+        "英文名称": "Match Text",
+        "一句话中文描述": "在文本中匹配指定内容",
+        "一句话英文描述": "Matches specified pattern in text"
+    },
+    "is.workflow.actions.text.match.getgroup": {
+        "中文名称": "获取文本匹配组",
+        "英文名称": "Get Text Group",
+        "一句话中文描述": "从匹配文本中获取指定组内容",
+        "一句话英文描述": "Get specific group from matched text"
+    },
+    "is.workflow.actions.dismisssiri": {
+        "中文名称": "关闭Siri",
+        "英文名称": "Dismiss Siri",
+        "一句话中文描述": "关闭Siri并继续执行下个操作",
+        "一句话英文描述": "Dismiss Siri and continue next action"
+    },
+    "com.openai.chat.AskIntent": {
+        "中文名称": "提问ChatGPT",
+        "英文名称": "Ask ChatGPT",
+        "一句话中文描述": "向ChatGPT发送消息并获取回复",
+        "一句话英文描述": "Send message to ChatGPT and get response"
+    },
+    "is.workflow.actions.selectphoto": {
+        "中文名称": "选择照片",
+        "英文名称": "Select Photos",
+        "一句话中文描述": "从照片库中选择照片或视频。",
+        "一句话英文描述": "Select photos or videos from your library."
+    },
+    "is.workflow.actions.overlayimageonimage": {
+        "中文名称": "叠加图片",
+        "英文名称": "Overlay Image",
+        "一句话中文描述": "将一张图片叠加到另一张图片上",
+        "一句话英文描述": "Overlay one image on top of another"
+    },
+    "is.workflow.actions.base64encode": {
+        "中文名称": "Base64编解码",
+        "英文名称": "Base64 Encode Decode",
+        "一句话中文描述": "对文本或文件进行Base64编码或解码",
+        "一句话英文描述": "Encode or decode text or files with Base64"
+    },
+    "is.workflow.actions.playsound": {
+        "中文名称": "播放声音",
+        "英文名称": "Play Sound",
+        "一句话中文描述": "播放指定的音频文件",
+        "一句话英文描述": "Plays the specified audio file"
+    },
+    "is.workflow.actions.makespokenaudiofromtext": {
+        "中文名称": "文本转语音",
+        "英文名称": "Text to Audio",
+        "一句话中文描述": "将文本转换为语音音频文件",
+        "一句话英文描述": "Convert text to spoken audio"
+    },
+    "is.workflow.actions.appendvariable": {
+        "中文名称": "添加到变量",
+        "英文名称": "Append to Variable",
+        "一句话中文描述": "将输入内容添加到指定变量中",
+        "一句话英文描述": "Adds input to the specified variable"
+    },
+    "is.workflow.actions.number.random": {
+        "中文名称": "随机数字",
+        "英文名称": "Random Number",
+        "一句话中文描述": "生成指定范围内的随机数字",
+        "一句话英文描述": "Generate a random number within a specified range"
+    },
+    "is.workflow.actions.properties.files": {
+        "中文名称": "获取文件信息",
+        "英文名称": "Get File Info",
+        "一句话中文描述": "获取文件的名称、大小等信息",
+        "一句话英文描述": "Get file name, size, and info"
+    },
+    "is.workflow.actions.documentpicker.open": {
+        "中文名称": "获取文件",
+        "英文名称": "Get File",
+        "一句话中文描述": "从指定文件夹中获取文件",
+        "一句话英文描述": "Get file from specified folder"
+    },
+    "is.workflow.actions.wallpaper.set": {
+        "中文名称": "设置壁纸",
+        "英文名称": "Set Wallpaper",
+        "一句话中文描述": "将指定图片设为壁纸",
+        "一句话英文描述": "Set the specified image as wallpaper"
+    },
+    "is.workflow.actions.searchappstore": {
+        "中文名称": "搜索App",
+        "英文名称": "Search App",
+        "一句话中文描述": "在App Store中搜索应用",
+        "一句话英文描述": "Search apps in App Store"
+    },
+    "is.workflow.actions.file.select": {
+        "中文名称": "选择文件",
+        "英文名称": "Select File",
+        "一句话中文描述": "让用户选择文件或文件夹",
+        "一句话英文描述": "Let user select files or folders"
+    },
+    "is.workflow.actions.file.createfolder": {
+        "中文名称": "创建文件夹",
+        "英文名称": "Create Folder",
+        "一句话中文描述": "在指定位置创建新文件夹",
+        "一句话英文描述": "Create a new folder at specified location"
+    },
+    "is.workflow.actions.file.getfoldercontents": {
+        "中文名称": "获取文件夹内容",
+        "英文名称": "Get Folder Contents",
+        "一句话中文描述": "获取指定文件夹中的文件",
+        "一句话英文描述": "Get files inside a folder"
+    },
+    "is.workflow.actions.image.resize": {
+        "中文名称": "调整图片大小",
+        "英文名称": "Resize Image",
+        "一句话中文描述": "调整图片的尺寸大小",
+        "一句话英文描述": "Resize image to specified dimensions"
+    },
+    "is.workflow.actions.detect.number": {
+        "中文名称": "提取数字",
+        "英文名称": "Extract Number",
+        "一句话中文描述": "从输入中提取数字内容",
+        "一句话英文描述": "Extract numbers from input"
+    },
+    "is.workflow.actions.file.delete": {
+        "中文名称": "删除文件",
+        "英文名称": "Delete File",
+        "一句话中文描述": "删除指定的文件",
+        "一句话英文描述": "Delete the specified file"
+    },
+    "is.workflow.actions.detectlanguage": {
+        "中文名称": "检测语言",
+        "英文名称": "Detect Language",
+        "一句话中文描述": "检测输入文本的语言",
+        "一句话英文描述": "Detect the language of input text"
+    },
+    "is.workflow.actions.gettypeaction": {
+        "中文名称": "获取文件类型",
+        "英文名称": "Get File Type",
+        "一句话中文描述": "从输入中获取指定类型的文件",
+        "一句话英文描述": "Get a file of specified type from input"
+    },
+    "is.workflow.actions.text.translate": {
+        "中文名称": "翻译文本",
+        "英文名称": "Translate Text",
+        "一句话中文描述": "将输入文本翻译成指定语言",
+        "一句话英文描述": "Translate text to another language"
+    },
+    "is.workflow.actions.getmarkdownfromrichtext": {
+        "中文名称": "获取Markdown",
+        "英文名称": "Get Markdown",
+        "一句话中文描述": "将富文本转换为Markdown格式",
+        "一句话英文描述": "Convert rich text to Markdown"
+    },
+    "is.workflow.actions.getupcomingreminders": {
+        "中文名称": "获取提醒",
+        "英文名称": "Get Reminders",
+        "一句话中文描述": "获取即将到期的提醒事项",
+        "一句话英文描述": "Get upcoming reminders from a calendar"
+    },
+    "is.workflow.actions.filter.reminders": {
+        "中文名称": "筛选提醒",
+        "英文名称": "Filter Reminders",
+        "一句话中文描述": "根据条件筛选提醒事项",
+        "一句话英文描述": "Filter reminders by conditions"
+    },
+    "is.workflow.actions.properties.reminders": {
+        "中文名称": "获取提醒详情",
+        "英文名称": "Get Reminder Info",
+        "一句话中文描述": "获取提醒的指定属性信息",
+        "一句话英文描述": "Get specific property info of reminders"
+    },
+    "is.workflow.actions.addnewevent": {
+        "中文名称": "添加日历事件",
+        "英文名称": "Add Calendar Event",
+        "一句话中文描述": "将新事件添加到日历中",
+        "一句话英文描述": "Add a new event to calendar"
+    },
+    "is.workflow.actions.speaktext": {
+        "中文名称": "朗读文本",
+        "英文名称": "Speak Text",
+        "一句话中文描述": "将输入的文本朗读出来。",
+        "一句话英文描述": "Speaks the inputted text aloud."
+    },
+    "is.workflow.actions.lowpowermode.set": {
+        "中文名称": "低电量模式",
+        "英文名称": "Low Power Mode",
+        "一句话中文描述": "设置或切换设备的低电量模式",
+        "一句话英文描述": "Set or toggle low power mode"
+    },
+    "is.workflow.actions.wifi.set": {
+        "中文名称": "设置Wi-Fi",
+        "英文名称": "Set Wi-Fi",
+        "一句话中文描述": "开启或关闭Wi-Fi",
+        "一句话英文描述": "Turn Wi-Fi on or off"
+    },
+    "is.workflow.actions.bluetooth.set": {
+        "中文名称": "蓝牙设置",
+        "英文名称": "Bluetooth Set",
+        "一句话中文描述": "开启或关闭蓝牙",
+        "一句话英文描述": "Turn Bluetooth on or off"
+    },
+    "is.workflow.actions.setbrightness": {
+        "中文名称": "设置亮度",
+        "英文名称": "Set Brightness",
+        "一句话中文描述": "设置屏幕亮度为指定值",
+        "一句话英文描述": "Set screen brightness to a specific value"
+    },
+    "is.workflow.actions.selectphone": {
+        "中文名称": "选择号码",
+        "英文名称": "Select Number",
+        "一句话中文描述": "从通讯录中选择一个电话号码",
+        "一句话英文描述": "Pick a phone number from contacts"
+    },
+    "is.workflow.actions.runjavascriptonwebpage": {
+        "中文名称": "运行网页脚本",
+        "英文名称": "Run JavaScript",
+        "一句话中文描述": "在网页上运行自定义脚本",
+        "一句话英文描述": "Run custom JavaScript on a web page"
+    },
+    "is.workflow.actions.cellulardata.set": {
+        "中文名称": "设置蜂窝数据",
+        "英文名称": "Set Cellular Data",
+        "一句话中文描述": "开启或关闭蜂窝数据",
+        "一句话英文描述": "Turn cellular data on or off"
+    },
+    "is.workflow.actions.timer.start": {
+        "中文名称": "启动计时器",
+        "英文名称": "Start Timer",
+        "一句话中文描述": "在时钟应用中启动指定时长的计时。",
+        "一句话英文描述": "Start a timer in the Clock app with specified duration."
+    },
+    "is.workflow.actions.getrichtextfromhtml": {
+        "中文名称": "从HTML获取富文本",
+        "英文名称": "Get Rich Text from HTML",
+        "一句话中文描述": "将HTML内容转换为富文本",
+        "一句话英文描述": "Convert HTML content to rich text"
+    },
+    "is.workflow.actions.makepdf": {
+        "中文名称": "生成PDF",
+        "英文名称": "Make PDF",
+        "一句话中文描述": "将输入内容生成PDF文件",
+        "一句话英文描述": "Create a PDF from input content"
+    },
+    "is.workflow.actions.image.crop": {
+        "中文名称": "裁剪图片",
+        "英文名称": "Crop Image",
+        "一句话中文描述": "裁剪图片的指定区域",
+        "一句话英文描述": "Crop a specific area of an image"
+    },
+    "is.workflow.actions.properties.calendarevents": {
+        "中文名称": "获取日历事件详情",
+        "英文名称": "Get Calendar Event Info",
+        "一句话中文描述": "获取日历事件的指定属性信息",
+        "一句话英文描述": "Get specified property of calendar event"
+    },
+    "is.workflow.actions.removeevents": {
+        "中文名称": "删除日历事件",
+        "英文名称": "Remove Events",
+        "一句话中文描述": "从日历中删除指定事件",
+        "一句话英文描述": "Remove specified events from calendar"
+    },
+    "is.workflow.actions.airplanemode.set": {
+        "中文名称": "设置飞行模式",
+        "英文名称": "Set Airplane Mode",
+        "一句话中文描述": "开启或关闭飞行模式",
+        "一句话英文描述": "Turn airplane mode on or off"
+    },
+    "is.workflow.actions.getupcomingevents": {
+        "中文名称": "获取日程",
+        "英文名称": "Get Events",
+        "一句话中文描述": "获取指定日历的未来日程",
+        "一句话英文描述": "Get upcoming events from a calendar"
+    },
+    "is.workflow.actions.getbatterylevel": {
+        "中文名称": "获取电池状态",
+        "英文名称": "Get Battery Status",
+        "一句话中文描述": "获取设备电池电量或充电状态",
+        "一句话英文描述": "Get battery level or charging status"
+    },
+    "is.workflow.actions.handoff": {
+        "中文名称": "继续快捷指令",
+        "英文名称": "Continue Shortcut",
+        "一句话中文描述": "切换到快捷指令应用并继续执行",
+        "一句话英文描述": "Switch to Shortcuts app and continue"
+    },
+    "is.workflow.actions.getdistance": {
+        "中文名称": "获取距离",
+        "英文名称": "Get Distance",
+        "一句话中文描述": "计算两个地点之间的距离。",
+        "一句话英文描述": "Calculate distance between two locations."
+    },
+    "is.workflow.actions.scanbarcode": {
+        "中文名称": "扫描二维码",
+        "英文名称": "Scan QR",
+        "一句话中文描述": "用相机扫描二维码或条形码",
+        "一句话英文描述": "Scan QR or barcode with camera"
+    },
+    "is.workflow.actions.health.quantity.log": {
+        "中文名称": "记录健康数据",
+        "英文名称": "Log Health Data",
+        "一句话中文描述": "将数据记录到健康应用中",
+        "一句话英文描述": "Log data into the Health app"
+    },
+    "is.workflow.actions.print": {
+        "中文名称": "打印输入",
+        "英文名称": "Print Input",
+        "一句话中文描述": "通过AirPrint打印指定内容",
+        "一句话英文描述": "Prints the specified content using AirPrint"
+    },
+    "is.workflow.actions.removereminders": {
+        "中文名称": "删除提醒",
+        "英文名称": "Delete Reminders",
+        "一句话中文描述": "删除指定的提醒事项",
+        "一句话英文描述": "Delete selected reminder items"
+    },
+    "is.workflow.actions.showincalendar": {
+        "中文名称": "日历显示",
+        "英文名称": "ShowInCalendar",
+        "一句话中文描述": "在日历中打开指定事件或日期",
+        "一句话英文描述": "Open a specified event or date in the Calendar app"
+    },
+    "is.workflow.actions.detect.contacts": {
+        "中文名称": "检测联系人",
+        "英文名称": "Detect Contacts",
+        "一句话中文描述": "从输入中提取联系人信息",
+        "一句话英文描述": "Extract contacts from input"
+    },
+    "is.workflow.actions.properties.contacts": {
+        "中文名称": "获取联系人信息",
+        "英文名称": "Get Contact Info",
+        "一句话中文描述": "从联系人中提取指定信息",
+        "一句话英文描述": "Extract specified info from a contact"
+    },
+    "is.workflow.actions.detect.phonenumber": {
+        "中文名称": "提取电话号码",
+        "英文名称": "Extract Phone Numbers",
+        "一句话中文描述": "从输入中提取电话号码",
+        "一句话英文描述": "Extract phone numbers from input"
+    },
+    "is.workflow.actions.properties.images": {
+        "中文名称": "图片信息",
+        "英文名称": "Image Info",
+        "一句话中文描述": "获取图片的详细信息",
+        "一句话英文描述": "Get detailed info of an image"
+    },
+    "is.workflow.actions.image.rotate": {
+        "中文名称": "旋转图片",
+        "英文名称": "Rotate Image",
+        "一句话中文描述": "将图片或视频顺时针旋转指定角度。",
+        "一句话英文描述": "Rotate an image or video clockwise by specified degrees."
+    },
+    "is.workflow.actions.getwifi": {
+        "中文名称": "获取网络信息",
+        "英文名称": "Get Network Info",
+        "一句话中文描述": "获取当前连接的网络详情",
+        "一句话英文描述": "Get details of the connected network"
+    },
+    "is.workflow.actions.flashlight": {
+        "中文名称": "手电筒控制",
+        "英文名称": "Flashlight Control",
+        "一句话中文描述": "设置或切换手电筒状态",
+        "一句话英文描述": "Turn flashlight on or off"
+    },
+    "is.workflow.actions.detect.date": {
+        "中文名称": "提取日期",
+        "英文名称": "Extract Date",
+        "一句话中文描述": "从输入中提取日期信息",
+        "一句话英文描述": "Extract date from input"
+    },
+    "is.workflow.actions.vibrate": {
+        "中文名称": "震动设备",
+        "英文名称": "Vibrate Device",
+        "一句话中文描述": "让设备短时间震动",
+        "一句话英文描述": "Vibrates the device briefly"
+    },
+    "is.workflow.actions.makezip": {
+        "中文名称": "创建压缩包",
+        "英文名称": "Make Archive",
+        "一句话中文描述": "将文件打包成指定格式的压缩包",
+        "一句话英文描述": "Create archive from files in specified format"
+    },
+    "is.workflow.actions.unzip": {
+        "中文名称": "解压文件",
+        "英文名称": "Unzip File",
+        "一句话中文描述": "解压输入的压缩文件",
+        "一句话英文描述": "Extract files from an archive"
+    },
+    "is.workflow.actions.image.combine": {
+        "中文名称": "合并图片",
+        "英文名称": "Combine Images",
+        "一句话中文描述": "将图片按指定方式合并",
+        "一句话英文描述": "Combine images horizontally, vertically, or in a grid"
+    },
+    "is.workflow.actions.file.append": {
+        "中文名称": "追加文本",
+        "英文名称": "Append Text",
+        "一句话中文描述": "将文本追加到指定文件",
+        "一句话英文描述": "Add text to the end of a file"
+    },
+    "is.workflow.actions.health.workout.log": {
+        "中文名称": "记录锻炼",
+        "英文名称": "Log Workout",
+        "一句话中文描述": "将锻炼数据记录到健康应用中",
+        "一句话英文描述": "Log a workout into the Health app"
+    },
+    "is.workflow.actions.statistics": {
+        "中文名称": "统计计算",
+        "英文名称": "Statistics",
+        "一句话中文描述": "计算输入数值的统计结果",
+        "一句话英文描述": "Calculate statistics for input numbers"
+    },
+    "is.workflow.actions.safari.geturl": {
+        "中文名称": "获取网页",
+        "英文名称": "Get Web Page",
+        "一句话中文描述": "从Safari获取当前网页",
+        "一句话英文描述": "Get current web page from Safari"
+    },
+    "is.workflow.actions.takescreenshot": {
+        "中文名称": "截图",
+        "英文名称": "Take Screenshot",
+        "一句话中文描述": "对设备屏幕进行截图",
+        "一句话英文描述": "Take a screenshot of the screen"
+    },
+    "is.workflow.actions.returntohomescreen": {
+        "中文名称": "返回主屏幕",
+        "英文名称": "Return Home",
+        "一句话中文描述": "跳转到设备的主屏幕。",
+        "一句话英文描述": "Go to the home screen."
+    },
+    "is.workflow.actions.filter.health.quantity": {
+        "中文名称": "健康数据过滤",
+        "英文名称": "Filter Health",
+        "一句话中文描述": "筛选符合条件的健康数据",
+        "一句话英文描述": "Filter health samples by criteria"
+    },
+    "is.workflow.actions.properties.health.quantity": {
+        "中文名称": "健康详情",
+        "英文名称": "Health Detail",
+        "一句话中文描述": "获取健康样本的详细信息",
+        "一句话英文描述": "Get details from health sample"
+    },
+    "is.workflow.actions.reboot": {
+        "中文名称": "重启设备",
+        "英文名称": "Reboot Device",
+        "一句话中文描述": "关闭或重启你的设备",
+        "一句话英文描述": "Shut down or restart your device"
+    },
+    "is.workflow.actions.getlastscreenshot": {
+        "中文名称": "获取截图",
+        "英文名称": "Get Screenshots",
+        "一句话中文描述": "获取最近的屏幕截图",
+        "一句话英文描述": "Get the latest screenshots"
+    },
+    "is.workflow.actions.deletephotos": {
+        "中文名称": "删除照片",
+        "英文名称": "Delete Photos",
+        "一句话中文描述": "删除指定的照片",
+        "一句话英文描述": "Delete selected photos"
+    },
+    "is.workflow.actions.getipaddress": {
+        "中文名称": "获取IP地址",
+        "英文名称": "Get IP Address",
+        "一句话中文描述": "获取设备的IP地址",
+        "一句话英文描述": "Get the IP address of the device"
+    },
+    "is.workflow.actions.getlastphoto": {
+        "中文名称": "获取最新照片",
+        "英文名称": "Get Latest Photos",
+        "一句话中文描述": "从照片库中获取最近的照片。",
+        "一句话英文描述": "Get the latest photos from the photo library."
+    },
+    "is.workflow.actions.filter.articles": {
+        "中文名称": "筛选文章",
+        "英文名称": "Filter Articles",
+        "一句话中文描述": "根据条件筛选文章内容",
+        "一句话英文描述": "Filter articles based on conditions"
+    },
+    "is.workflow.actions.properties.appstore": {
+        "中文名称": "获取App信息",
+        "英文名称": "Get App Info",
+        "一句话中文描述": "从App Store获取应用详情",
+        "一句话英文描述": "Get app details from App Store"
+    },
+    "is.workflow.actions.image.mask": {
+        "中文名称": "图像蒙版",
+        "英文名称": "Image Mask",
+        "一句话中文描述": "对图像应用形状或自定义蒙版",
+        "一句话英文描述": "Apply shape or custom mask to image"
+    },
+    "is.workflow.actions.selectemail": {
+        "中文名称": "选择邮箱",
+        "英文名称": "Select Email",
+        "一句话中文描述": "从联系人中选择一个邮箱地址",
+        "一句话英文描述": "Pick an email address from contacts"
+    },
+    "is.workflow.actions.runextension": {
+        "中文名称": "分享内容",
+        "英文名称": "Share Content",
+        "一句话中文描述": "将内容分享到指定应用",
+        "一句话英文描述": "Share content to specified app"
+    },
+    "is.workflow.actions.makeimagefrompdfpage": {
+        "中文名称": "PDF转图片",
+        "英文名称": "Convert PDF to Image",
+        "一句话中文描述": "将PDF文件转换为图片",
+        "一句话英文描述": "Convert PDF pages to images"
+    },
+    "is.workflow.actions.showdefinition": {
+        "中文名称": "显示定义",
+        "英文名称": "Show Definition",
+        "一句话中文描述": "显示输入词的定义",
+        "一句话英文描述": "Show the definition of a word"
+    },
+    "is.workflow.actions.file.rename": {
+        "中文名称": "重命名文件",
+        "英文名称": "Rename File",
+        "一句话中文描述": "将指定文件重命名",
+        "一句话英文描述": "Renames a specified file"
+    },
+    "is.workflow.actions.address": {
+        "中文名称": "地址信息",
+        "英文名称": "Address Info",
+        "一句话中文描述": "创建一个包含地址信息的对象",
+        "一句话英文描述": "Creates an address object with details"
+    },
+    "is.workflow.actions.filter.images": {
+        "中文名称": "筛选图片",
+        "英文名称": "Filter Images",
+        "一句话中文描述": "根据条件筛选图片",
+        "一句话英文描述": "Filter images based on conditions"
+    },
+    "com.apple.weather.WeatherIntent": {
+        "中文名称": "显示天气",
+        "英文名称": "Show Weather",
+        "一句话中文描述": "显示指定位置的天气",
+        "一句话英文描述": "Show weather for a location"
+    },
+    "is.workflow.actions.converttimezone": {
+        "中文名称": "时区转换",
+        "英文名称": "Convert Time Zone",
+        "一句话中文描述": "将指定时间转换为其他时区",
+        "一句话英文描述": "Convert time to another time zone"
+    },
+    "is.workflow.actions.image.flip": {
+        "中文名称": "翻转图片",
+        "英文名称": "Flip Image",
+        "一句话中文描述": "将图片水平或垂直翻转",
+        "一句话英文描述": "Flip image horizontally or vertically"
+    },
+    "is.workflow.actions.getframesfromimage": {
+        "中文名称": "获取图片帧",
+        "英文名称": "Get Image Frames",
+        "一句话中文描述": "从动图或连拍照片中提取帧",
+        "一句话英文描述": "Extract frames from animated images or bursts"
+    },
+    "is.workflow.actions.extracttextfromimage": {
+        "中文名称": "图片提取文字",
+        "英文名称": "Extract Text from Image",
+        "一句话中文描述": "从图片中提取文字内容",
+        "一句话英文描述": "Extract text from an image"
+    },
+    "is.workflow.actions.appearance": {
+        "中文名称": "设置外观",
+        "英文名称": "Set Appearance",
+        "一句话中文描述": "设置应用外观样式",
+        "一句话英文描述": "Set the appearance style of the app"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleReduceMotionIntent": {
+        "中文名称": "切换减少动态效果",
+        "英文名称": "Toggle Reduce Motion",
+        "一句话中文描述": "开启或关闭界面动态减少功能",
+        "一句话英文描述": "Turn on or off reduced motion"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleWhitePointIntent": {
+        "中文名称": "白点调节",
+        "英文名称": "White Point",
+        "一句话中文描述": "设置或切换白点强度",
+        "一句话英文描述": "Set or toggle white point intensity"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleTransparencyIntent": {
+        "中文名称": "切换透明度",
+        "英文名称": "Toggle Transparency",
+        "一句话中文描述": "设置或切换减少透明度",
+        "一句话英文描述": "Set or toggle reduce transparency"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleMonoAudioIntent": {
+        "中文名称": "切换单声道音频",
+        "英文名称": "Toggle Mono Audio",
+        "一句话中文描述": "开启或关闭单声道音频",
+        "一句话英文描述": "Turn mono audio on or off"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleLEDFlashIntent": {
+        "中文名称": "LED闪光",
+        "英文名称": "LED Flash",
+        "一句话中文描述": "控制LED闪光灯开关",
+        "一句话英文描述": "Control LED flash light on or off"
+    },
+    "is.workflow.actions.hash": {
+        "中文名称": "生成哈希",
+        "英文名称": "Generate Hash",
+        "一句话中文描述": "根据输入生成指定类型的哈希值",
+        "一句话英文描述": "Generate a hash from the input"
+    },
+    "is.workflow.actions.makevideofromgif": {
+        "中文名称": "GIF转视频",
+        "英文名称": "GIF to Video",
+        "一句话中文描述": "将GIF动画转换为视频",
+        "一句话英文描述": "Converts GIF to video"
+    },
+    "is.workflow.actions.url.getheaders": {
+        "中文名称": "获取网址头",
+        "英文名称": "Get URL Headers",
+        "一句话中文描述": "获取输入网址的HTTP头信息",
+        "一句话英文描述": "Get HTTP headers of the input URL"
+    },
+    "is.workflow.actions.takevideo": {
+        "中文名称": "拍摄视频",
+        "英文名称": "Take Video",
+        "一句话中文描述": "使用摄像头拍摄视频",
+        "一句话英文描述": "Capture video using the camera"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleSmartInvertIntent": {
+        "中文名称": "切换智能反转",
+        "英文名称": "Toggle Smart Invert",
+        "一句话中文描述": "开启或关闭智能颜色反转",
+        "一句话英文描述": "Turn on or off Smart Invert"
+    },
+    "is.workflow.actions.format.filesize": {
+        "中文名称": "格式化文件大小",
+        "英文名称": "Format File Size",
+        "一句话中文描述": "将文件大小格式化为易读文本",
+        "一句话英文描述": "Formats a file size into readable text"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleAssistiveTouchIntent": {
+        "中文名称": "切换辅助触控",
+        "英文名称": "Toggle AssistiveTouch",
+        "一句话中文描述": "开启或关闭辅助触控功能",
+        "一句话英文描述": "Turn on or off AssistiveTouch"
+    },
+    "is.workflow.actions.rss.extract": {
+        "中文名称": "提取RSS",
+        "英文名称": "Extract RSS",
+        "一句话中文描述": "从网页提取RSS订阅链接",
+        "一句话英文描述": "Extract RSS feeds from a web page"
+    },
+    "is.workflow.actions.avairyeditphoto": {
+        "中文名称": "标记编辑",
+        "英文名称": "Markup Edit",
+        "一句话中文描述": "用标记编辑图片或PDF",
+        "一句话英文描述": "Edit image or PDF with markup"
+    },
+    "is.workflow.actions.getnameofemoji": {
+        "中文名称": "获取表情名称",
+        "英文名称": "Get Emoji Name",
+        "一句话中文描述": "获取输入表情的名称",
+        "一句话英文描述": "Get the name of the emoji"
+    },
+    "is.workflow.actions.openxcallbackurl": {
+        "中文名称": "打开回调链接",
+        "英文名称": "Open Callback",
+        "一句话中文描述": "打开指定的回调链接并处理返回结果",
+        "一句话英文描述": "Open callback URL and handle the response"
+    },
+    "is.workflow.actions.viewresult": {
+        "中文名称": "查看结果",
+        "英文名称": "View Result",
+        "一句话中文描述": "显示上一步的结果内容",
+        "一句话英文描述": "Shows the result of the previous step"
+    },
+    "is.workflow.actions.exportsong": {
+        "中文名称": "导出歌曲",
+        "英文名称": "Export Song",
+        "一句话中文描述": "从本地音乐库中选择并导出歌曲。",
+        "一句话英文描述": "Export selected songs from your music library."
+    },
+    "is.workflow.actions.setters.calendarevents": {
+        "中文名称": "编辑日历事件",
+        "英文名称": "Edit Calendar Event",
+        "一句话中文描述": "修改日历事件的属性信息",
+        "一句话英文描述": "Edit properties of a calendar event"
+    },
+    "dk.simonbs.Scriptable.RunScriptInlineIntent": {
+        "中文名称": "运行脚本",
+        "英文名称": "Run Script",
+        "一句话中文描述": "在Scriptable中运行指定脚本",
+        "一句话英文描述": "Runs a specified script in Scriptable"
+    },
+    "is.workflow.actions.recordaudio": {
+        "中文名称": "录音",
+        "英文名称": "Record Audio",
+        "一句话中文描述": "通过麦克风录制音频",
+        "一句话英文描述": "Record audio using the microphone"
+    },
+    "is.workflow.actions.properties.music": {
+        "中文名称": "获取音乐信息",
+        "英文名称": "Get Music Info",
+        "一句话中文描述": "获取音乐的指定信息",
+        "一句话英文描述": "Get specified music details"
+    },
+    "is.workflow.actions.setters.contacts": {
+        "中文名称": "编辑联系人",
+        "英文名称": "Edit Contact",
+        "一句话中文描述": "修改联系人的指定信息",
+        "一句话英文描述": "Modify specific info of a contact"
+    },
+    "is.workflow.actions.airdropdocument": {
+        "中文名称": "隔空投送",
+        "英文名称": "AirDrop",
+        "一句话中文描述": "通过隔空投送分享内容",
+        "一句话英文描述": "Share content via AirDrop"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleVoiceControlIntent": {
+        "中文名称": "语音控制",
+        "英文名称": "Voice Control",
+        "一句话中文描述": "开启或关闭语音控制功能",
+        "一句话英文描述": "Turn on or off Voice Control"
+    },
+    "com.sindresorhus.Actions.IsAudioPlayingIntent": {
+        "中文名称": "音频播放检测",
+        "英文名称": "Check Audio Play",
+        "一句话中文描述": "检测设备当前是否有音频正在播放。",
+        "一句话英文描述": "Check if audio is currently playing on the device."
+    },
+    "is.workflow.actions.trello.add.card": {
+        "中文名称": "添加Trello卡片",
+        "英文名称": "Add Trello Card",
+        "一句话中文描述": "在指定看板和列表中添加新的Trello卡片。",
+        "一句话英文描述": "Add a new card to a specified Trello board and list."
+    },
+    "com.flexibits.fantastical2.iphone.FKRChangeCalendarViewIntent": {
+        "中文名称": "切换日历视图",
+        "英文名称": "Change Calendar View",
+        "一句话中文描述": "切换到指定的日历视图",
+        "一句话英文描述": "Switch to a specified calendar view"
+    },
+    "is.workflow.actions.searchitunes": {
+        "中文名称": "搜索iTunes",
+        "英文名称": "Search iTunes",
+        "一句话中文描述": "在iTunes中搜索内容",
+        "一句话英文描述": "Search for items on iTunes"
+    },
+    "is.workflow.actions.addtoplaylist": {
+        "中文名称": "添加到播放列表",
+        "英文名称": "Add to Playlist",
+        "一句话中文描述": "将音乐添加到指定播放列表",
+        "一句话英文描述": "Add music to a playlist"
+    },
+    "is.workflow.actions.detect.emailaddress": {
+        "中文名称": "提取邮箱",
+        "英文名称": "Extract Email",
+        "一句话中文描述": "从输入中提取邮箱地址",
+        "一句话英文描述": "Extract email addresses from input"
+    },
+    "is.workflow.actions.evernote.get": {
+        "中文名称": "获取笔记",
+        "英文名称": "Get Notes",
+        "一句话中文描述": "从Evernote获取符合条件的笔记",
+        "一句话英文描述": "Get notes from Evernote based on criteria"
+    },
+    "is.workflow.actions.evernote.getlink": {
+        "中文名称": "获取笔记链接",
+        "英文名称": "Get Note Link",
+        "一句话中文描述": "获取Evernote笔记的分享链接",
+        "一句话英文描述": "Get a shareable link for an Evernote note"
+    },
+    "is.workflow.actions.evernote.append": {
+        "中文名称": "追加到印象笔记",
+        "英文名称": "Append to Evernote",
+        "一句话中文描述": "将内容追加到指定印象笔记中",
+        "一句话英文描述": "Adds content to an Evernote note"
+    },
+    "is.workflow.actions.evernote.new": {
+        "中文名称": "新建笔记",
+        "英文名称": "New Note",
+        "一句话中文描述": "将内容保存到印象笔记",
+        "一句话英文描述": "Save content to Evernote"
+    },
+    "dk.simonbs.Scriptable.CreateFileBookmarkIntent": {
+        "中文名称": "创建文件书签",
+        "英文名称": "Create File Bookmark",
+        "一句话中文描述": "创建一个文件书签用于脚本访问",
+        "一句话英文描述": "Creates a file bookmark for scripts"
+    },
+    "dk.simonbs.Scriptable.ParameterizedRunScriptIntent": {
+        "中文名称": "运行脚本",
+        "英文名称": "Run Script",
+        "一句话中文描述": "在Scriptable中运行指定脚本",
+        "一句话英文描述": "Run a specified script in Scriptable"
+    },
+    "is.workflow.actions.playmusic": {
+        "中文名称": "播放音乐",
+        "英文名称": "Play Music",
+        "一句话中文描述": "使用音乐App播放指定音乐",
+        "一句话英文描述": "Plays specified music using the Music app"
+    },
+    "is.workflow.actions.filter.windows": {
+        "中文名称": "筛选窗口",
+        "英文名称": "Filter Windows",
+        "一句话中文描述": "根据条件筛选窗口内容",
+        "一句话英文描述": "Filters windows based on conditions"
+    },
+    "com.Matter.MatterApp.SaveToMatterIntent": {
+        "中文名称": "保存到Matter",
+        "英文名称": "Save to Matter",
+        "一句话中文描述": "将当前Safari页面保存到Matter应用",
+        "一句话英文描述": "Save current Safari page to Matter"
+    },
+    "com.iconfactory.Tot.QueryDotIntent": {
+        "中文名称": "查询点信息",
+        "英文名称": "Query Dot",
+        "一句话中文描述": "获取指定点的信息",
+        "一句话英文描述": "Get info from a dot"
+    },
+    "com.hegenberg.BetterTouchTool.SendKeyboardShortcutIntent": {
+        "中文名称": "发送快捷键",
+        "英文名称": "Send Shortcut",
+        "一句话中文描述": "向指定应用发送键盘快捷键",
+        "一句话英文描述": "Send keyboard shortcut to app"
+    },
+    "AsheKube.app.a-Shell.ExecuteCommandIntent": {
+        "中文名称": "执行命令",
+        "英文名称": "Run Command",
+        "一句话中文描述": "在a-Shell中运行指定命令",
+        "一句话英文描述": "Run a command in a-Shell"
+    },
+    "is.workflow.actions.get.playlist": {
+        "中文名称": "获取播放列表",
+        "英文名称": "Get Playlist",
+        "一句话中文描述": "获取指定播放列表中的所有歌曲",
+        "一句话英文描述": "Gets all songs in the specified playlist"
+    },
+    "is.workflow.actions.finder.getselectedfiles": {
+        "中文名称": "获取选中文件",
+        "英文名称": "Get Selected Files",
+        "一句话中文描述": "获取当前在访达中选中的文件。",
+        "一句话英文描述": "Get files currently selected in Finder."
+    },
+    "is.workflow.actions.setters.reminders": {
+        "中文名称": "编辑提醒",
+        "英文名称": "Edit Reminder",
+        "一句话中文描述": "修改提醒的标题、日期或完成状态",
+        "一句话英文描述": "Edit reminder title, date, or status"
+    },
+    "is.workflow.actions.reminders.showlist": {
+        "中文名称": "显示提醒列表",
+        "英文名称": "Show Reminders List",
+        "一句话中文描述": "在提醒事项中显示指定列表",
+        "一句话英文描述": "Shows a specified list in Reminders"
+    },
+    "com.lukilabs.lukiapp.OpenCraftIntent": {
+        "中文名称": "打开Craft",
+        "英文名称": "Open Craft",
+        "一句话中文描述": "打开Craft应用",
+        "一句话英文描述": "Open the Craft app"
+    },
+    "com.charliemchapman.dark-noise.StartNoiseWithDurationIntent": {
+        "中文名称": "开始噪音",
+        "英文名称": "Start Noise",
+        "一句话中文描述": "开始指定时长的噪音",
+        "一句话英文描述": "Start noise for a duration"
+    },
+    "com.joehribar.toggl.StartTimeEntryIntent": {
+        "中文名称": "开始计时",
+        "英文名称": "Start Timer",
+        "一句话中文描述": "开始一个计时任务",
+        "一句话英文描述": "Start a time entry"
+    },
+    "com.lukilabs.lukiapp.QuickAddIntent": {
+        "中文名称": "快速添加",
+        "英文名称": "Quick Add",
+        "一句话中文描述": "在指定空间创建文档",
+        "一句话英文描述": "Create a document in selected space"
+    },
+    "is.workflow.actions.hide.app": {
+        "中文名称": "隐藏应用",
+        "英文名称": "Hide App",
+        "一句话中文描述": "隐藏一个或所有应用",
+        "一句话英文描述": "Hide one or all apps"
+    },
+    "com.iconfactory.Tot.SetDotIntent": {
+        "中文名称": "设置点数",
+        "英文名称": "Set Dot",
+        "一句话中文描述": "设置文本的点数样式",
+        "一句话英文描述": "Sets the dot style of the text"
+    },
+    "is.workflow.actions.gettextfrompdf": {
+        "中文名称": "提取PDF文本",
+        "英文名称": "Extract PDF Text",
+        "一句话中文描述": "从PDF文件中提取文本内容。",
+        "一句话英文描述": "Extract text from a PDF file."
+    },
+    "com.joehribar.toggl.StopTimeEntryIntent": {
+        "中文名称": "停止计时",
+        "英文名称": "Stop Timer",
+        "一句话中文描述": "停止当前计时任务",
+        "一句话英文描述": "Stops the current time entry"
+    },
+    "is.workflow.actions.tweet": {
+        "中文名称": "发推文",
+        "英文名称": "Tweet",
+        "一句话中文描述": "将输入内容发布为推文。",
+        "一句话英文描述": "Posts the input as a tweet."
+    },
+    "is.workflow.actions.createplaylist": {
+        "中文名称": "创建播放列表",
+        "英文名称": "Create Playlist",
+        "一句话中文描述": "创建音乐播放列表并添加歌曲",
+        "一句话英文描述": "Create a playlist in Music app with items"
+    },
+    "is.workflow.actions.ride.requestride": {
+        "中文名称": "请求乘车",
+        "英文名称": "Request Ride",
+        "一句话中文描述": "请求从指定地点到另一地点的乘车服务",
+        "一句话英文描述": "Request a ride from one location to another"
+    },
+    "is.workflow.actions.pocket.get": {
+        "中文名称": "获取Pocket项目",
+        "英文名称": "Get Pocket Items",
+        "一句话中文描述": "从Pocket账户中获取指定项目",
+        "一句话英文描述": "Get specified items from your Pocket account"
+    },
+    "in.muditbhargava.LookUp.ClipboardSearchIntent": {
+        "中文名称": "查单词",
+        "英文名称": "Word Lookup",
+        "一句话中文描述": "查询剪贴板中的单词含义",
+        "一句话英文描述": "Search for the meaning of a word in clipboard"
+    },
+    "in.muditbhargava.LookUp.AddToCollectionIntent": {
+        "中文名称": "添加到词库",
+        "英文名称": "Add To Collection",
+        "一句话中文描述": "将单词添加到指定词库",
+        "一句话英文描述": "Add word to specified collection"
+    },
+    "is.workflow.actions.venmo.pay": {
+        "中文名称": "发送付款",
+        "英文名称": "Send Payment",
+        "一句话中文描述": "通过支付应用向指定联系人付款",
+        "一句话英文描述": "Send payment to specified contacts via payment app"
+    },
+    "com.omnigroup.OmniFocus3.MacAppStore.AddTaskIntent": {
+        "中文名称": "添加任务",
+        "英文名称": "Add Task",
+        "一句话中文描述": "将新任务添加到OmniFocus",
+        "一句话英文描述": "Add a new task to OmniFocus"
+    },
+    "com.omnigroup.OmniFocus3.MacAppStore.ShowFromChoiceIntent": {
+        "中文名称": "显示选择项",
+        "英文名称": "Show Choice",
+        "一句话中文描述": "在OmniFocus中显示选择的项目",
+        "一句话英文描述": "Show selected item in OmniFocus"
+    },
+    "org.joinmastodon.app.SendPostIntent": {
+        "中文名称": "发送嘟文",
+        "英文名称": "Post to Mastodon",
+        "一句话中文描述": "在Mastodon上发布文字内容",
+        "一句话英文描述": "Post text content to Mastodon"
+    },
+    "com.sindresorhus.Actions.PrettyPrintDictionariesIntent": {
+        "中文名称": "美化字典",
+        "英文名称": "Pretty Print",
+        "一句话中文描述": "美化并格式化字典内容",
+        "一句话英文描述": "Formats dictionaries to be more readable"
+    },
+    "is.workflow.actions.openpasswords": {
+        "中文名称": "打开密码",
+        "英文名称": "Open Passwords",
+        "一句话中文描述": "打开保存的密码并搜索",
+        "一句话英文描述": "Open saved passwords and search"
+    },
+    "is.workflow.actions.showinstore": {
+        "中文名称": "在iTunes中显示",
+        "英文名称": "Show in iTunes",
+        "一句话中文描述": "在iTunes商店中显示指定内容",
+        "一句话英文描述": "Show selected items in iTunes Store"
+    },
+    "is.workflow.actions.posters.switch": {
+        "中文名称": "切换壁纸",
+        "英文名称": "Switch Wallpaper",
+        "一句话中文描述": "切换锁屏壁纸并设置关联专注模式",
+        "一句话英文描述": "Switch lock screen wallpaper and linked focus"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXSetLargeTextIntent": {
+        "中文名称": "设置文字大小",
+        "英文名称": "Set Text Size",
+        "一句话中文描述": "调整系统文字显示大小",
+        "一句话英文描述": "Adjust system text display size"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleContrastIntent": {
+        "中文名称": "切换对比度",
+        "英文名称": "Toggle Contrast",
+        "一句话中文描述": "开启或关闭高对比度模式",
+        "一句话英文描述": "Turn on or off high contrast mode"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleZoomIntent": {
+        "中文名称": "切换缩放",
+        "英文名称": "Toggle Zoom",
+        "一句话中文描述": "打开或关闭屏幕缩放功能",
+        "一句话英文描述": "Turn on or off screen zoom"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleLiveCaptionsIntent": {
+        "中文名称": "切换实时字幕",
+        "英文名称": "Toggle Live Captions",
+        "一句话中文描述": "打开或关闭实时字幕功能",
+        "一句话英文描述": "Turn on or off live captions"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleColorFiltersIntent": {
+        "中文名称": "切换颜色滤镜",
+        "英文名称": "Toggle Color Filters",
+        "一句话中文描述": "开启或关闭颜色滤镜功能",
+        "一句话英文描述": "Turn on or off color filters"
+    },
+    "is.workflow.actions.setairdropreceiving": {
+        "中文名称": "设置AirDrop接收",
+        "英文名称": "Set AirDrop Receiving",
+        "一句话中文描述": "设置AirDrop接收状态",
+        "一句话英文描述": "Set the AirDrop receiving state"
+    },
+    "is.workflow.actions.announcenotifications.set": {
+        "中文名称": "设置通知播报",
+        "英文名称": "Set Announce Notifications",
+        "一句话中文描述": "设置是否开启通知播报功能",
+        "一句话英文描述": "Set whether to enable notification announcements"
+    },
+    "is.workflow.actions.vpn.set": {
+        "中文名称": "设置VPN",
+        "英文名称": "Set VPN",
+        "一句话中文描述": "连接、断开或设置VPN的自动连接选项。",
+        "一句话英文描述": "Connects, disconnects, or configures a VPN setting."
+    },
+    "com.apple.iWork.Numbers.TSADocumentOpenIntent": {
+        "中文名称": "打开表格",
+        "英文名称": "Open Spreadsheet",
+        "一句话中文描述": "在Numbers中打开指定的表格文件。",
+        "一句话英文描述": "Open a specified spreadsheet in Numbers."
+    },
+    "com.apple.iWork.Numbers.TSADocumentCreateIntent": {
+        "中文名称": "从模板创建表格",
+        "英文名称": "Create Spreadsheet",
+        "一句话中文描述": "根据模板创建新的表格文件",
+        "一句话英文描述": "Create a new spreadsheet from a template"
+    },
+    "com.apple.Pages.TSADocumentOpenIntent": {
+        "中文名称": "打开文档",
+        "英文名称": "Open Document",
+        "一句话中文描述": "在Pages中打开指定文档",
+        "一句话英文描述": "Open a document in Pages"
+    },
+    "com.apple.iWork.Pages.TSADocumentOpenIntent": {
+        "中文名称": "打开文档",
+        "英文名称": "Open Document",
+        "一句话中文描述": "在Pages中打开指定文档",
+        "一句话英文描述": "Open a document in Pages"
+    },
+    "com.apple.iWork.Pages.TSADocumentCreateIntent": {
+        "中文名称": "从模板创建文档",
+        "英文名称": "Create Document",
+        "一句话中文描述": "根据模板创建新文档",
+        "一句话英文描述": "Create a new document from a template"
+    },
+    "com.apple.Pages.TSADocumentCreateIntent": {
+        "中文名称": "从模板创建文档",
+        "英文名称": "Create Document",
+        "一句话中文描述": "使用Pages模板创建新文档",
+        "一句话英文描述": "Create a new document using a Pages template"
+    },
+    "com.apple.iWork.Keynote.TSADocumentOpenIntent": {
+        "中文名称": "打开演示文稿",
+        "英文名称": "Open Presentation",
+        "一句话中文描述": "在Keynote中打开指定的演示文稿",
+        "一句话英文描述": "Open a presentation in Keynote"
+    },
+    "com.apple.iWork.Keynote.KNDocumentPlayIntent": {
+        "中文名称": "播放演示文稿",
+        "英文名称": "Play Presentation",
+        "一句话中文描述": "以放映模式打开指定的Keynote演示文稿",
+        "一句话英文描述": "Open a Keynote presentation in show mode"
+    },
+    "com.apple.iWork.Keynote.KNDocumentRehearseIntent": {
+        "中文名称": "排练演示文稿",
+        "英文名称": "Rehearse Presentation",
+        "一句话中文描述": "以排练模式打开演示文稿",
+        "一句话英文描述": "Open presentation in rehearsal mode"
+    },
+    "com.apple.iWork.Keynote.TSADocumentCreateIntent": {
+        "中文名称": "新建演示文稿",
+        "英文名称": "Create Presentation",
+        "一句话中文描述": "根据主题新建演示文稿",
+        "一句话英文描述": "Create a presentation from a theme"
+    },
+    "is.workflow.actions.photos.createalbum": {
+        "中文名称": "创建相册",
+        "英文名称": "Create Album",
+        "一句话中文描述": "创建包含指定内容的新相册",
+        "一句话英文描述": "Create a new album with specified content"
+    },
+    "com.apple.iBooksX.PlayAudiobookIntent": {
+        "中文名称": "播放有声书",
+        "英文名称": "Play Audiobook",
+        "一句话中文描述": "播放指定或最近的有声书。",
+        "一句话英文描述": "Play a specific or recent audiobook."
+    },
+    "com.apple.iBooksX.OpenDefaultCollectionIntent": {
+        "中文名称": "打开书库",
+        "英文名称": "Open Books",
+        "一句话中文描述": "在书籍应用中打开标准书库",
+        "一句话英文描述": "Open a standard collection in Books app"
+    },
+    "com.apple.iBooksX.OpenTabBarItemIntent": {
+        "中文名称": "切换书籍标签",
+        "英文名称": "Switch Book Tab",
+        "一句话中文描述": "在书籍应用中切换标签页。",
+        "一句话英文描述": "Switch tab in the Books app."
+    },
+    "com.apple.iBooksX.SearchBooksIntent": {
+        "中文名称": "搜索书籍",
+        "英文名称": "Search Books",
+        "一句话中文描述": "在书籍中搜索书名或作者",
+        "一句话英文描述": "Search for books by title or author"
+    },
+    "com.apple.iBooksX.OpenBookIntent": {
+        "中文名称": "打开书籍",
+        "英文名称": "Open Book",
+        "一句话中文描述": "打开一本电子书",
+        "一句话英文描述": "Open an e-book"
+    },
+    "is.workflow.actions.orientationlock.set": {
+        "中文名称": "设置方向锁定",
+        "英文名称": "Set Orientation Lock",
+        "一句话中文描述": "设置或切换屏幕方向锁定状态",
+        "一句话英文描述": "Set or toggle screen orientation lock"
+    },
+    "com.apple.iBooksX.BookReaderNavigatePagesIntent": {
+        "中文名称": "翻页",
+        "英文名称": "Turn Page",
+        "一句话中文描述": "翻到书的下一页或上一页",
+        "一句话英文描述": "Turn to the next or previous page in a book"
+    },
+    "com.apple.iBooksX.BookReaderChangePageNavigationIntent": {
+        "中文名称": "切换翻页方式",
+        "英文名称": "Change Page Navigation",
+        "一句话中文描述": "更改书籍阅读时的翻页方式",
+        "一句话英文描述": "Change how pages are navigated in a book"
+    },
+    "com.apple.iBooksX.BookReaderChangeThemeIntent": {
+        "中文名称": "切换书本主题",
+        "英文名称": "Change Book Theme",
+        "一句话中文描述": "更改打开书籍的外观主题",
+        "一句话英文描述": "Change the theme of an open book"
+    },
+    "com.apple.musicrecognition.RecognizeMusicIntent": {
+        "中文名称": "识别音乐",
+        "英文名称": "Recognize Music",
+        "一句话中文描述": "用麦克风识别当前播放的音乐。",
+        "一句话英文描述": "Identify music playing nearby using microphone."
+    },
+    "is.workflow.actions.filter.music": {
+        "中文名称": "筛选音乐",
+        "英文名称": "Filter Music",
+        "一句话中文描述": "根据条件筛选音乐",
+        "一句话英文描述": "Filter music based on conditions"
+    },
+    "com.apple.news.FRTodayIntent": {
+        "中文名称": "今日新闻",
+        "英文名称": "Today News",
+        "一句话中文描述": "显示 Apple 新闻今日推荐内容",
+        "一句话英文描述": "Show today's featured news stories"
+    },
+    "com.sindresorhus.Actions.RemoveDuplicateLinesIntent": {
+        "中文名称": "去除重复行",
+        "英文名称": "Remove Duplicates",
+        "一句话中文描述": "去除文本中的重复行",
+        "一句话英文描述": "Removes duplicate lines from text"
+    },
+    "is.workflow.actions.addnewcontact": {
+        "中文名称": "新建联系人",
+        "英文名称": "Add Contact",
+        "一句话中文描述": "创建一个新的联系人",
+        "一句话英文描述": "Creates a new contact"
+    },
+    "is.workflow.actions.readinglist": {
+        "中文名称": "添加阅读列表",
+        "英文名称": "Add Reading List",
+        "一句话中文描述": "将指定链接添加到阅读列表",
+        "一句话英文描述": "Add specified links to reading list"
+    },
+    "com.apple.facetime.facetime": {
+        "中文名称": "视频通话",
+        "英文名称": "FaceTime Call",
+        "一句话中文描述": "通过FaceTime拨打电话给指定联系人",
+        "一句话英文描述": "Call a contact using FaceTime"
+    },
+    "com.apple.VoiceMemos.RecordVoiceMemoIntent": {
+        "中文名称": "录音备忘",
+        "英文名称": "Record Memo",
+        "一句话中文描述": "录制语音备忘录并命名",
+        "一句话英文描述": "Record a voice memo with a name"
+    },
+    "com.apple.VoiceMemos.PlaybackVoiceMemoIntent": {
+        "中文名称": "播放录音",
+        "英文名称": "Play Recording",
+        "一句话中文描述": "播放最近或指定的录音",
+        "一句话英文描述": "Play recent or specific recording"
+    },
+    "com.apple.VoiceMemos.SearchRecordings": {
+        "中文名称": "搜索录音",
+        "英文名称": "Search Recordings",
+        "一句话中文描述": "在语音备忘录中搜索录音",
+        "一句话英文描述": "Search for voice recordings"
+    },
+    "com.apple.VoiceMemos.SelectRecording": {
+        "中文名称": "选择录音",
+        "英文名称": "Select Recording",
+        "一句话中文描述": "选择一个录音文件",
+        "一句话英文描述": "Select a recording file"
+    },
+    "com.apple.VoiceMemos.OpenFolder": {
+        "中文名称": "打开语音备忘录文件夹",
+        "英文名称": "Open Voice Folder",
+        "一句话中文描述": "打开语音备忘录中的指定文件夹",
+        "一句话英文描述": "Open a specified folder in Voice Memos"
+    },
+    "com.apple.VoiceMemos.CreateFolder": {
+        "中文名称": "创建语音备忘录文件夹",
+        "英文名称": "Create Voice Memo Folder",
+        "一句话中文描述": "在语音备忘录中创建新文件夹",
+        "一句话英文描述": "Create a new folder in Voice Memos"
+    },
+    "com.apple.VoiceMemos.ChangeRecordingPlaybackSetting": {
+        "中文名称": "更改录音播放设置",
+        "英文名称": "Change Recording Playback",
+        "一句话中文描述": "更改语音备忘录的录音播放设置",
+        "一句话英文描述": "Change voice memo playback settings"
+    },
+    "com.apple.reminders.TTRCreateListAppIntent": {
+        "中文名称": "创建清单",
+        "英文名称": "Create List",
+        "一句话中文描述": "在提醒事项中创建新清单",
+        "一句话英文描述": "Create a new list in Reminders"
+    },
+    "com.apple.reminders.TTRSearchRemindersAppIntent": {
+        "中文名称": "搜索提醒",
+        "英文名称": "Search Reminders",
+        "一句话中文描述": "在提醒事项中搜索内容",
+        "一句话英文描述": "Search for reminders"
+    },
+    "is.workflow.actions.file.move": {
+        "中文名称": "移动文件",
+        "英文名称": "Move File",
+        "一句话中文描述": "将指定文件移动到新位置",
+        "一句话英文描述": "Moves a file to a new location"
+    },
+    "is.workflow.actions.file.reveal": {
+        "中文名称": "显示文件",
+        "英文名称": "Reveal File",
+        "一句话中文描述": "在文件管理器中显示指定文件",
+        "一句话英文描述": "Show files in file manager"
+    },
+    "is.workflow.actions.correctspelling": {
+        "中文名称": "拼写检查",
+        "英文名称": "Spell Check",
+        "一句话中文描述": "检查并修正输入文本的拼写错误",
+        "一句话英文描述": "Corrects spelling mistakes in the input text"
+    },
+    "com.apple.Notes.OpenAppLocationLinkAction": {
+        "中文名称": "打开备忘录视图",
+        "英文名称": "Open Notes View",
+        "一句话中文描述": "打开备忘录特定页面",
+        "一句话英文描述": "Open a specific view in Notes"
+    },
+    "com.apple.Notes.ChangeSettingLinkAction": {
+        "中文名称": "更改备忘设置",
+        "英文名称": "Change Notes Setting",
+        "一句话中文描述": "更改备忘应用的特定设置",
+        "一句话英文描述": "Change a specific setting in Notes app"
+    },
+    "com.apple.Notes.OpenAccountLinkAction": {
+        "中文名称": "打开备忘录账户",
+        "英文名称": "Open Notes Account",
+        "一句话中文描述": "打开指定的备忘录账户",
+        "一句话英文描述": "Open a specific Notes account"
+    },
+    "com.joehribar.toggl.FormatDurationIntent": {
+        "中文名称": "格式化时长",
+        "英文名称": "Format Duration",
+        "一句话中文描述": "将秒数转换为时间格式",
+        "一句话英文描述": "Convert seconds to time format"
+    },
+    "com.ideasoncanvas.mindnode.macos.MNCNewDocumentIntent": {
+        "中文名称": "新建思维导图",
+        "英文名称": "New Mind Map",
+        "一句话中文描述": "创建新的思维导图文件",
+        "一句话英文描述": "Create a new mind map document"
+    },
+    "is.workflow.actions.nightshift.set": {
+        "中文名称": "夜览设置",
+        "英文名称": "Night Shift",
+        "一句话中文描述": "设置或切换夜览模式开关",
+        "一句话英文描述": "Set or toggle night shift mode"
+    },
+    "is.workflow.actions.truetone.set": {
+        "中文名称": "设置原彩显示",
+        "英文名称": "Set TrueTone",
+        "一句话中文描述": "开启或关闭TrueTone功能",
+        "一句话英文描述": "Enable or disable TrueTone"
+    },
+    "is.workflow.actions.lockscreen": {
+        "中文名称": "锁屏",
+        "英文名称": "Lock Screen",
+        "一句话中文描述": "锁定设备的屏幕",
+        "一句话英文描述": "Locks the device screen"
+    },
+    "is.workflow.actions.startscreensaver": {
+        "中文名称": "启动屏保",
+        "英文名称": "Start Screen Saver",
+        "一句话中文描述": "启动系统屏幕保护程序",
+        "一句话英文描述": "Starts the system screen saver"
+    },
+    "is.workflow.actions.displaysleep": {
+        "中文名称": "睡眠显示",
+        "英文名称": "Sleep Display",
+        "一句话中文描述": "将 Mac 的显示屏设为睡眠状态",
+        "一句话英文描述": "Puts the Mac display to sleep"
+    },
+    "is.workflow.actions.sleep": {
+        "中文名称": "休眠",
+        "英文名称": "Sleep",
+        "一句话中文描述": "让这台Mac进入休眠状态",
+        "一句话英文描述": "Put this Mac to sleep"
+    },
+    "is.workflow.actions.logout": {
+        "中文名称": "退出登录",
+        "英文名称": "Logout",
+        "一句话中文描述": "退出当前用户登录",
+        "一句话英文描述": "Log out the current user"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXStartRemoteWatchScreenIntent": {
+        "中文名称": "启动手表远程控制",
+        "英文名称": "Start Watch Remote",
+        "一句话中文描述": "从iPhone远程控制Apple Watch屏幕",
+        "一句话英文描述": "Remotely control Apple Watch from iPhone"
+    },
+    "codes.rambo.AirBuddyHelper.GetDeviceStatusIntent": {
+        "中文名称": "获取设备状态",
+        "英文名称": "Get Device Status",
+        "一句话中文描述": "获取指定设备的当前状态",
+        "一句话英文描述": "Get the current status of a device"
+    },
+    "codes.rambo.AirBuddyHelper.ConnectHeadsetIntent": {
+        "中文名称": "连接耳机",
+        "英文名称": "Connect Headset",
+        "一句话中文描述": "连接附近的耳机到Mac",
+        "一句话英文描述": "Connect a nearby headset to this Mac"
+    },
+    "codes.rambo.AirBuddyHelper.GetDevicesListIntent": {
+        "中文名称": "获取设备列表",
+        "英文名称": "Get Devices",
+        "一句话中文描述": "从AirBuddy获取设备列表",
+        "一句话英文描述": "Get list of devices from AirBuddy"
+    },
+    "is.workflow.actions.splitscreen": {
+        "中文名称": "分屏应用",
+        "英文名称": "Split Screen",
+        "一句话中文描述": "将两个应用以分屏方式打开",
+        "一句话英文描述": "Open two apps in split screen"
+    },
+    "fyi.lunar.Lunar.RotateScreenIntent": {
+        "中文名称": "旋转屏幕",
+        "英文名称": "Rotate Screen",
+        "一句话中文描述": "将指定屏幕旋转到指定角度",
+        "一句话英文描述": "Rotate a specified screen to a specified angle"
+    },
+    "fyi.lunar.Lunar.ConnectSidecarIntent": {
+        "中文名称": "连接侧车",
+        "英文名称": "Connect Sidecar",
+        "一句话中文描述": "连接到一个侧车设备",
+        "一句话英文描述": "Connect to a Sidecar device"
+    },
+    "fyi.lunar.Lunar.HorizontalMonitorLayoutIntent": {
+        "中文名称": "横向排列屏幕",
+        "英文名称": "Arrange Screens Horizontally",
+        "一句话中文描述": "将两个屏幕横向排列",
+        "一句话英文描述": "Arrange two screens side by side"
+    },
+    "fyi.lunar.Lunar.VerticalMonitorLayoutIntent": {
+        "中文名称": "垂直排列屏幕",
+        "英文名称": "Arrange Screens Vertically",
+        "一句话中文描述": "将两个屏幕垂直排列",
+        "一句话英文描述": "Arrange two screens vertically"
+    },
+    "fyi.lunar.Lunar.ThreeAboveOneMonitorLayoutIntent": {
+        "中文名称": "四屏布局",
+        "英文名称": "Four Screen Layout",
+        "一句话中文描述": "将四个屏幕按三上一下排列",
+        "一句话英文描述": "Arrange four screens in a 3-above-1 layout"
+    },
+    "is.workflow.actions.wordpress.post": {
+        "中文名称": "发布到WordPress",
+        "英文名称": "Post to WordPress",
+        "一句话中文描述": "将内容发布到WordPress博客",
+        "一句话英文描述": "Post content to a WordPress blog"
+    },
+    "com.bloombuilt.dayone-ios.CreateEntryIntent": {
+        "中文名称": "创建日记条目",
+        "英文名称": "Create Entry",
+        "一句话中文描述": "在Day One中创建新的日记条目",
+        "一句话英文描述": "Create a new entry in Day One"
+    },
+    "com.bloombuilt.dayone-ios.ShowEntriesIntent": {
+        "中文名称": "显示日记条目",
+        "英文名称": "Show Entries",
+        "一句话中文描述": "在Day One中显示指定的日记条目",
+        "一句话英文描述": "Show selected journal entries in Day One"
+    },
+    "com.flexibits.fantastical2.iphone.FKRCreateFromInputIntent": {
+        "中文名称": "创建日历事件",
+        "英文名称": "Create Event",
+        "一句话中文描述": "根据输入内容创建日历事件或任务。",
+        "一句话英文描述": "Create calendar event or task from input."
+    },
+    "com.joehribar.toggl.ContinueTimeEntryIntent": {
+        "中文名称": "继续计时",
+        "英文名称": "Continue Timer",
+        "一句话中文描述": "继续最近的计时任务",
+        "一句话英文描述": "Continue the latest time entry"
+    },
+    "com.christianselig.Apollo.OpenUserIntent": {
+        "中文名称": "打开用户",
+        "英文名称": "Open User",
+        "一句话中文描述": "在Apollo中打开指定用户",
+        "一句话英文描述": "Open a user in Apollo"
+    },
+    "com.christianselig.Apollo.OpenSubredditIntent": {
+        "中文名称": "打开子版块",
+        "英文名称": "Open Subreddit",
+        "一句话中文描述": "在Apollo中打开指定子版块",
+        "一句话英文描述": "Open a subreddit in Apollo"
+    },
+    "fm.overcast.overcast.OCPlayIntent": {
+        "中文名称": "开始播放",
+        "英文名称": "Play",
+        "一句话中文描述": "开始播放音频",
+        "一句话英文描述": "Start playing audio"
+    },
+    "fm.overcast.overcast.OCCurrentEpisodeInfoIntent": {
+        "中文名称": "当前播客信息",
+        "英文名称": "Current Episode Info",
+        "一句话中文描述": "获取当前播客的标题和分享链接",
+        "一句话英文描述": "Get current podcast title and sharing URL"
+    },
+    "com.joehribar.toggl.AddTimeEntryIntent": {
+        "中文名称": "添加时间记录",
+        "英文名称": "Add Time Entry",
+        "一句话中文描述": "添加指定参数的时间记录",
+        "一句话英文描述": "Add a time entry with specified parameters"
+    },
+    "com.joehribar.toggl.AddProjectIntent": {
+        "中文名称": "添加项目",
+        "英文名称": "Add Project",
+        "一句话中文描述": "添加一个新项目",
+        "一句话英文描述": "Add a new project"
+    },
+    "com.joehribar.toggl.CheckTimeLoggedIntent": {
+        "中文名称": "统计时间",
+        "英文名称": "Track Time",
+        "一句话中文描述": "统计指定时间段内的总时间",
+        "一句话英文描述": "Check total time tracked in a time period"
+    },
+    "com.joehribar.toggl.CheckProjectTimeTrackedIntent": {
+        "中文名称": "检查项目时间",
+        "英文名称": "Check Project Time",
+        "一句话中文描述": "检查指定项目在特定时间段内的跟踪时间。",
+        "一句话英文描述": "Check tracked time for a project in a time period."
+    },
+    "com.google.OPA.OPAAskGoogleIntent": {
+        "中文名称": "询问谷歌",
+        "英文名称": "Ask Google",
+        "一句话中文描述": "向谷歌提出问题并获取答案",
+        "一句话英文描述": "Ask Google a question and get the answer"
+    },
+    "com.ideasoncanvas.mindnode.ios.MNCViewDocumentIntent": {
+        "中文名称": "查看文档",
+        "英文名称": "View Document",
+        "一句话中文描述": "在MindNode中打开指定文档",
+        "一句话英文描述": "Open specified document in MindNode"
+    },
+    "com.ideasoncanvas.mindnode.ios.MNCQuickEntryIntent": {
+        "中文名称": "快速录入",
+        "英文名称": "Quick Entry",
+        "一句话中文描述": "在MindNode中快速录入文字",
+        "一句话英文描述": "Quickly enter text into MindNode"
+    },
+    "com.ideasoncanvas.mindnode.ios.MNCNewDocumentIntent": {
+        "中文名称": "新建思维导图",
+        "英文名称": "New Mind Map",
+        "一句话中文描述": "创建新的MindNode思维导图",
+        "一句话英文描述": "Create a new MindNode document"
+    },
+    "com.ideasoncanvas.mindnode.ios.MNCExportTasksIntent": {
+        "中文名称": "导出任务",
+        "英文名称": "Export Tasks",
+        "一句话中文描述": "将文档中的任务导出到提醒事项",
+        "一句话英文描述": "Export tasks from a document to Reminders"
+    },
+    "com.ideasoncanvas.mindnode.ios.MNCExportDocumentIntent": {
+        "中文名称": "导出文档",
+        "英文名称": "Export Document",
+        "一句话中文描述": "将文档导出为指定格式",
+        "一句话英文描述": "Export a document in the selected format"
+    },
+    "com.atlassian.jira.app.CreateIssueIntent": {
+        "中文名称": "创建问题",
+        "英文名称": "Create Issue",
+        "一句话中文描述": "在Jira中创建新问题",
+        "一句话英文描述": "Create a new issue in Jira"
+    },
+    "com.atlassian.jira.app.OpenIssueIntent": {
+        "中文名称": "打开问题",
+        "英文名称": "Open Issue",
+        "一句话中文描述": "在Jira应用中查看问题",
+        "一句话英文描述": "View an issue in the Jira app"
+    },
+    "com.atlassian.jira.app.RunJQLIntent": {
+        "中文名称": "运行JQL查询",
+        "英文名称": "Run JQL Query",
+        "一句话中文描述": "运行JQL语句查询问题",
+        "一句话英文描述": "Run JQL query to find issues"
+    },
+    "is.workflow.actions.getonscreencontent": {
+        "中文名称": "获取屏幕内容",
+        "英文名称": "Get On Screen Content",
+        "一句话中文描述": "获取当前屏幕上的内容",
+        "一句话英文描述": "Gets the current content on screen"
+    },
+    "is.workflow.actions.instapaper.add": {
+        "中文名称": "保存到Instapaper",
+        "英文名称": "Save to Instapaper",
+        "一句话中文描述": "将内容保存到Instapaper指定文件夹",
+        "一句话英文描述": "Saves content to Instapaper folder"
+    },
+    "is.workflow.actions.pocket.add": {
+        "中文名称": "添加到Pocket",
+        "英文名称": "Add to Pocket",
+        "一句话中文描述": "将链接添加到Pocket",
+        "一句话英文描述": "Add a link to Pocket"
+    },
+    "is.workflow.actions.pinboard.get": {
+        "中文名称": "获取书签",
+        "英文名称": "Get Bookmarks",
+        "一句话中文描述": "从Pinboard获取书签",
+        "一句话英文描述": "Get bookmarks from Pinboard"
+    },
+    "is.workflow.actions.pinboard.add": {
+        "中文名称": "添加到Pinboard",
+        "英文名称": "Add to Pinboard",
+        "一句话中文描述": "将链接保存到Pinboard",
+        "一句话英文描述": "Save a link to Pinboard"
+    },
+    "is.workflow.actions.todoist.add": {
+        "中文名称": "添加待办事项",
+        "英文名称": "Add Todoist Item",
+        "一句话中文描述": "将事项添加到Todoist",
+        "一句话英文描述": "Add an item to Todoist"
+    },
+    "dk.simonbs.DataJar.CheckIfValueExistsIntent": {
+        "中文名称": "检查值是否存在",
+        "英文名称": "Check Value Existence",
+        "一句话中文描述": "检查指定路径是否存在值",
+        "一句话英文描述": "Check if a value exists at the specified path"
+    },
+    "dk.simonbs.DataJar.GetValueIntent": {
+        "中文名称": "获取数据罐值",
+        "英文名称": "Get DataJar Value",
+        "一句话中文描述": "根据指定路径获取数据罐中的值",
+        "一句话英文描述": "Get value from DataJar by key path"
+    },
+    "dk.simonbs.DataJar.InsertValueInArrayIntent": {
+        "中文名称": "添加到列表",
+        "英文名称": "AddToList",
+        "一句话中文描述": "将值插入指定列表位置",
+        "一句话英文描述": "Insert value at specified list position"
+    },
+    "is.workflow.actions.splitpdf": {
+        "中文名称": "拆分PDF",
+        "英文名称": "Split PDF",
+        "一句话中文描述": "将PDF文件按页拆分",
+        "一句话英文描述": "Split a PDF into pages"
+    },
+    "AsheKube.app.a-Shell-mini.PutFileIntent": {
+        "中文名称": "复制文件到a-Shell",
+        "英文名称": "Put File to a-Shell",
+        "一句话中文描述": "将文件复制到a-Shell",
+        "一句话英文描述": "Copy file to a-Shell"
+    },
+    "AsheKube.app.a-Shell-mini.ExecuteCommandIntent": {
+        "中文名称": "执行命令",
+        "英文名称": "Execute Command",
+        "一句话中文描述": "在a-Shell中运行指定命令",
+        "一句话英文描述": "Run specified command in a-Shell"
+    },
+    "AsheKube.app.a-Shell-mini.GetFileIntent": {
+        "中文名称": "获取文件",
+        "英文名称": "Get File",
+        "一句话中文描述": "从a-Shell获取指定文件",
+        "一句话英文描述": "Get a file from a-Shell"
+    },
+    "is.workflow.actions.properties.itunesstore": {
+        "中文名称": "获取iTunes信息",
+        "英文名称": "Get iTunes Info",
+        "一句话中文描述": "获取iTunes产品的详细信息",
+        "一句话英文描述": "Get details of an iTunes product"
+    },
+    "com.omnigroup.OmniFocus3.iOS.AddTaskIntent": {
+        "中文名称": "添加任务",
+        "英文名称": "Add Task",
+        "一句话中文描述": "将新任务添加到OmniFocus",
+        "一句话英文描述": "Add a new task to OmniFocus"
+    },
+    "AsheKube.app.a-Shell.PutFileIntent": {
+        "中文名称": "复制文件到a-Shell",
+        "英文名称": "Put File to a-Shell",
+        "一句话中文描述": "将文件复制到a-Shell",
+        "一句话英文描述": "Copy file to a-Shell"
+    },
+    "AsheKube.app.a-Shell.GetFileIntent": {
+        "中文名称": "获取文件",
+        "英文名称": "Get File",
+        "一句话中文描述": "从a-Shell获取指定文件",
+        "一句话英文描述": "Get a file from a-Shell"
+    },
+    "maccatalyst.com.Christopher-Hannah.Text-Case.TextCaseIntent": {
+        "中文名称": "文本格式化",
+        "英文名称": "Format Text",
+        "一句话中文描述": "将文本按指定格式转换",
+        "一句话英文描述": "Format text with a specific style"
+    },
+    "is.workflow.actions.trello.get": {
+        "中文名称": "获取Trello项目",
+        "英文名称": "Get Trello Items",
+        "一句话中文描述": "从Trello账户中获取看板、列表或卡片",
+        "一句话英文描述": "Get boards, lists, or cards from Trello"
+    },
+    "is.workflow.actions.getclassaction": {
+        "中文名称": "获取对象类",
+        "英文名称": "Get Object Class",
+        "一句话中文描述": "从输入中获取指定类的对象",
+        "一句话英文描述": "Get object of specified class from input"
+    },
+    "dk.simonbs.DataJar.SetValueIntent": {
+        "中文名称": "设置数据罐值",
+        "英文名称": "Set DataJar Value",
+        "一句话中文描述": "将值存储到指定路径",
+        "一句话英文描述": "Store value at specified path"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleVoiceOverIntent": {
+        "中文名称": "切换旁白",
+        "英文名称": "Toggle VoiceOver",
+        "一句话中文描述": "打开或关闭旁白功能",
+        "一句话英文描述": "Turn on or off VoiceOver"
+    },
+    "dk.simonbs.DataJar.GetKeysIntent": {
+        "中文名称": "获取键",
+        "英文名称": "Get Keys",
+        "一句话中文描述": "从字典或存储中获取键",
+        "一句话英文描述": "Get keys from dictionary or store"
+    },
+    "com.google.chrome.ios.OpenInChromeIntent": {
+        "中文名称": "用Chrome打开",
+        "英文名称": "Open in Chrome",
+        "一句话中文描述": "在Chrome中打开指定链接",
+        "一句话英文描述": "Open a link in Chrome"
+    },
+    "is.workflow.actions.personalhotspot.password.set": {
+        "中文名称": "设置热点密码",
+        "英文名称": "Set Hotspot Password",
+        "一句话中文描述": "设置个人热点的密码",
+        "一句话英文描述": "Sets the Personal Hotspot password"
+    },
+    "is.workflow.actions.personalhotspot.password.get": {
+        "中文名称": "获取热点密码",
+        "英文名称": "Get Hotspot Password",
+        "一句话中文描述": "获取个人热点的密码",
+        "一句话英文描述": "Get the personal hotspot password"
+    },
+    "is.workflow.actions.skipforward": {
+        "中文名称": "下一首歌",
+        "英文名称": "Next Song",
+        "一句话中文描述": "跳过当前歌曲播放下一首。",
+        "一句话英文描述": "Skip to the next song."
+    },
+    "is.workflow.actions.skipback": {
+        "中文名称": "跳回播放",
+        "英文名称": "Skip Back",
+        "一句话中文描述": "跳回当前播放列表的上一首歌",
+        "一句话英文描述": "Skip to the previous song in the queue"
+    },
+    "com.sindresorhus.Actions.GlobalVariableGetText": {
+        "中文名称": "获取全局文本",
+        "英文名称": "Get Global Text",
+        "一句话中文描述": "获取指定键的全局文本变量",
+        "一句话英文描述": "Get global text variable by key"
+    },
+    "com.sindresorhus.Actions.ScanQRCodesInImageIntent": {
+        "中文名称": "扫描二维码",
+        "英文名称": "Scan QR Code",
+        "一句话中文描述": "从图片中扫描二维码内容",
+        "一句话英文描述": "Scan QR codes from an image"
+    },
+    "com.sindresorhus.Actions.GlobalVariableSetText": {
+        "中文名称": "设置全局文本变量",
+        "英文名称": "Set Global Text",
+        "一句话中文描述": "将文本保存为全局变量",
+        "一句话英文描述": "Set global text variable"
+    },
+    "com.sindresorhus.Actions.RemoveFromListIntent": {
+        "中文名称": "列表移除项",
+        "英文名称": "Remove From List",
+        "一句话中文描述": "从列表中移除指定项",
+        "一句话英文描述": "Remove specified items from a list"
+    },
+    "is.workflow.actions.imgur.upload": {
+        "中文名称": "上传到Imgur",
+        "英文名称": "Upload to Imgur",
+        "一句话中文描述": "将图片上传到Imgur并生成链接",
+        "一句话英文描述": "Upload images to Imgur and generate links"
+    },
+    "com.sindresorhus.Actions.GetUniformTypeIdentifierIntent": {
+        "中文名称": "获取文件类型",
+        "英文名称": "Get File Type",
+        "一句话中文描述": "获取输入文件的统一类型标识符",
+        "一句话英文描述": "Get the file's uniform type identifier"
+    },
+    "com.sindresorhus.Actions.SetUniformTypeIdentifier": {
+        "中文名称": "设置文件类型",
+        "英文名称": "Set File Type",
+        "一句话中文描述": "设置文件的类型标识",
+        "一句话英文描述": "Set the type identifier of a file"
+    },
+    "com.sindresorhus.Actions.IsReachableIntent": {
+        "中文名称": "检测服务器",
+        "英文名称": "Check Server",
+        "一句话中文描述": "检查指定的网站服务器是否可达",
+        "一句话英文描述": "Check if a web server is reachable"
+    },
+    "com.sindresorhus.Actions.AddToListIntent": {
+        "中文名称": "添加到列表",
+        "英文名称": "Add to List",
+        "一句话中文描述": "将项目添加到指定列表",
+        "一句话英文描述": "Adds an item to a list"
+    },
+    "com.appliedphasor.working-copy.WriteFileIntent": {
+        "中文名称": "写入文件",
+        "英文名称": "Write File",
+        "一句话中文描述": "将内容写入指定路径的文件",
+        "一句话英文描述": "Write content to a file at specified path"
+    },
+    "com.sindresorhus.Actions.IsOnlineIntent": {
+        "中文名称": "是否在线",
+        "英文名称": "Is Online",
+        "一句话中文描述": "检查设备是否连接网络",
+        "一句话英文描述": "Check if device is online"
+    },
+    "com.sindresorhus.Actions.Authenticate": {
+        "中文名称": "生物验证",
+        "英文名称": "Biometric Auth",
+        "一句话中文描述": "使用面容或指纹验证身份",
+        "一句话英文描述": "Authenticate using Face ID or Touch ID"
+    },
+    "com.sindresorhus.Actions.RemoveNonPrintableCharactersIntent": {
+        "中文名称": "移除非打印字符",
+        "英文名称": "Remove Non-Printable",
+        "一句话中文描述": "移除文本中的非打印字符",
+        "一句话英文描述": "Removes invisible characters from text"
+    },
+    "com.sindresorhus.Actions.RemoveEmojiIntent": {
+        "中文名称": "移除表情",
+        "英文名称": "Remove Emojis",
+        "一句话中文描述": "移除文本中的所有表情符号",
+        "一句话英文描述": "Removes all emojis from the text"
+    },
+    "com.sindresorhus.Actions.TransformTextIntent": {
+        "中文名称": "文本转换",
+        "英文名称": "Transform Text",
+        "一句话中文描述": "将文本转换为指定格式或语言",
+        "一句话英文描述": "Transform text to specified format or language"
+    },
+    "is.workflow.actions.dropbox.savefile": {
+        "中文名称": "保存到Dropbox",
+        "英文名称": "Save to Dropbox",
+        "一句话中文描述": "将文件保存到Dropbox",
+        "一句话英文描述": "Save files to Dropbox"
+    },
+    "is.workflow.actions.trello.add.list": {
+        "中文名称": "添加看板列表",
+        "英文名称": "Add Trello List",
+        "一句话中文描述": "在指定看板添加新列表",
+        "一句话英文描述": "Add a new list to a Trello board"
+    },
+    "com.apple.Keynote.KNDocumentPlayIntent": {
+        "中文名称": "播放演示文稿",
+        "英文名称": "Play Presentation",
+        "一句话中文描述": "以放映模式打开指定Keynote演示文稿",
+        "一句话英文描述": "Open a Keynote presentation in show mode"
+    },
+    "com.sindresorhus.Actions.AskForText": {
+        "中文名称": "请求输入",
+        "英文名称": "Ask For Text",
+        "一句话中文描述": "显示对话框请求用户输入文本",
+        "一句话英文描述": "Prompts the user to enter text"
+    },
+    "com.sindresorhus.Actions.RandomColorIntent": {
+        "中文名称": "随机颜色",
+        "英文名称": "Random Color",
+        "一句话中文描述": "获取一个随机颜色",
+        "一句话英文描述": "Get a random color"
+    },
+    "com.sindresorhus.Actions.GetFilePathIntent": {
+        "中文名称": "获取文件路径",
+        "英文名称": "Get File Path",
+        "一句话中文描述": "获取文件的路径或URL",
+        "一句话英文描述": "Get the path or URL of a file"
+    },
+    "com.sindresorhus.Actions.IsBluetoothOnIntent": {
+        "中文名称": "蓝牙是否开启",
+        "英文名称": "Is Bluetooth On",
+        "一句话中文描述": "检查蓝牙是否开启",
+        "一句话英文描述": "Check if Bluetooth is on"
+    },
+    "com.appliedphasor.working-copy.CloneRepositoryIntent": {
+        "中文名称": "克隆仓库",
+        "英文名称": "Clone Repo",
+        "一句话中文描述": "克隆指定的代码仓库",
+        "一句话英文描述": "Clone a repository"
+    },
+    "com.Christopher-Hannah.Text-Case.ReplaceIntent": {
+        "中文名称": "文本替换",
+        "英文名称": "Text Replace",
+        "一句话中文描述": "替换文本中的指定内容",
+        "一句话英文描述": "Replace specified text in a string"
+    },
+    "com.apple.shortcuts.DeleteWorkflowAction": {
+        "中文名称": "删除快捷指令",
+        "英文名称": "Delete Shortcut",
+        "一句话中文描述": "删除指定的快捷指令",
+        "一句话英文描述": "Delete specified shortcut"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleAudioDescriptionsIntent": {
+        "中文名称": "音频描述",
+        "英文名称": "Audio Descriptions",
+        "一句话中文描述": "设置是否开启音频描述",
+        "一句话英文描述": "Turn on or off audio descriptions"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleClassicInvertIntent": {
+        "中文名称": "经典反色",
+        "英文名称": "Classic Invert",
+        "一句话中文描述": "开启或关闭经典反色模式",
+        "一句话英文描述": "Turn on or off Classic Invert"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleCaptionsIntent": {
+        "中文名称": "切换字幕",
+        "英文名称": "Toggle Captions",
+        "一句话中文描述": "打开或关闭字幕功能",
+        "一句话英文描述": "Turn on or off captions"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXToggleSwitchControlIntent": {
+        "中文名称": "切换开关控制",
+        "英文名称": "Toggle Switch Control",
+        "一句话中文描述": "开启或关闭开关控制功能",
+        "一句话英文描述": "Turn on or off Switch Control"
+    },
+    "com.sindresorhus.Actions.TrimWhitespaceIntent": {
+        "中文名称": "去除空格",
+        "英文名称": "Trim Whitespace",
+        "一句话中文描述": "去除文本前后空格和换行符",
+        "一句话英文描述": "Removes leading and trailing whitespace"
+    },
+    "com.sindresorhus.Actions.CreateColorImageIntent": {
+        "中文名称": "创建颜色图片",
+        "英文名称": "Create Color Image",
+        "一句话中文描述": "创建指定颜色的图片",
+        "一句话英文描述": "Create an image with a specified color"
+    },
+    "com.sindresorhus.Actions.RemoveDuplicatesFromListIntent": {
+        "中文名称": "去除列表重复项",
+        "英文名称": "Remove Duplicates",
+        "一句话中文描述": "去除列表中的重复内容",
+        "一句话英文描述": "Removes duplicates from a list"
+    },
+    "app.cyan.taio.SaveClippingIntent": {
+        "中文名称": "保存剪贴",
+        "英文名称": "Save Clipping",
+        "一句话中文描述": "将文本保存为剪贴内容",
+        "一句话英文描述": "Save text as clipping"
+    },
+    "com.sindresorhus.Actions.FilterListIntent": {
+        "中文名称": "过滤列表",
+        "英文名称": "Filter List",
+        "一句话中文描述": "根据条件过滤列表中的项目",
+        "一句话英文描述": "Filter items in a list based on a condition"
+    },
+    "dk.simonbs.DataJar.DeleteValueIntent": {
+        "中文名称": "删除数据罐值",
+        "英文名称": "Delete DataJar Value",
+        "一句话中文描述": "从数据罐中删除指定键的值",
+        "一句话英文描述": "Deletes a value from DataJar by key"
+    },
+    "com.agiletortoise.Drafts5.QueryWorkspaceIntent": {
+        "中文名称": "获取草稿",
+        "英文名称": "Get Drafts",
+        "一句话中文描述": "从指定工作区获取草稿",
+        "一句话英文描述": "Retrieve drafts from a workspace"
+    },
+    "com.agiletortoise.Drafts5.CaptureIntent": {
+        "中文名称": "创建草稿",
+        "英文名称": "Create Draft",
+        "一句话中文描述": "创建带内容和标签的草稿",
+        "一句话英文描述": "Create draft with content and tags"
+    },
+    "com.appliedphasor.working-copy.CommitRepositoryIntent": {
+        "中文名称": "提交仓库",
+        "英文名称": "Commit Repo",
+        "一句话中文描述": "提交指定仓库的更改",
+        "一句话英文描述": "Commit changes to a specified repository"
+    },
+    "com.appliedphasor.working-copy.PushRepositoryIntent": {
+        "中文名称": "推送仓库",
+        "英文名称": "Push Repository",
+        "一句话中文描述": "将本地仓库推送到远程",
+        "一句话英文描述": "Push local repository to remote"
+    },
+    "dk.simonbs.DataJar.GetTypeOfValueIntent": {
+        "中文名称": "获取值类型",
+        "英文名称": "Get Value Type",
+        "一句话中文描述": "获取指定路径值的类型",
+        "一句话英文描述": "Get the type of a value"
+    },
+    "com.grailr.CARROTweather.CurrentForecastIntent": {
+        "中文名称": "获取天气",
+        "英文名称": "Get Weather",
+        "一句话中文描述": "获取指定地点的天气信息",
+        "一句话英文描述": "Get weather for a specified location"
+    },
+    "is.workflow.actions.getparentdirectory": {
+        "中文名称": "获取父目录",
+        "英文名称": "Get Parent Directory",
+        "一句话中文描述": "获取文件的父目录",
+        "一句话英文描述": "Get the parent directory of files"
+    },
+    "is.workflow.actions.makeimagefromrichtext": {
+        "中文名称": "从富文本生成图片",
+        "英文名称": "Make Image from Rich Text",
+        "一句话中文描述": "将富文本或网页内容转为图片",
+        "一句话英文描述": "Convert rich text or web content to image"
+    },
+    "com.agiletortoise.Drafts5.OpenDraftIntent": {
+        "中文名称": "打开草稿",
+        "英文名称": "Open Draft",
+        "一句话中文描述": "在Drafts中打开一个草稿。",
+        "一句话英文描述": "Open a draft in Drafts."
+    },
+    "com.sindresorhus.Actions.IsLowPowerModeIntent": {
+        "中文名称": "低电量模式检测",
+        "英文名称": "Low Power Mode Check",
+        "一句话中文描述": "检测设备是否开启低电量模式",
+        "一句话英文描述": "Check if low power mode is on"
+    },
+    "in.muditbhargava.LookUp.FindCollectedWordsIntent": {
+        "中文名称": "查找收藏词",
+        "英文名称": "Find Collected Words",
+        "一句话中文描述": "在收藏集中查找符合条件的词",
+        "一句话英文描述": "Find words in a collection by criteria"
+    },
+    "ai.perplexity.app.QueryPerplexity": {
+        "中文名称": "询问Perplexity",
+        "英文名称": "Ask Perplexity",
+        "一句话中文描述": "向Perplexity提问",
+        "一句话英文描述": "Ask a question to Perplexity"
+    },
+    "io.pushcut.Pushcut.ShowNotificationIntent": {
+        "中文名称": "显示通知",
+        "英文名称": "Show Notification",
+        "一句话中文描述": "在设备上显示通知",
+        "一句话英文描述": "Show a notification on this device"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXStartGuidedAccessIntent": {
+        "中文名称": "开启引导访问",
+        "英文名称": "Start Guided Access",
+        "一句话中文描述": "启动引导访问功能",
+        "一句话英文描述": "Starts Guided Access mode"
+    },
+    "dk.simonbs.DataJar.ViewValueIntent": {
+        "中文名称": "查看数据罐",
+        "英文名称": "View DataJar",
+        "一句话中文描述": "打开指定路径的数据罐内容",
+        "一句话英文描述": "Open Data Jar value at key path"
+    },
+    "is.workflow.actions.addnewcalendar": {
+        "中文名称": "新建日历",
+        "英文名称": "New Calendar",
+        "一句话中文描述": "创建一个新的日历",
+        "一句话英文描述": "Create a new calendar"
+    },
+    "is.workflow.actions.addmusictoupnext": {
+        "中文名称": "添加音乐到下一首",
+        "英文名称": "Add Music to Up Next",
+        "一句话中文描述": "将指定音乐添加到播放列表的下一首。",
+        "一句话英文描述": "Add selected music to the next in playlist."
+    },
+    "is.workflow.actions.postonfacebook": {
+        "中文名称": "分享到Facebook",
+        "英文名称": "Post on Facebook",
+        "一句话中文描述": "将内容分享到Facebook",
+        "一句话英文描述": "Shares content on Facebook"
+    },
+    "is.workflow.actions.addframetogif": {
+        "中文名称": "添加GIF帧",
+        "英文名称": "Add GIF Frame",
+        "一句话中文描述": "向GIF添加一张图片帧",
+        "一句话英文描述": "Add an image frame to a GIF"
+    },
+    "com.Christopher-Hannah.Text-Case.TextCaseIntent": {
+        "中文名称": "文本格式化",
+        "英文名称": "Format Text",
+        "一句话中文描述": "将文本按指定格式转换",
+        "一句话英文描述": "Format text with a specific style"
+    },
+    "is.workflow.actions.dropbox.open": {
+        "中文名称": "获取Dropbox文件",
+        "英文名称": "Get Dropbox File",
+        "一句话中文描述": "从Dropbox获取文件",
+        "一句话英文描述": "Get files from Dropbox"
+    },
+    "is.workflow.actions.venmo.request": {
+        "中文名称": "请求付款",
+        "英文名称": "Request Payment",
+        "一句话中文描述": "通过支付应用请求指定金额的付款",
+        "一句话英文描述": "Request payment from specified contacts"
+    },
+    "com.microsoft.msedge.OpenInChromeIntent": {
+        "中文名称": "用Edge打开",
+        "英文名称": "Open in Edge",
+        "一句话中文描述": "在Edge浏览器中打开指定链接",
+        "一句话英文描述": "Open a link in Edge browser"
+    },
+    "app.surfed.app.OpenURLIntent": {
+        "中文名称": "打开网址",
+        "英文名称": "Open URL",
+        "一句话中文描述": "打开指定的网址链接",
+        "一句话英文描述": "Open the specified URL link"
+    },
+    "com.sindresorhus.Actions.RandomTextIntent": {
+        "中文名称": "随机文本",
+        "英文名称": "Random Text",
+        "一句话中文描述": "生成指定长度的随机文本",
+        "一句话英文描述": "Generate random text of specified length"
+    },
+    "is.workflow.actions.posters.get": {
+        "中文名称": "获取壁纸",
+        "英文名称": "Get Wallpapers",
+        "一句话中文描述": "获取所有锁屏壁纸",
+        "一句话英文描述": "Get all lock screen wallpapers"
+    },
+    "com.sindresorhus.Actions.GetUnsplashImageIntent": {
+        "中文名称": "获取Unsplash图片",
+        "英文名称": "Get Unsplash Image",
+        "一句话中文描述": "从Unsplash获取一张随机图片",
+        "一句话英文描述": "Get a random image from Unsplash"
+    },
+    "com.sindresorhus.Actions.BlurImages": {
+        "中文名称": "模糊图片",
+        "英文名称": "Blur Images",
+        "一句话中文描述": "对图片进行高斯模糊处理",
+        "一句话英文描述": "Apply Gaussian blur to images"
+    },
+    "com.sindresorhus.Actions.GenerateCSVIntent": {
+        "中文名称": "生成CSV",
+        "英文名称": "Generate CSV",
+        "一句话中文描述": "从字典列表生成CSV文件。",
+        "一句话英文描述": "Generate a CSV file from dictionaries."
+    },
+    "dk.simonbs.DataJar.GetChildCountIntent": {
+        "中文名称": "获取子项数量",
+        "英文名称": "Get Child Count",
+        "一句话中文描述": "统计列表或字典中的子项数量。",
+        "一句话英文描述": "Counts the number of children in a list or dictionary."
+    },
+    "dk.simonbs.Jayson.PrettifyJSONIntent": {
+        "中文名称": "美化JSON",
+        "英文名称": "Prettify JSON",
+        "一句话中文描述": "格式化JSON内容，使其更易读。",
+        "一句话英文描述": "Format JSON to make it readable."
+    },
+    "com.apple.Numbers.TNiOSAddValuesToSpreadsheetIntent": {
+        "中文名称": "添加表格行",
+        "英文名称": "Add Table Row",
+        "一句话中文描述": "向表格顶部或底部添加一行数据",
+        "一句话英文描述": "Add a row to the top or bottom of a table"
+    },
+    "com.sindresorhus.Actions.RemoveEmptyLinesIntent": {
+        "中文名称": "移除空行",
+        "英文名称": "Remove Empty Lines",
+        "一句话中文描述": "移除文本中的空行和仅空白字符的行。",
+        "一句话英文描述": "Removes empty and whitespace-only lines from text."
+    },
+    "com.apple.Numbers.TNiOSAddValuesToFormIntent": {
+        "中文名称": "添加表单记录",
+        "英文名称": "Add Form Record",
+        "一句话中文描述": "向表格表单中添加记录",
+        "一句话英文描述": "Add a record to a form in a spreadsheet"
+    },
+    "is.workflow.actions.filter.locations": {
+        "中文名称": "筛选位置",
+        "英文名称": "Filter Locations",
+        "一句话中文描述": "根据条件筛选位置信息",
+        "一句话英文描述": "Filter locations based on criteria"
+    },
+    "is.workflow.actions.lightroom.import": {
+        "中文名称": "导入照片到Lightroom",
+        "英文名称": "Import to Lightroom",
+        "一句话中文描述": "将照片导入Adobe Lightroom",
+        "一句话英文描述": "Import photos into Lightroom"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXStartSpeakScreenIntent": {
+        "中文名称": "开始朗读屏幕",
+        "英文名称": "Start Speak Screen",
+        "一句话中文描述": "启动屏幕内容朗读功能",
+        "一句话英文描述": "Starts reading the screen content aloud"
+    },
+    "com.apple.AccessibilityUtilities.AXSettingsShortcuts.AXStartMagnifierIntent": {
+        "中文名称": "打开放大镜",
+        "英文名称": "Open Magnifier",
+        "一句话中文描述": "打开设备的放大镜功能",
+        "一句话英文描述": "Open the device's magnifier"
+    },
+    "ke.bou.GizmoPack.UniversalVariablesIntent": {
+        "中文名称": "通用变量",
+        "英文名称": "Universal Variables",
+        "一句话中文描述": "获取或操作通用变量数据",
+        "一句话英文描述": "Get or manipulate universal variables"
+    },
+    "is.workflow.actions.dnd.getfocus": {
+        "中文名称": "获取当前专注",
+        "英文名称": "Get Current Focus",
+        "一句话中文描述": "获取当前专注模式",
+        "一句话英文描述": "Gets the current focus mode"
+    },
+    "is.workflow.actions.intercom": {
+        "中文名称": "家庭对讲",
+        "英文名称": "Home Intercom",
+        "一句话中文描述": "通过家庭对讲发送消息",
+        "一句话英文描述": "Send message via Home Intercom"
+    },
+    "com.openai.chat.OpenVoiceModeIntent": {
+        "中文名称": "语音对话",
+        "英文名称": "Voice Chat",
+        "一句话中文描述": "启动与ChatGPT的语音对话",
+        "一句话英文描述": "Start a voice chat with ChatGPT"
+    },
+    "io.robbie.HomeAssistant.RenderTemplateIntent": {
+        "中文名称": "渲染模板",
+        "英文名称": "Render Template",
+        "一句话中文描述": "渲染指定的模板内容",
+        "一句话英文描述": "Renders the provided template"
+    },
+    "io.robbie.HomeAssistant.CallServiceIntent": {
+        "中文名称": "调用服务",
+        "英文名称": "Call Service",
+        "一句话中文描述": "调用家庭助手的服务",
+        "一句话英文描述": "Call a service on Home Assistant"
+    },
+    "com.google.chrome.ios.OpenInChromeIncognitoIntent": {
+        "中文名称": "无痕打开链接",
+        "英文名称": "Open Incognito Link",
+        "一句话中文描述": "在Chrome无痕模式中打开指定链接",
+        "一句话英文描述": "Open a link in Chrome incognito mode"
+    },
+    "ch.marcela.ada.LibTerm.RunCommandIntent": {
+        "中文名称": "运行命令",
+        "英文名称": "Run Command",
+        "一句话中文描述": "运行指定的终端命令",
+        "一句话英文描述": "Runs a specified terminal command"
+    },
+    "is.workflow.actions.clearupnext": {
+        "中文名称": "清空播放列表",
+        "英文名称": "Clear Queue",
+        "一句话中文描述": "清空当前音乐播放列表",
+        "一句话英文描述": "Clears the current music queue"
+    },
+    "is.workflow.actions.getlatestbursts": {
+        "中文名称": "获取最新连拍",
+        "英文名称": "Get Latest Bursts",
+        "一句话中文描述": "从照片库获取最近的连拍照片。",
+        "一句话英文描述": "Get the latest burst photos from the photo library."
+    },
+    "com.google.chrome.ios.SearchInChromeIntent": {
+        "中文名称": "Chrome搜索",
+        "英文名称": "Search Chrome",
+        "一句话中文描述": "在Chrome中搜索指定内容",
+        "一句话英文描述": "Search in Chrome browser"
+    },
+    "com.sindresorhus.Actions.GetAverageColorOfImage": {
+        "中文名称": "获取图片平均色",
+        "英文名称": "Get Image Average Color",
+        "一句话中文描述": "获取图片的平均颜色",
+        "一句话英文描述": "Get the average color of an image"
+    },
+    "com.sindresorhus.Actions.OverwriteFile": {
+        "中文名称": "覆盖文件",
+        "英文名称": "Overwrite File",
+        "一句话中文描述": "用源文件覆盖目标文件",
+        "一句话英文描述": "Overwrite destination file with source"
+    },
+    "is.workflow.actions.trello.add.board": {
+        "中文名称": "创建看板",
+        "英文名称": "Create Board",
+        "一句话中文描述": "在Trello中创建新看板",
+        "一句话英文描述": "Create a new Trello board"
+    },
+    "com.wiheads.paste.GetItemAtIndexIntent": {
+        "中文名称": "获取列表项",
+        "英文名称": "Get List Item",
+        "一句话中文描述": "从列表中获取指定位置的项",
+        "一句话英文描述": "Get item from a specific position in a list"
+    },
+    "com.ZoZoApp.ZoZoApp.CopyContentsToClipboard": {
+        "中文名称": "复制快捷内容",
+        "英文名称": "Copy Shortcut",
+        "一句话中文描述": "将快捷指令内容复制到剪贴板",
+        "一句话英文描述": "Copy shortcut contents to clipboard"
+    },
+    "com.apple.iWork.Numbers.TNiOSAddValuesToSpreadsheetIntent": {
+        "中文名称": "添加表格行",
+        "英文名称": "Add Table Row",
+        "一句话中文描述": "向表格顶部或底部添加一行数据",
+        "一句话英文描述": "Add a row to the top or bottom of a table"
+    },
+    "is.workflow.actions.removefromalbum": {
+        "中文名称": "移除相册内容",
+        "英文名称": "Remove From Album",
+        "一句话中文描述": "从指定相册移除照片或视频",
+        "一句话英文描述": "Remove photos or videos from an album"
+    },
+    "is.workflow.actions.getlatestphotoimport": {
+        "中文名称": "获取最新导入照片",
+        "英文名称": "Get Latest Import",
+        "一句话中文描述": "获取相册中最新导入的照片。",
+        "一句话英文描述": "Get the latest photo import from the Photos app."
+    },
+    "com.sindresorhus.Actions.IsCellularDataOn": {
+        "中文名称": "蜂窝数据状态",
+        "英文名称": "Cellular Data Status",
+        "一句话中文描述": "检查设备是否开启蜂窝数据",
+        "一句话英文描述": "Check if cellular data is enabled"
+    },
+    "com.sindresorhus.Actions.IsConnectedToVPNIntent": {
+        "中文名称": "检测VPN连接",
+        "英文名称": "Check VPN",
+        "一句话中文描述": "检测设备是否连接了VPN",
+        "一句话英文描述": "Check if device is connected to a VPN"
+    },
+    "com.sindresorhus.Actions.IsSilentModeOnIntent": {
+        "中文名称": "静音模式检测",
+        "英文名称": "Check Silent Mode",
+        "一句话中文描述": "检测设备是否开启静音模式",
+        "一句话英文描述": "Check if silent mode is on"
+    },
+    "com.sindresorhus.Actions.IsDarkModeIntent": {
+        "中文名称": "暗黑模式检测",
+        "英文名称": "Check Dark Mode",
+        "一句话中文描述": "检测设备是否启用暗黑模式。",
+        "一句话英文描述": "Check if dark mode is enabled."
+    },
+    "com.sindresorhus.Actions.GetDeviceOrientationIntent": {
+        "中文名称": "获取设备方向",
+        "英文名称": "Get Device Orientation",
+        "一句话中文描述": "获取设备当前方向",
+        "一句话英文描述": "Get the current orientation of the device"
+    },
+    "com.sindresorhus.Actions.GetActionsVersion": {
+        "中文名称": "获取版本",
+        "英文名称": "Get Version",
+        "一句话中文描述": "获取Actions应用的当前版本号",
+        "一句话英文描述": "Get the current version of Actions app"
+    },
+    "com.sindresorhus.Actions.GetBatteryStateIntent": {
+        "中文名称": "获取电池状态",
+        "英文名称": "Get Battery State",
+        "一句话中文描述": "检查电池是否充满、充电或拔出",
+        "一句话英文描述": "Check if battery is full, charging, or unplugged"
+    },
+    "com.sindresorhus.Actions.GetDeviceDetailsExtended": {
+        "中文名称": "获取设备详情",
+        "英文名称": "Get Device Info",
+        "一句话中文描述": "获取设备的详细信息",
+        "一句话英文描述": "Get detailed information about the device"
+    },
+    "com.rivian.ios.consumer.OpenFrunkIntent": {
+        "中文名称": "开启车箱",
+        "英文名称": "Open Frunk",
+        "一句话中文描述": "打开车辆的前备箱",
+        "一句话英文描述": "Open the vehicle's front trunk"
+    },
+    "com.rivian.ios.consumer.UnlockDoorsIntent": {
+        "中文名称": "解锁车门",
+        "英文名称": "Unlock Doors",
+        "一句话中文描述": "用于解锁指定车辆的车门",
+        "一句话英文描述": "Unlocks the doors of a specified vehicle"
+    },
+    "com.todoist.ios.CreateTaskIntent": {
+        "中文名称": "创建任务",
+        "英文名称": "Create Task",
+        "一句话中文描述": "在Todoist中创建新任务",
+        "一句话英文描述": "Create a new task in Todoist"
+    },
+    "com.leomehlig.today.AddTaskIntent": {
+        "中文名称": "添加任务",
+        "英文名称": "Add Task",
+        "一句话中文描述": "向今日应用中添加一个任务",
+        "一句话英文描述": "Add a task to the Today app"
+    },
+    "com.rivian.ios.consumer.CloseFrunkIntent": {
+        "中文名称": "关闭前备箱",
+        "英文名称": "Close Frunk",
+        "一句话中文描述": "关闭车辆前备箱",
+        "一句话英文描述": "Close the vehicle's frunk"
+    },
+    "com.rivian.ios.consumer.OpenLiftgateIntent": {
+        "中文名称": "开启后备箱",
+        "英文名称": "Open Liftgate",
+        "一句话中文描述": "打开车辆后备箱",
+        "一句话英文描述": "Open the vehicle's liftgate"
+    },
+    "com.rivian.ios.consumer.CloseLiftgateIntent": {
+        "中文名称": "关闭尾门",
+        "英文名称": "Close Liftgate",
+        "一句话中文描述": "关闭车辆的尾门",
+        "一句话英文描述": "Close the vehicle's liftgate"
+    },
+    "is.workflow.actions.choosefrommenu": {
+        "中文名称": "选择菜单",
+        "英文名称": "Choose Menu",
+        "一句话中文描述": "显示菜单并根据选择执行操作",
+        "一句话英文描述": "Show menu and run actions based on selection"
+    },
+    "is.workflow.actions.conditional": {
+        "中文名称": "条件判断",
+        "英文名称": "If Condition",
+        "一句话中文描述": "根据条件判断是否执行操作",
+        "一句话英文描述": "Runs actions if a condition is met"
+    },
+    "is.workflow.actions.repeat.count": {
+        "中文名称": "重复次数",
+        "英文名称": "Repeat Count",
+        "一句话中文描述": "按指定次数重复执行操作",
+        "一句话英文描述": "Repeat actions a specified number of times"
+    },
+    "is.workflow.actions.repeat.each": {
+        "中文名称": "逐项重复",
+        "英文名称": "Repeat Each",
+        "一句话中文描述": "对列表中的每个项目重复执行操作",
+        "一句话英文描述": "Repeat actions for each item in a list"
+    },
+    "is.workflow.actions.exit": {
+        "中文名称": "停止快捷指令",
+        "英文名称": "Stop Shortcut",
+        "一句话中文描述": "停止当前快捷指令的运行",
+        "一句话英文描述": "Stops the current shortcut execution"
+    }
+}

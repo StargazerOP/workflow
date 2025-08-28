@@ -1,0 +1,201 @@
+/* ==========================================================================
+   字体优化方案 - 参考 Coze Studio 设计
+   只调整字体大小、权重和颜色，保持其他样式不变
+   ========================================================================== */
+
+/* 节点名称 - 参考 Coze Studio 的标题设计 */
+.node-name {
+    font-size: 16px !important; /* 从 14px 增加到 16px */
+    font-weight: 600 !important; /* 保持粗体，更突出 */
+    text-transform: none !important; /* 取消大写，更易读 */
+    fill: var(--text-primary, #333) !important; /* 使用主文本颜色 */
+}
+
+/* 节点ID标签 - 参考 Coze Studio 的副标题设计 */
+.node-id-label {
+    font-size: 12px !important; /* 保持 12px */
+    font-weight: 400 !important; /* 从 600 调整到 400，更柔和 */
+    text-transform: none !important; /* 取消大写 */
+    opacity: 0.7 !important; /* 保持透明度 */
+    fill: var(--text-secondary, #555) !important; /* 使用次要文本颜色 */
+}
+
+/* 节点描述 - 优化可读性 */
+.node-desc {
+    font-size: 13px !important; /* 从 12px 增加到 13px */
+    font-weight: 400 !important; /* 从 500 调整到 400 */
+    fill: var(--text-secondary, #555) !important; /* 使用次要文本颜色 */
+}
+
+/* 参数名称 - 更清晰的层次 */
+.node-param-name {
+    font-size: 12px !important; /* 从 11px 增加到 12px */
+    font-weight: 500 !important; /* 保持中等权重 */
+    fill: var(--color-primary, #2970FF) !important; /* 保持蓝色 */
+}
+
+/* 参数名称 - 增加更高优先级的选择器 */
+.node .node-param-name {
+    font-size: 12px !important; /* 从 11px 增加到 12px */
+    font-weight: 500 !important; /* 保持中等权重 */
+    fill: var(--color-primary, #2970FF) !important; /* 保持蓝色 */
+}
+
+/* 节点描述 - 增加更高优先级的选择器 */
+.node .node-desc {
+    font-size: 13px !important; /* 从 12px 增加到 13px */
+    font-weight: 400 !important; /* 从 500 调整到 400 */
+    fill: var(--text-secondary, #555) !important; /* 使用次要文本颜色 */
+}
+
+/* 参数名称列 - 确保参数名称样式生效 */
+.param-name-column {
+    font-size: 12px !important; /* 从默认调整到 12px */
+    font-weight: 500 !important; /* 中等权重 */
+    color: var(--color-primary, #2970FF) !important; /* 蓝色 */
+}
+
+/* 参数名称 - 针对HTML元素的样式 */
+.param-name {
+    font-size: 12px !important; /* 从默认调整到 12px */
+    font-weight: 500 !important; /* 中等权重 */
+    color: var(--color-primary, #2970FF) !important; /* 蓝色 */
+}
+
+/* 参数值输入框 - 更好的可读性 */
+.param-value-input {
+    font-size: 13px !important; /* 从 12px 增加到 13px */
+    font-weight: 400 !important; /* 正常权重 */
+}
+
+/* 参数类型选择器 - 保持一致性 */
+.param-type-selector {
+    font-size: 11px !important; /* 从 10px 增加到 11px */
+    font-weight: 400 !important; /* 正常权重 */
+}
+
+/* 工具箱项目标签 - 更好的层次 */
+.tool-label {
+    font-size: 14px !important; /* 从默认调整到 14px */
+    font-weight: 500 !important; /* 中等权重 */
+}
+
+/* 面板标题 - 更现代的设计 */
+.panel-header h3 {
+    font-size: 16px !important; /* 从默认调整到 16px */
+    font-weight: 500 !important; /* 中等权重 */
+}
+
+/* 参数标签 - 更好的层次 */
+.param-label {
+    font-size: 13px !important; /* 从默认调整到 13px */
+    font-weight: 500 !important; /* 中等权重 */
+}
+
+/* 参数输入框 - 统一大小 */
+.param-input {
+    font-size: 13px !important; /* 统一字体大小 */
+    font-weight: 400 !important; /* 正常权重 */
+}
+
+/* 节点ID显示 - 更清晰 */
+.node-id {
+    font-size: 11px !important; /* 从 12px 调整到 11px */
+    font-weight: 400 !important; /* 正常权重 */
+    fill: var(--text-muted, #888) !important; /* 使用弱化文本颜色 */
+}
+
+/* 操作图标 - 保持原有大小 */
+.node-action-icon {
+    font-size: 14px !important; /* 保持原有大小 */
+}
+
+/* 信息图标 - 保持原有大小 */
+.param-info-icon {
+    font-size: 12px !important; /* 保持原有大小 */
+}
+
+/* 节点描述 - 针对所有可能的描述文本 */
+.node-desc,
+.node .node-desc,
+.node text.node-desc {
+    font-size: 13px !important; /* 从 12px 增加到 13px */
+    font-weight: 400 !important; /* 从 500 调整到 400 */
+    fill: var(--text-secondary, #555) !important; /* 使用次要文本颜色 */
+}
+
+/* 参数名称 - 针对所有可能的参数名称 */
+.node-param-name,
+.node .node-param-name,
+.node text.node-param-name,
+.param-name,
+.param-name-column {
+    font-size: 12px !important; /* 从 11px 增加到 12px */
+    font-weight: 500 !important; /* 保持中等权重 */
+    fill: var(--color-primary, #2970FF) !important; /* 保持蓝色 */
+    color: var(--color-primary, #2970FF) !important; /* 同时设置color属性 */
+}
+
+/* 确保SVG文本元素也能正确应用样式 */
+.node text {
+    font-family: 'Inter', 'PingFang SC', Arial, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* ==========================================================================
+   间距优化 - 参考 Coze Studio 设计
+   ========================================================================== */
+
+/* 节点整体间距优化 */
+.node {
+    padding: var(--node-padding, 16px) !important;
+}
+
+/* 节点标题间距 */
+.node-name {
+    margin-bottom: var(--node-header-spacing, 12px) !important;
+    padding-top: var(--spacing-sm, 8px) !important;
+}
+
+/* 节点描述间距 */
+.node-desc {
+    margin-top: var(--spacing-sm, 8px) !important;
+    margin-bottom: var(--spacing-md, 12px) !important;
+    padding: var(--spacing-sm, 8px) !important;
+}
+
+/* 参数容器间距 */
+.param-container {
+    padding: var(--spacing-sm, 8px) !important;
+    margin-bottom: var(--param-spacing, 4px) !important;
+}
+
+/* 参数名称列间距 */
+.param-name-column {
+    margin-right: var(--spacing-sm, 8px) !important;
+    padding: var(--spacing-xs, 4px) 0 !important;
+}
+
+/* 参数值列间距 */
+.param-value-column {
+    gap: var(--spacing-xs, 4px) !important;
+    padding: var(--spacing-xs, 4px) 0 !important;
+}
+
+/* 参数类型选择器间距 */
+.param-type-selector {
+    padding: var(--spacing-xs, 4px) !important;
+    margin-right: var(--spacing-xs, 4px) !important;
+}
+
+/* 参数值输入框间距 */
+.param-value-input {
+    padding: var(--spacing-xs, 4px) !important;
+    margin-left: var(--spacing-xs, 4px) !important;
+}
+
+/* 参数框和描述框间距 */
+.param-box rect, .desc-box rect {
+    margin-bottom: var(--param-spacing, 4px) !important;
+}

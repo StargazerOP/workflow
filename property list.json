@@ -1,0 +1,144 @@
+{
+    "WFWorkflowMinimumClientVersionString": "1113",
+    "WFWorkflowMinimumClientVersion": 1113,
+    "WFWorkflowIcon": {
+        "WFWorkflowIconStartColor": 4282601983,
+        "WFWorkflowIconGlyphNumber": 59784
+    },
+    "WFWorkflowClientVersion": "1505.3.0.2",
+    "WFWorkflowOutputContentItemClasses": [],
+    "WFWorkflowNoInputBehavior": {
+        "Name": "WFWorkflowNoInputBehaviorGetClipboard",
+        "Parameters": {}
+    },
+    "WFWorkflowInputContentItemClasses": [
+        "WFURLContentItem",
+        "WFSafariWebPageContentItem",
+        "WFStringContentItem"
+    ],
+    "WFWorkflowImportQuestions": [],
+    "WFQuickActionSurfaces": [],
+    "WFWorkflowTypes": [
+        "Watch",
+        "ActionExtension"
+    ],
+    "WFWorkflowHasShortcutInputVariables": true,
+    "WFWorkflowActions": [
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.getdevicedetails",
+            "WFWorkflowActionParameters": {
+                "UUID": "675A56A9-B47A-4D64-A0D5-1CB6050FF43F",
+                "WFDeviceDetail": "System Version",
+                "_nodeId": "node_2"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
+            "WFWorkflowActionParameters": {
+                "UUID": "3FA47FE5-1887-4FC5-A9DE-0B3F84AA5ECB",
+                "WFTextActionText": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "OutputName": "Device Model",
+                                "OutputUUID": "E26F0542-7D63-43A4-8906-632E99C1776D",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "_nodeId": "node_4"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+            "WFWorkflowActionParameters": {
+                "GroupingIdentifier": "768E01A7-5D55-4666-82D9-A3C2763FD788",
+                "WFCondition": 999,
+                "WFConditionalActionString": "iPhone",
+                "WFControlFlowMode": 0,
+                "WFInput": {
+                    "Type": "Variable",
+                    "Variable": {
+                        "Value": {
+                            "OutputName": "Text",
+                            "OutputUUID": "3FA47FE5-1887-4FC5-A9DE-0B3F84AA5ECB",
+                            "Type": "ActionOutput"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    }
+                },
+                "_nodeId": "node_5",
+                "UUID": "D9ECEAE1-6AE9-4075-AB0E-3A9FB0EAB024"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+            "WFWorkflowActionParameters": {
+                "WFInput": {
+                    "Value": {
+                        "string": "node_3_output"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "WFNotificationActionBody": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{22, 1}": {
+                                "OutputName": "System Version",
+                                "OutputUUID": "675A56A9-B47A-4D64-A0D5-1CB6050FF43F",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "Your iPad is on iPadOS￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "UUID": "0BE3F5A6-A980-4EBF-94D2-EC1E351B12C8"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+            "WFWorkflowActionParameters": {
+                "GroupingIdentifier": "768E01A7-5D55-4666-82D9-A3C2763FD788",
+                "WFControlFlowMode": 1
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+            "WFWorkflowActionParameters": {
+                "UUID": "9B079909-2449-4C94-8488-45FEF6DC97C5",
+                "WFInput": {
+                    "Value": {
+                        "string": "node_3_output"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "WFNotificationActionBody": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{21, 1}": {
+                                "OutputName": "System Version",
+                                "OutputUUID": "675A56A9-B47A-4D64-A0D5-1CB6050FF43F",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "Your iPhone is on iOS￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "_nodeId": "node_7"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+            "WFWorkflowActionParameters": {
+                "GroupingIdentifier": "768E01A7-5D55-4666-82D9-A3C2763FD788",
+                "WFControlFlowMode": 2,
+                "UUID": "E8E952AB-D5DB-46F2-A1DC-CC210F2E46AD"
+            }
+        }
+    ]
+}

@@ -1,0 +1,277 @@
+:root {
+    --sc-font-size: 14px;
+    --sc-radius: 0.625rem;
+    --sc-bg: #ffffff;
+    --sc-fg: #0f172a;
+    --sc-border: #e2e8f0;
+    --sc-muted-fg: #64748b;
+    --sc-input-bg: #f8fafc;
+    --sc-primary: #2563eb;
+    --sc-primary-fg: #ffffff;
+
+    --sc-user-msg-bg: #eff6ff;
+    --sc-user-msg-fg: #1d4ed8;
+    --sc-assistant-msg-bg: #f8fafc;
+    --sc-assistant-msg-fg: #334155;
+
+    --sc-mode-suggestion-fg: #2563eb;
+    --sc-mode-pointedit-fg: #16a34a;
+    --sc-mode-generate-fg: #9333ea;
+}
+
+.dark-theme {
+    --sc-bg: #0f172a;
+    --sc-fg: #f8fafc;
+    --sc-border: #334155;
+    --sc-muted-fg: #94a3b8;
+    --sc-input-bg: #1e293b;
+    --sc-primary: #3b82f6;
+    --sc-primary-fg: #ffffff;
+
+    --sc-user-msg-bg: #1e293b;
+    --sc-user-msg-fg: #60a5fa;
+    --sc-assistant-msg-bg: #0f172a;
+    --sc-assistant-msg-fg: #cbd5e1;
+}
+
+#sidebar-chat-panel {
+    position: fixed;
+    right: 16px;
+    top: 16px;
+    bottom: 16px;
+    width: 384px;
+    background-color: var(--sc-bg);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--sc-radius);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-size: var(--sc-font-size);
+    color: var(--sc-fg);
+    transform: translateX(110%);
+    transition: transform 0.3s ease-in-out;
+}
+
+#sidebar-chat-panel.visible {
+    transform: translateX(0);
+}
+
+/* Header */
+.sc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--sc-border);
+    flex-shrink: 0;
+}
+.sc-header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+.sc-header-actions button {
+    padding: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--sc-muted-fg);
+    border-radius: 4px;
+}
+.sc-header-actions button:hover {
+    background-color: var(--sc-input-bg);
+    color: var(--sc-fg);
+}
+.sc-header-actions button.active {
+    background-color: var(--sc-input-bg);
+}
+
+/* Content Area */
+.sc-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+/* History View */
+.sc-history-view .sc-session-item {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--sc-border);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+    margin-bottom: 8px;
+}
+.sc-history-view .sc-session-item:hover {
+    background-color: var(--sc-input-bg);
+}
+.sc-history-view .sc-session-item.active {
+    border-color: var(--sc-primary);
+    background-color: var(--sc-user-msg-bg);
+}
+.sc-session-title {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sc-session-meta {
+    font-size: 12px;
+    color: var(--sc-muted-fg);
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+.sc-session-delete {
+    float: right;
+    display: none;
+    padding: 2px;
+    border-radius: 4px;
+}
+.sc-session-item:hover .sc-session-delete {
+    display: inline-block;
+}
+.sc-session-delete:hover {
+    background-color: #ef4444;
+    color: white;
+}
+
+
+/* Chat View */
+.sc-chat-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.sc-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 8px;
+}
+.sc-message-group {
+    margin-bottom: 16px;
+}
+.sc-message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: var(--sc-muted-fg);
+}
+.sc-message-mode {
+    font-weight: 500;
+}
+.sc-message-mode.suggestion { color: var(--sc-mode-suggestion-fg); }
+.sc-message-mode.point-edit { color: var(--sc-mode-pointedit-fg); }
+.sc-message-mode.generate { color: var(--sc-mode-generate-fg); }
+
+.sc-message-bubble {
+    padding: 8px 12px;
+    border-radius: 8px;
+    max-width: 85%;
+}
+.sc-message-bubble.user {
+    background-color: var(--sc-user-msg-bg);
+    color: var(--sc-user-msg-fg);
+    margin-left: auto;
+}
+.sc-message-bubble.assistant {
+    background-color: var(--sc-assistant-msg-bg);
+    color: var(--sc-assistant-msg-fg);
+    margin-right: auto;
+}
+.sc-message-role {
+    font-weight: 500;
+    font-size: 12px;
+    margin-bottom: 4px;
+    opacity: 0.8;
+}
+
+/* Input Area */
+.sc-input-area {
+    padding: 16px;
+    border-top: 1px solid var(--sc-border);
+}
+.sc-mode-selector {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+    background-color: var(--sc-input-bg);
+    border-radius: 9999px;
+    padding: 4px;
+}
+.sc-mode-selector button {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.sc-mode-selector button.active {
+    background-color: var(--sc-bg);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.sc-input-wrapper {
+    position: relative;
+}
+.sc-input-wrapper textarea {
+    width: 100%;
+    resize: none;
+    background-color: var(--sc-input-bg);
+    border: 1px solid var(--sc-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    min-height: 40px;
+    max-height: 120px;
+    box-sizing: border-box;
+}
+.sc-input-wrapper textarea:focus {
+    outline: none;
+    border-color: var(--sc-primary);
+}
+.sc-input-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+}
+.sc-char-count {
+    font-size: 12px;
+    color: var(--sc-muted-fg);
+}
+.sc-send-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.sc-send-button:disabled {
+    background-color: var(--sc-input-bg);
+    color: var(--sc-muted-fg);
+    cursor: not-allowed;
+}
+.sc-send-button:not(:disabled) {
+    background-color: var(--sc-primary);
+    color: var(--sc-primary-fg);
+}
+.sc-send-button:not(:disabled):hover {
+    opacity: 0.9;
+}
+
+/* Empty State */
+/* Styles for this component have been moved to style.css to align with the new AI Chat Panel design. */
