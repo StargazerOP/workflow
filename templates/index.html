@@ -590,28 +590,26 @@
 <body>
     <header>
         <div class="header-left">
-            <i class="fas fa-project-diagram header-icon"></i>
-            <h1>工作流可视化编辑器</h1>
-        </div>
-        <div class="header-controls">
+            <div class="header-brand">
+                <i class="fas fa-project-diagram header-icon"></i>
+                <h1>WORKFLOW</h1>
+            </div>
             <div class="workflow-selector-group">
                 <i class="fas fa-list-alt selector-icon"></i>
-                <label for="workflow-selector">当前工作流:</label>
-                <select id="workflow-selector"></select>
+                <select id="workflow-selector" placeholder="选择工作流"></select>
             </div>
+        </div>
+        <div class="header-controls">
             <div class="action-buttons">
                 <input type="file" id="load-workflow-input" style="display: none;" accept=".json,.shortcut">
-                <button id="load-btn" class="action-btn">
+                <button id="load-btn" class="action-btn" title="加载工作流">
                     <i class="fas fa-folder-open"></i>
-                    <span>加载工作流</span>
                 </button>
-                <button id="save-btn" class="action-btn">
+                <button id="save-btn" class="action-btn" title="保存工作流">
                     <i class="fas fa-save"></i>
-                    <span>保存工作流</span>
                 </button>
-                <button id="export-shortcut-btn" class="action-btn">
+                <button id="export-shortcut-btn" class="action-btn" title="导出快捷指令">
                     <i class="fas fa-download"></i>
-                    <span>导出快捷指令</span>
                 </button>
             </div>
         </div>

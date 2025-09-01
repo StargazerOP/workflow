@@ -1,1 +1,1 @@
-property list.json
+saved_shortcut.json

@@ -1435,33 +1435,125 @@ async function initToolbox() {
 
     toolboxContainer.classList.add('three-level-sidebar'); // Add new main class
 
-    // Create header with title and collapse button
-    const header = document.createElement('div');
-    header.className = 'sidebar-header';
+    // 添加工具栏标题和搜索按钮的容器
+    const headerContainer = document.createElement('div');
+    headerContainer.className = 'toolbox-header-container';
     
-    const title = document.createElement('h2');
-    title.textContent = 'Action工具箱';
-    header.appendChild(title);
-
-    const collapseBtn = document.createElement('button');
-    collapseBtn.className = 'collapse-btn';
-    collapseBtn.title = 'Collapse Sidebar';
-    collapseBtn.innerHTML = '<i class="fas fa-panel-left-close"></i>'; // Placeholder for lucide icon
-    collapseBtn.onclick = toggleSidebarCollapse;
-    header.appendChild(collapseBtn);
+    const toolboxTitle = document.createElement('div');
+    toolboxTitle.className = 'toolbox-title';
     
-    toolboxContainer.appendChild(header);
+    const titleText = document.createElement('span');
+    titleText.className = 'toolbox-title-text';
+    titleText.textContent = 'Actions';
+    
+    toolboxTitle.appendChild(titleText);
+    headerContainer.appendChild(toolboxTitle);
+    
+    // 添加搜索按钮
+    const searchButton = document.createElement('button');
+    searchButton.className = 'toolbox-search-button';
+    searchButton.innerHTML = '🔍';
+    searchButton.title = '搜索组件';
+    
+    // 将搜索按钮添加到headerContainer中
+    headerContainer.appendChild(searchButton);
+    toolboxContainer.appendChild(headerContainer);
 
-    // Create search bar
-    const searchContainer = document.createElement('div');
-    searchContainer.className = 'sidebar-search-container';
+    // 添加搜索输入框容器（默认隐藏）
+    const searchInputContainer = document.createElement('div');
+    searchInputContainer.className = 'toolbox-search-input-container';
+    searchInputContainer.style.display = 'none'; // 默认隐藏
+    
+    // 添加搜索输入框
     const searchInput = document.createElement('input');
     searchInput.type = 'text';
-    searchInput.placeholder = 'Search actions...';
-    searchInput.className = 'sidebar-search-input';
-    searchInput.addEventListener('input', filterToolboxItems);
-    searchContainer.appendChild(searchInput);
-    toolboxContainer.appendChild(searchContainer);
+    searchInput.className = 'toolbox-search';
+    searchInput.placeholder = '搜索组件...';
+    let isComposing = false;   //监听用户是否正在进行输入
+
+    searchInput.addEventListener('compositionstart', () => {
+        isComposing = true;
+    });
+
+    searchInput.addEventListener('compositionend', (event) => {
+        isComposing = false;
+        filterToolboxItems(event);
+    });
+
+    searchInput.addEventListener('input', (event) => {
+        if (!isComposing) {
+            filterToolboxItems(event);
+        }
+    });
+    
+    // 添加关闭按钮 - 放在搜索框内部
+    const closeButton = document.createElement('button');
+    closeButton.className = 'toolbox-search-close';
+    closeButton.innerHTML = '×';
+    closeButton.title = '关闭搜索';
+    
+    searchInputContainer.appendChild(searchInput);
+    searchInputContainer.appendChild(closeButton); // 将关闭按钮添加到搜索框容器中
+    
+    // 添加搜索框容器（在提示栏之前）
+    toolboxContainer.appendChild(searchInputContainer);
+
+    // 添加顶部提示栏
+    const hintBar = document.createElement('div');
+    hintBar.className = 'toolbox-hint-bar';
+    
+    const hintIcon = document.createElement('span');
+    hintIcon.className = 'toolbox-hint-icon';
+    hintIcon.innerHTML = '💡';
+    
+    const hintText = document.createElement('span');
+    hintText.className = 'toolbox-hint-text';
+    hintText.textContent = '拖拽动作项到右侧画布创建工作流';
+    
+    hintBar.appendChild(hintIcon);
+    hintBar.appendChild(hintText);
+    toolboxContainer.appendChild(hintBar);
+    
+    // 搜索交互逻辑
+    let isSearchExpanded = false;
+    
+    // 搜索按钮点击事件
+    searchButton.addEventListener('click', () => {
+        if (!isSearchExpanded) {
+            expandSearch();
+        }
+    });
+    
+    // 关闭按钮点击事件
+    closeButton.addEventListener('click', () => {
+        collapseSearch();
+    });
+    
+    // 搜索框失去焦点时收起
+    searchInput.addEventListener('blur', () => {
+        // 延迟收起，避免点击关闭按钮时立即收起
+        setTimeout(() => {
+            if (document.activeElement !== closeButton) {
+                collapseSearch();
+            }
+        }, 100);
+    });
+    
+    // 展开搜索框
+    function expandSearch() {
+        isSearchExpanded = true;
+        searchInputContainer.style.display = 'flex'; // 显示搜索框容器
+        searchInput.focus();
+    }
+    
+    // 收起搜索框
+    function collapseSearch() {
+        isSearchExpanded = false;
+        searchInputContainer.style.display = 'none'; // 隐藏搜索框容器
+        searchInput.value = '';
+        // 清除搜索结果
+        filterToolboxItems({ target: { value: '' } });
+    }
 
     // Create items container
     const itemsContainer = document.createElement('div');
@@ -1484,7 +1576,8 @@ async function initToolbox() {
     // Build the three-level structure
     for (const categoryId in groupedItems) {
         const categoryConfig = categories.find(c => c.id === categoryId) || { name: categoryId };
-        const categoryDisplayName = categoryConfig.name;
+        // 移除括号中的内容用于显示
+        const categoryDisplayName = categoryConfig.name.replace(/\([^)]*\)/g, '').trim();
 
         const categoryDiv = document.createElement('div');
         categoryDiv.className = 'sidebar-category';
@@ -1506,7 +1599,8 @@ async function initToolbox() {
         const subcategories = groupedItems[categoryId];
         for (const subcategoryId in subcategories) {
             const subcategoryConfig = categoryConfig.subcategories?.find(sc => sc.id === subcategoryId) || { name: subcategoryId };
-            const subcategoryDisplayName = subcategoryConfig.name;
+            // 移除括号中的内容用于显示
+            const subcategoryDisplayName = subcategoryConfig.name.replace(/\([^)]*\)/g, '').trim();
 
             const subcategoryDiv = document.createElement('div');
             subcategoryDiv.className = 'sidebar-subcategory';

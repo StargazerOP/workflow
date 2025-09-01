@@ -97,7 +97,7 @@ button {
 
 .main-container {
     display: flex;
-    height: calc(100vh - 70px); /* 减去header高度 */
+    height: calc(100vh - 64px); /* 减去header高度 */
     width: 100%;
     position: relative;
 }
@@ -114,32 +114,39 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 24px;
-    background-color: var(--header-bg);
-    border-bottom: 1px solid #e0e0e0;
-    box-shadow: var(--panel-shadow);
+    padding: 16px 24px;
+    background-color: rgba(242, 244, 247, 0.98); /* 更不透明的背景 */
+    backdrop-filter: blur(8px); /* 背景模糊效果 */
+    border-bottom: 1px solid rgba(240, 240, 240, 0.9); /* 更不透明的边框 */
     position: relative;
     z-index: 10;
-    height: 70px;
+    height: 64px; /* 稍微降低高度 */
+    box-shadow: none; /* 移除阴影，更扁平化 */
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 24px; /* 增加间距 */
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .header-icon {
-    font-size: 1.8rem;
+    font-size: 1.4rem; /* 稍微减小图标 */
     color: var(--color-primary);
-    margin-right: 8px;
 }
 
 header h1 {
-    font-size: 1.5rem;
+    font-size: 1.2rem; /* 稍微减小字体 */
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
+    letter-spacing: 0.5px; /* 增加字母间距 */
 }
 
 .header-controls {
@@ -193,59 +200,81 @@ header h1 {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    padding: 8px 36px 8px 12px;
+    padding: 8px 32px 8px 12px;
     border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    background-color: #FCFCFD; /* Dify的工作流区块背景色 */
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23333333' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    border-radius: 8px; /* 增加圆角 */
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23666666' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
     background-repeat: no-repeat;
     background-position: right 0.7rem center;
     background-size: 0.8em;
-    font-size: 1rem;
+    font-size: 0.85rem; /* 稍微小一些的字体 */
     font-weight: 500;
     color: var(--text-primary);
     cursor: pointer;
     transition: all 0.2s ease-in-out;
+    min-width: 140px; /* 缩短最小宽度 */
+    max-width: 160px; /* 限制最大宽度 */
+    text-overflow: ellipsis; /* 文本截断显示省略号 */
+    white-space: nowrap; /* 防止换行 */
+    overflow: hidden; /* 隐藏溢出内容 */
 }
 
 #workflow-selector:hover {
-    border-color: var(--color-primary);
-    background-color: #FFFFFF;
+    border-color: #d0d0d0;
+    background-color: #fafafa;
 }
 
 #workflow-selector:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--border-highlight); /* Dify的高亮边框 */
+    box-shadow: 0 0 0 2px rgba(41, 112, 255, 0.1);
 }
 
-#save-btn, #load-btn {
-    padding: 8px 16px;
-    border-radius: 6px;
-    background-color: var(--color-primary);
-    color: white;
+#save-btn, #load-btn, #export-shortcut-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
     font-size: 0.9rem;
     font-weight: 500;
     transition: all 0.2s ease-in-out;
+    border: 1px solid #e0e0e0;
+    background-color: #ffffff;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+#save-btn {
+    color: #3b82f6; /* 蓝色 - 保存，保持专业感 */
+}
+
+#save-btn:hover {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+    color: #2563eb;
 }
 
 #load-btn {
-    background-color: #22c55e; /* 绿色 */
-}
-
-#save-btn:hover, #load-btn:hover {
-    background-color: var(--color-primary-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    color: #059669; /* 绿色 - 加载，但更柔和 */
 }
 
 #load-btn:hover {
-    background-color: #16a34a; /* 深一点的绿色 */
+    background-color: #ecfdf5;
+    border-color: #059669;
+    color: #047857;
 }
 
-#save-btn:active {
-    transform: translateY(0);
-    box-shadow: none;
+#export-shortcut-btn {
+    color: #7c3aed; /* 紫色 - 导出，更优雅 */
+}
+
+#export-shortcut-btn:hover {
+    background-color: #f5f3ff;
+    border-color: #7c3aed;
+    color: #6d28d9;
 }
 
 /* ==========================================================================
@@ -1908,7 +1937,7 @@ header h1 {
 
 /* 工具栏 */
 .toolbox {
-    flex: 0 0 400px; /* 初始宽度 400px */
+    flex: 0 0 320px; /* 调整宽度为320px */
     background-color: #f8f8f8;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-right: 1px solid #eeeeee;
@@ -1918,6 +1947,7 @@ header h1 {
     height: 100vh; /* 占满视口高度 */
     display: flex;
     flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
 }
 
 /* 分割线 */
@@ -1925,26 +1955,119 @@ header h1 {
     background-color: #3498DB;
 }
 
-/* 工具栏标题 */
+/* 顶部提示栏样式 - 拖拽提示 */
+.toolbox-hint-bar {
+    background-color: #e8f4fd; /* 更浅的蓝色背景 */
+    border-radius: 6px;
+    margin: 12px 12px 8px 12px; /* 减小间距 */
+    padding: 10px 14px; /* 减小内边距 */
+    display: flex;
+    align-items: center;
+    gap: 8px; /* 减小间隙 */
+    border: 1px solid #d1e7ff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.toolbox-hint-icon {
+    color: #ffb300; /* 更亮的黄色灯泡图标 */
+    font-size: 14px; /* 减小图标大小 */
+    flex-shrink: 0;
+}
+
+.toolbox-hint-text {
+    color: #2c3e50; /* 深色文字 */
+    font-size: 13px; /* 增大字体 */
+    font-weight: 400; /* 减轻字重 */
+    flex: 1;
+    line-height: 1.3;
+}
+
+/* 工具栏标题和搜索按钮的容器 */
+.toolbox-header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 8px 16px; /* 上方margin增大，下方margin减小 */
+}
+
+/* 工具栏标题 - 现代化样式 */
 .toolbox-title {
-    padding: 12px;
-    text-align: center;
+    text-align: left;
+    font-size: 18px; /* 增大字体 */
+    font-weight: 600;
+    background-color: transparent;
+    border-bottom: none;
+    color: #2c3e50; /* 深色文字 */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 标题图标样式 */
+.toolbox-title-icon {
+    color: #3b82f6; /* 保持蓝色 */
+    font-size: 18px; /* 减小图标大小 */
+    flex-shrink: 0;
+}
+
+.toolbox-title-icon i {
+    font-size: 18px; /* 确保图标大小一致 */
+}
+
+/* 标题文字样式 */
+.toolbox-title-text {
+    font-weight: 600;
+    color: #2c2c2c;
+}
+
+/* 工具栏搜索框容器 - 现代化搜索设计 */
+.toolbox-search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end; /* 搜索按钮靠右对齐 */
+    background-color: transparent;
+    transition: all 0.3s ease;
+}
+
+/* 搜索框占位容器 */
+.toolbox-search-placeholder {
+    width: 100%;
+    height: 52px; /* 搜索框高度 + 上下边距 */
+    margin: 8px 0;
+    transition: all 0.3s ease;
+}
+
+/* 搜索按钮样式 */
+.toolbox-search-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none; /* 移除边框 */
+    background-color: transparent; /* 透明背景 */
+    color: #666666;
     font-size: 14px;
-    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.toolbox-search-button:hover {
     background-color: #f0f0f0;
-    border-bottom: 1px solid #e0e0e0;
     color: #333333;
 }
 
-/* 工具栏搜索框容器 */
-.toolbox-search-container {
-    position: relative;
+/* 搜索输入框容器 */
+.toolbox-search-input-container {
     width: 100%;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
-    background-color: #f5f5f5;
-    border-bottom: 1px solid #e0e0e0;
-    padding: 0 8px;
+    background-color: transparent;
+    transition: all 0.3s ease;
 }
 
 /* 搜索图标 */
@@ -1957,28 +2080,90 @@ header h1 {
     pointer-events: none;
 }
 
-/* 工具栏搜索框 */
+/* 工具栏搜索框 - 现代化样式 */
 .toolbox-search {
-    width: 100%;
-    padding: 10px 16px 10px 36px;
-    background-color: #f5f5f5;
-    border: none;
+    width: 100%; /* 占满容器宽度 */
+    padding: 10px 40px 10px 12px; /* 右边留空间给关闭按钮 */
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
     color: #333333;
-    font-size: 12px;
+    font-size: 14px;
     outline: none;
-    border-radius: 4px;
+    border-radius: 8px; /* 完整圆角 */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    line-height: 1.4;
+    position: relative; /* 为内部关闭按钮定位 */
+    height: 36px; /* 固定高度 */
 }
 
 .toolbox-search::placeholder {
-    color: #888888;
+    color: #757575;
+    font-size: 13px;
 }
 
 .toolbox-search:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 1px rgba(25, 118, 210, 0.2);
     background-color: #ffffff;
 }
 
 .toolbox-search:focus + .search-icon {
     color: var(--color-primary);
+}
+
+/* 关闭按钮样式 - 放在搜索框内部 */
+.toolbox-search-close {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: none;
+    background-color: transparent;
+    color: #999999;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.toolbox-search-close:hover {
+    background-color: #f0f0f0;
+    color: #666666;
+}
+
+/* 搜索展开状态 */
+.toolbox-search-container.search-expanded .toolbox-search-button {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 工具箱统一字体样式 - 只更新字体，不影响其他样式 */
+.toolbox,
+.three-level-sidebar {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 工具箱标题和搜索区域字体 - 保持现有样式，只更新字体 */
+.toolbox-title-text {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+    letter-spacing: -0.02em;
+}
+
+.toolbox-search {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+    letter-spacing: -0.005em;
+}
+
+.toolbox-hint-text {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+    letter-spacing: -0.005em;
 }
 
 /* 类别标题 */
@@ -2086,18 +2271,7 @@ header h1 {
     scrollbar-color: #dadada #f0f0f0;
 }
 
-.toolbox-items::-webkit-scrollbar {
-    width: 8px;
-}
 
-.toolbox-items::-webkit-scrollbar-track {
-    background: #f0f0f0;
-}
-
-.toolbox-items::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
-}
 
 /* 工具项 */
 .toolbox-item {
@@ -2126,6 +2300,19 @@ header h1 {
     overflow: hidden;
     text-overflow: ellipsis;
     flex: 1; /* 填充可用空间 */
+}
+
+.toolbox-items::-webkit-scrollbar {
+    width: 8px;
+}
+
+.toolbox-items::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+
+.toolbox-items::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
 }
 
 /* ==========================================================================
@@ -2339,18 +2526,18 @@ header h1 {
    ========================================================================== */
 
 #toolbox-container.three-level-sidebar {
-    width: 288px; /* 72 * 4 */
+    width: 320px; /* 调整宽度为320px */
     background-color: #f7f7f8;
     border-right: 1px solid #e5e5e5;
     display: flex;
     flex-direction: column;
     transition: width 0.3s ease;
     flex-shrink: 0;
-    font-family: "Times New Roman", Times, serif; /* 应用新字体 */
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
 }
 
 #toolbox-container.three-level-sidebar.collapsed {
-    width: 64px; /* 16 * 4 */
+    width: 52px; /* 相应调整折叠状态宽度 */
 }
 
 
@@ -2416,7 +2603,7 @@ header h1 {
 }
 
 .sidebar-category, .sidebar-subcategory {
-    margin-bottom: 2px;
+    margin-bottom: 4px; /* 增加菜单项之间的间隔 */
 }
 
 .sidebar-level1-title, .sidebar-level2-title, .sidebar-action-button {
@@ -2424,7 +2611,7 @@ header h1 {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 8px;
+    padding: 8px 10px; /* 增加内边距 */
     text-align: left;
     border-radius: 6px;
     transition: all 0.2s ease;
@@ -2443,7 +2630,7 @@ header h1 {
 }
 
 .sidebar-level1-title {
-    height: 48px;
+    height: 52px; /* 增加一级菜单高度 */
     font-weight: 500;
     color: #252529;
 }
