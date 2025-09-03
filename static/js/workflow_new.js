@@ -1088,120 +1088,495 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
      * @param {Object} d - 该节点的数据对象
      */
     function drawNodeContent(node, d) {
+        // 所有节点使用统一宽度
+        const nodeWidth = NODE_WIDTH;
+        
         // 绘制节点的基础矩形形状
         const nodeShape = node.append('rect')
             .attr('class', 'node-shape')
-            .attr('width', NODE_WIDTH) // 节点宽度，使用全局定义的 NODE_WIDTH
-            .attr('rx', d.type === 'condition' ? 10 : (d.type === 'start' || d.type === 'end' ? 20 : 2)) // 圆角 x 半径，根据节点类型调整
-            .attr('ry', d.type === 'condition' ? 10 : (d.type === 'start' || d.type === 'end' ? 20 : 2)); // 圆角 y 半径，根据节点类型调整
+            .attr('width', nodeWidth)
+            .attr('rx', 14) // 统一圆角
+            .attr('ry', 14);
 
-        // 添加节点 ID 文本标签，位于节点上方
-        node.append('text')
-            .attr('class', 'node-id-label')
-            .attr('x', 30) // 水平位置，距离节点左边缘 30px
-            .attr('y', -10) // 垂直位置，位于节点顶部上方 10px
-            .style('font-size', '16px') // 字体大小
-            .style('fill', '#888') // 字体颜色
-            .style('font-family', 'monospace') // 字体类型
-            .text(d.id); // 显示节点 ID
+        // === 1. 头部区域 (Header) - 使用 foreignObject 实现复杂布局 ===
+        const headerHeight = 56; // 统一高度
+        const headerFO = node.append('foreignObject')
+            .attr('x', 0)
+            .attr('y', 0)
+            .attr('width', nodeWidth)
+            .attr('height', headerHeight);
 
-        // --- 修改：根据 WFWorkflowActionIdentifier 动态查找并显示图标 ---
+        const headerDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+        headerDiv.setAttribute('class', 'node-header');
+
+        // 左侧区域：图标 + 标题
+        const headerLeft = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+        headerLeft.setAttribute('class', 'node-header-left');
+
+        // 节点图标
+        const iconDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+        iconDiv.setAttribute('class', 'node-header-icon');
         const actionIdentifier = d.tool ? d.tool.name : null;
         const categoryIcon = actionIdentifier ? actionIdentifierToIcon[actionIdentifier] : null;
+        iconDiv.textContent = categoryIcon || d.icon || '🧩';
+        headerLeft.appendChild(iconDiv);
 
-        // 添加节点图标
-        node.append('text')
-            .attr('class', 'node-icon')
-            .attr('x', 20) // 水平位置，距离节点左边缘 20px
-            .attr('y', 18) // 垂直位置，位于节点上部 18px
-            .style('font-size', '18px') // 图标字体大小
-            .text(categoryIcon || d.icon || '⚙️'); // 优先使用分类图标，然后是节点自带图标，最后是默认图标
-        // --- 修改结束 ---
+        // 标题包装器
+        const titleWrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+        titleWrap.setAttribute('class', 'node-title-wrap');
 
-        // 添加节点名称文本
-        node.append('text')
-            .attr('class', 'node-name')
-            .attr('x', 36) // 水平位置，距离图标右侧 16px（20+16=36）
-            .attr('y', 19) // 垂直位置，与图标大致对齐
-            .style('text-anchor', 'start') // 文本左对齐
-            .style('font-size', '18px') // 字体大小
-            .text(d.name) // 显示节点名称
-            .call(wrapText, NODE_WIDTH - 60, 15); // 自动换行，最大宽度为 NODE_WIDTH-60，行间距 15px
+        // 主标题
+        const titleDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+        titleDiv.setAttribute('class', 'node-title');
+        titleDiv.textContent = d.name || '未命名节点';
+        titleWrap.appendChild(titleDiv);
 
-        // --- 新增：使用 foreignObject 添加右上角操作图标 ---
-        const foreignObject = node.append('foreignObject')
-            .attr('x', NODE_WIDTH - 80) // 图标容器的起始X位置
-            .attr('y', 2)              // 图标容器的起始Y位置 (上移3px)
-            .attr('width', 100)        // 容器宽度
-            .attr('height', 30);       // 容器高度
+        // 副标题（菜单路径）
+        const subtitle = getNodeMenuPath(d);
+        if (subtitle) {
+            const subtitleDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+            subtitleDiv.setAttribute('class', 'node-subtitle');
+            subtitleDiv.textContent = subtitle;
+            titleWrap.appendChild(subtitleDiv);
+        }
 
-        const iconWrapper = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
-        iconWrapper.setAttribute('class', 'node-action-icon-wrapper');
+        headerLeft.appendChild(titleWrap);
 
-        // 1. 查看详情图标 (更换图标并添加切换逻辑)
-        const viewIcon = document.createElementNS('http://www.w3.org/1999/xhtml', 'i');
-        viewIcon.setAttribute('class', 'fas fa-search-plus node-action-icon');
-        viewIcon.setAttribute('title', '查看详情');
-        viewIcon.onclick = (event) => {
+                // 右侧区域：所有节点都显示操作按钮
+            const headerActions = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+            headerActions.setAttribute('class', 'node-header-actions');
+
+            // 操作按钮
+            const actionButtons = [
+                { icon: 'fas fa-search-plus', title: '查看详情', action: 'details' },
+                { icon: 'fas fa-robot', title: 'AI 分析', action: 'ai' },
+                { icon: 'fas fa-trash-alt', title: '删除节点', action: 'delete' }
+            ];
+
+            actionButtons.forEach(btn => {
+                const button = document.createElementNS('http://www.w3.org/1999/xhtml', 'button');
+                button.setAttribute('class', 'icon-btn');
+                button.setAttribute('title', btn.title);
+                
+                const icon = document.createElementNS('http://www.w3.org/1999/xhtml', 'i');
+                icon.setAttribute('class', btn.icon);
+                button.appendChild(icon);
+
+                // 绑定点击事件
+                button.onclick = (event) => {
             event.stopPropagation();
+                    console.log('节点操作按钮被点击:', btn.action, '节点ID:', d.id);
+                    switch(btn.action) {
+                        case 'details':
             const detailPanel = document.getElementById('node-detail-panel');
-            // 如果详情面板已为当前节点打开，则关闭它；否则，打开它
             if (!detailPanel.classList.contains('hidden') && detailPanel.dataset.currentNodeId === d.id) {
                 detailPanel.classList.add('hidden');
                 d3.select(`#node-${d.id}`).classed('highlighted-node', false);
             } else {
                 showNodeDetails(d.id);
             }
-        };
-        iconWrapper.appendChild(viewIcon);
-
-        // 2. AI分析图标 (换回机器人图标并添加切换逻辑)
-        const aiIcon = document.createElementNS('http://www.w3.org/1999/xhtml', 'i');
-        aiIcon.setAttribute('class', 'fas fa-robot node-action-icon');
-        aiIcon.setAttribute('title', 'AI 分析');
-        aiIcon.onclick = (event) => {
-            event.stopPropagation();
-            const aiPanel = document.getElementById('ai-dialog-panel');
-            // 如果AI面板已为当前节点打开，则关闭它；否则，打开它
-            if (!aiPanel.classList.contains('hidden') && currentAINodeId === d.id) {
-                aiPanel.classList.add('hidden');
-                currentAINodeId = null;
-            } else {
+                            break;
+                                                case 'ai':
+                            console.log('=== AI按钮点击开始调试 ===');
+                            console.log('节点数据:', d);
+                            console.log('节点ID:', d.id);
+                            console.log('当前AI节点ID:', currentAINodeId);
+                            
+                            // 检查AI面板是否存在
+                            const aiPanel = document.getElementById('ai-chat-panel-container');
+                            console.log('AI面板元素:', aiPanel);
+                            console.log('AI面板类名:', aiPanel ? aiPanel.className : '未找到');
+                            
+                            // 检查 showAIDialog 函数是否存在
+                            console.log('showAIDialog 函数类型:', typeof showAIDialog);
+                            console.log('window.showAIDialog 函数类型:', typeof window.showAIDialog);
+                            
+                            // 直接调用 showAIDialog 函数
+                            try {
+                                console.log('尝试调用 showAIDialog...');
                 showAIDialog(d.id);
-            }
-        };
-        iconWrapper.appendChild(aiIcon);
-
-        // 3. 删除节点图标
-        const deleteIcon = document.createElementNS('http://www.w3.org/1999/xhtml', 'i');
-        deleteIcon.setAttribute('class', 'fas fa-trash-alt node-action-icon');
-        deleteIcon.setAttribute('title', '删除节点');
-        deleteIcon.onclick = (event) => {
-            event.stopPropagation();
+                                console.log('showAIDialog 调用成功');
+                            } catch (error) {
+                                console.error('AI分析功能出错:', error);
+                                console.error('错误堆栈:', error.stack);
+                                // 简单的回退方案
+                                if (aiPanel) {
+                                    console.log('使用回退方案显示AI面板');
+                                    aiPanel.classList.remove('hidden');
+                                    aiPanel.classList.add('open');  // 添加 open 类
+                                    currentAINodeId = d.id;
+                                    console.log('AI面板已显示，当前节点ID设置为:', d.id);
+                                } else {
+                                    console.error('AI面板元素未找到');
+                                    alert('AI分析面板未找到，请检查页面配置');
+                                }
+                            }
+                            console.log('=== AI按钮点击调试结束 ===');
+                            break;
+                        case 'delete':
             if (confirm(`确定要删除节点 "${d.name || d.id}" 吗？`)) {
                 deleteNode(d.id);
-            }
-        };
-        iconWrapper.appendChild(deleteIcon);
+                            }
+                            break;
+                    }
+                };
+                headerActions.appendChild(button);
+            });
 
-        foreignObject.node().appendChild(iconWrapper);
-        // --- 操作图标添加结束 ---
-
-        // 初始化参数折叠状态
-        if (!d._paramState) d._paramState = {};
-
-        // 创建参数和描述的容器组
-        const contentGroup = node.append('g')
-            .attr('class', 'node-content-group')
-            .attr('transform', 'translate(0, 45)'); // 整体向下平移 45px，为节点头部留出空间
-
-        // 递归绘制所有内容并获取其高度
-        const contentHeight = drawNodeRecursiveContent(contentGroup, d);
+            headerDiv.appendChild(headerLeft);
+            headerDiv.appendChild(headerActions);
         
-        // 根据内容计算最终节点高度
-        const totalHeight = 45 + contentHeight + 15; // 头部 45px + 内容高度 + 底部间距 15px
-        d.height = Math.max(NODE_HEIGHT, totalHeight); // 确保高度不小于默认高度
-        nodeShape.attr('height', d.height); // 设置节点矩形高度
+        headerFO.node().appendChild(headerDiv);
+
+        // 所有节点都有完整的三部分结构
+            // === 2. 内容区域 (Content) - 动态优先级参数展示 ===
+            const contentStartY = headerHeight;
+            const contentFO = node.append('foreignObject')
+                .attr('x', 0)
+                .attr('y', contentStartY)
+                .attr('width', nodeWidth)
+                .attr('height', 100); // 临时高度，后续调整
+
+            const contentDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+            contentDiv.setAttribute('class', 'node-content');
+
+            // 优先级参数显示
+            const priorityParams = getPriorityParams(d);
+            if (priorityParams.length > 0) {
+                const paramsRow = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                paramsRow.setAttribute('class', 'node-params-row');
+
+                const label = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+                label.setAttribute('class', 'node-params-label');
+                label.textContent = '输入';
+                paramsRow.appendChild(label);
+
+                const chipsContainer = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                chipsContainer.setAttribute('class', 'node-params-chips');
+
+                priorityParams.forEach(param => {
+                    const pill = createParamPill(param, d);
+                    chipsContainer.appendChild(pill);
+                });
+
+                paramsRow.appendChild(chipsContainer);
+                contentDiv.appendChild(paramsRow);
+            }
+
+            contentFO.node().appendChild(contentDiv);
+
+            // === 3. 底部区域 (Footer) - 徽章 + 描述 ===
+            // 开始和结束节点不显示底部区域
+            let footerFO = null;
+            if (d.type !== 'start' && d.type !== 'end') {
+                const footerStartY = contentStartY + 60; // 内容区域高度暂定60px
+                footerFO = node.append('foreignObject')
+                    .attr('x', 0)
+                    .attr('y', footerStartY)
+                    .attr('width', nodeWidth)
+                    .attr('height', 80); // 底部区域高度
+
+                const footerDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                footerDiv.setAttribute('class', 'node-footer');
+
+                // 元信息徽章
+                const metaBadges = getNodeMetaBadges(d);
+                if (metaBadges.length > 0) {
+                    const metaDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                    metaDiv.setAttribute('class', 'node-footer-meta');
+                    
+                    metaBadges.forEach(badge => {
+                        const badgeSpan = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+                        badgeSpan.setAttribute('class', 'node-meta-badge');
+                        badgeSpan.textContent = badge;
+                        metaDiv.appendChild(badgeSpan);
+                    });
+                    
+                    footerDiv.appendChild(metaDiv);
+                }
+
+                // 描述信息
+                const description = d.description || d.tool?.description || '';
+                if (description) {
+                    const descDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                    descDiv.setAttribute('class', 'node-footer-desc');
+                    descDiv.textContent = description;
+                    footerDiv.appendChild(descDiv);
+                }
+
+                footerFO.node().appendChild(footerDiv);
+            }
+
+            // === 4. 计算并设置最终节点高度 ===
+            let totalHeight;
+            if (d.type === 'start' || d.type === 'end') {
+                // 开始和结束节点：只有头部 + 内容区域
+                totalHeight = headerHeight + 60; // 头部 + 内容
+            } else {
+                // 普通节点：头部 + 内容 + 底部
+                totalHeight = headerHeight + 60 + 80; // 头部 + 内容 + 底部
+            }
+            
+            d.height = Math.max(NODE_HEIGHT, totalHeight);
+            nodeShape.attr('height', d.height);
+
+            // 调整内容区域的实际高度
+            contentFO.attr('height', 60);
+            
+            // 只有普通节点才调整底部区域位置
+            if (footerFO) {
+                footerFO.attr('y', headerHeight + 60);
+            }
+
+        // 添加节点 ID 标签在顶部
+        node.append('text')
+            .attr('class', 'node-id-label')
+            .attr('x', 30)
+            .attr('y', -10)
+            .style('font-size', '12px')
+            .style('fill', '#888')
+            .style('font-family', 'monospace')
+            .text(d.id);
+
+
+    }
+
+    // === 新增辅助函数 ===
+
+    /**
+     * 获取节点的菜单路径（一级 · 二级）
+     * @param {Object} d - 节点数据
+     * @returns {string} 菜单路径
+     */
+    function getNodeMenuPath(d) {
+        // 开始和结束节点也按正常逻辑处理
+        if (!d.tool) return '';
+        
+        const identifier = d.tool.name;
+        if (!identifier) return '';
+
+        // 查找分类数据
+        if (typeof categories !== 'undefined' && categories) {
+            for (const category of categories) {
+                for (const subcategory of category.subcategories || []) {
+                    if (subcategory.tools && subcategory.tools.includes(identifier)) {
+                        // 移除括号内容，清理名称
+                        const categoryName = category.name.replace(/\([^)]*\)/g, '').trim();
+                        const subcategoryName = subcategory.name.replace(/\([^)]*\)/g, '').trim();
+                        return `${categoryName} · ${subcategoryName}`;
+                    }
+                }
+            }
+        }
+
+        // 如果在categories中没找到，查找内置数据
+        if (typeof toolboxItems !== 'undefined' && toolboxItems) {
+            for (const item of toolboxItems) {
+                if (item.template && item.template.tool && item.template.tool.name === identifier) {
+                    if (item.category && item.subcategory) {
+                        // 根据category和subcategory查找显示名称
+                        return getReadableCategoryPath(item.category, item.subcategory);
+                    }
+                }
+            }
+        }
+
+        // 最后根据identifier特征推断分类
+        return inferCategoryFromIdentifier(identifier);
+    }
+
+    /**
+     * 根据category和subcategory ID获取可读的路径
+     */
+    function getReadableCategoryPath(categoryId, subcategoryId) {
+        const categoryMap = {
+            'control': '控制流组件',
+            'task': '任务处理',
+            'media': '媒体处理',
+            'text': '文本处理',
+            'web': '网络服务',
+            'file': '文件操作',
+            'system': '系统功能'
+        };
+
+        const subcategoryMap = {
+            'flow': '流程控制',
+            'endpoint': '端点',
+            'basic': '基础操作',
+            'advanced': '高级功能',
+            'image': '图像处理',
+            'video': '视频处理',
+            'processing': '处理功能',
+            'networking': '网络连接'
+        };
+
+        const categoryName = categoryMap[categoryId] || categoryId;
+        const subcategoryName = subcategoryMap[subcategoryId] || subcategoryId;
+        
+        return `${categoryName} · ${subcategoryName}`;
+    }
+
+    /**
+     * 根据identifier推断分类
+     */
+    function inferCategoryFromIdentifier(identifier) {
+        if (identifier.includes('text') || identifier.includes('string')) return '文本处理 · 基础操作';
+        if (identifier.includes('image') || identifier.includes('photo')) return '媒体处理 · 图像处理';
+        if (identifier.includes('video') || identifier.includes('movie')) return '媒体处理 · 视频处理';
+        if (identifier.includes('web') || identifier.includes('url') || identifier.includes('http')) return '网络服务 · 网络连接';
+        if (identifier.includes('file') || identifier.includes('document')) return '文件操作 · 基础操作';
+        if (identifier.includes('contact') || identifier.includes('calendar')) return '系统功能 · 数据访问';
+        if (identifier.includes('location') || identifier.includes('maps')) return '位置服务 · 地理信息';
+        if (identifier.includes('music') || identifier.includes('audio')) return '媒体处理 · 音频处理';
+        if (identifier.includes('notification') || identifier.includes('alert')) return '系统功能 · 通知提醒';
+        
+        return '其他功能 · 通用操作';
+    }
+
+
+
+    /**
+     * 获取优先级参数
+     * @param {Object} d - 节点数据
+     * @returns {Array} 优先级参数数组
+     */
+    function getPriorityParams(d) {
+        if (!d.tool || !d.tool.params) return [];
+
+        const params = d.tool.params;
+        const priorityOrder = ['condition', 'WFURL', 'WFInput', 'text', 'url'];
+        const result = [];
+
+        // 按优先级顺序查找参数
+        for (const key of priorityOrder) {
+            if (params[key] !== undefined) {
+                result.push({
+                    key: key,
+                    value: params[key],
+                    type: getParamType(key, params[key])
+                });
+                break; // 只显示第一个找到的主要参数
+            }
+        }
+
+        // 如果没有找到优先级参数，选择第一个非系统参数
+        if (result.length === 0) {
+            const firstParam = Object.keys(params).find(key => !key.startsWith('_'));
+            if (firstParam) {
+                result.push({
+                    key: firstParam,
+                    value: params[firstParam],
+                    type: getParamType(firstParam, params[firstParam])
+                });
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * 获取参数类型
+     * @param {string} key - 参数键
+     * @param {any} value - 参数值
+     * @returns {string} 参数类型
+     */
+    function getParamType(key, value) {
+        if (key.toLowerCase().includes('url')) return 'url';
+        if (typeof value === 'boolean') return 'select';
+        if (Array.isArray(value)) return 'select';
+        return 'text';
+    }
+
+    /**
+     * 创建参数胶囊
+     * @param {Object} param - 参数对象
+     * @param {Object} nodeData - 节点数据
+     * @returns {HTMLElement} 胶囊元素
+     */
+    function createParamPill(param, nodeData) {
+        const pill = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+        pill.setAttribute('class', 'node-param-pill');
+
+        // 参数图标
+        const icon = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+        icon.setAttribute('class', 'node-param-icon');
+        icon.textContent = getParamIcon(param.key, param.type);
+        pill.appendChild(icon);
+
+        // 参数模式标签
+        const mode = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+        mode.setAttribute('class', `node-param-mode ${param.type}`);
+        mode.textContent = param.type === 'select' ? '下拉' : '文本';
+        pill.appendChild(mode);
+
+        // 参数输入控件
+        if (param.type === 'select') {
+            const select = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
+            // 添加选项（这里需要根据实际数据结构实现）
+            const option = document.createElementNS('http://www.w3.org/1999/xhtml', 'option');
+            option.value = param.value || '';
+            option.textContent = param.value || '选择...';
+            select.appendChild(option);
+            pill.appendChild(select);
+        } else {
+            const input = document.createElementNS('http://www.w3.org/1999/xhtml', 'input');
+            input.setAttribute('type', 'text');
+            input.value = param.value || '';
+            input.placeholder = getParamPlaceholder(param.key);
+            pill.appendChild(input);
+        }
+
+        return pill;
+    }
+
+    /**
+     * 获取参数图标
+     * @param {string} key - 参数键
+     * @param {string} type - 参数类型
+     * @returns {string} 图标
+     */
+    function getParamIcon(key, type) {
+        if (key.toLowerCase().includes('url')) return '🔗';
+        if (type === 'select') return '🔽';
+        return '🔤';
+    }
+
+    /**
+     * 获取参数占位符
+     * @param {string} key - 参数键
+     * @returns {string} 占位符文本
+     */
+    function getParamPlaceholder(key) {
+        if (key.toLowerCase().includes('url')) return 'https://example.com';
+        if (key.toLowerCase().includes('text') || key.toLowerCase().includes('input')) return '输入文本...';
+        return '输入值...';
+    }
+
+    /**
+     * 获取节点元信息徽章
+     * @param {Object} d - 节点数据
+     * @returns {Array} 徽章数组
+     */
+    function getNodeMetaBadges(d) {
+        const badges = [];
+        
+        if (d.tool) {
+            // 根据工具类型添加徽章
+            const identifier = d.tool.name;
+            if (identifier) {
+                if (identifier.includes('Text')) badges.push('文本');
+                if (identifier.includes('Image')) badges.push('图像');
+                if (identifier.includes('Web')) badges.push('网络');
+                if (identifier.includes('File')) badges.push('文件');
+            }
+
+            // 添加输出类型徽章
+            if (d.tool.output_var) {
+                badges.push('输出: ' + d.tool.output_var);
+            }
+        }
+
+        return badges;
     }
 
     /**
@@ -3389,25 +3764,65 @@ function showNodeContextMenu(x, y, nodeId, nodeName) {
 
 
 function showAIDialog(nodeId) {
+    console.log('=== showAIDialog 函数开始执行 ===');
+    console.log('传入的节点ID:', nodeId);
+    
     currentAINodeId = nodeId;
-    const dialog = d3.select('#ai-dialog-panel');
+    console.log('设置当前AI节点ID:', currentAINodeId);
+    
+    const dialog = d3.select('#ai-chat-panel-container');
+    console.log('AI对话框D3选择器结果:', dialog.size(), '个元素');
+    
+    if (dialog.empty()) {
+        console.error('AI面板元素不存在，ID: ai-chat-panel-container');
+        return;
+    }
+    
     dialog.classed('hidden', false);
-    d3.select('#ai-dialog-content').html('');
-    d3.select('#ai-input').property('value', '');
+    dialog.classed('open', true);  // 添加 open 类以正确显示面板
+    console.log('AI面板显示状态设置完成');
+    
+    const messagesContainer = d3.select('.ai-chat-messages');
+    console.log('消息容器选择结果:', messagesContainer.size(), '个元素');
+    messagesContainer.html('');
+    
+    const inputElement = d3.select('#ai-input');
+    console.log('输入框选择结果:', inputElement.size(), '个元素');
+    inputElement.property('value', '');
     
     // 加载聊天记录并显示
+    console.log('开始加载聊天记录...');
     loadChatHistory();
-    const node = nodeMap[nodeId];
-    appendAIMessage('bot', `您好！我是AI助手，准备分析节点 "${node.name}" (ID: ${node.id})。请告诉我您想了解什么？`);
     
-    // 绑定关闭按钮
-    d3.select('#close-ai-dialog-btn').on('click', () => {
-        dialog.classed('hidden', true);
-        currentAINodeId = null;
-    });
+    const node = nodeMap[nodeId];
+    console.log('节点映射查找结果:', node);
+    
+    if (node) {
+        const welcomeMsg = `您好！我是AI助手，准备分析节点 "${node.name}" (ID: ${node.id})。请告诉我您想了解什么？`;
+        console.log('准备添加欢迎消息:', welcomeMsg);
+        appendAIMessage('bot', welcomeMsg);
+    } else {
+        console.warn('未找到节点数据，使用默认欢迎消息');
+        appendAIMessage('bot', `您好！我是AI助手，准备分析节点 (ID: ${nodeId})。请告诉我您想了解什么？`);
+    }
+    
+    // 绑定关闭按钮（查找实际的关闭按钮）
+    const closeBtn = d3.select('#ai-chat-panel-container .control-btn[title="关闭"]');
+    console.log('关闭按钮查找结果:', closeBtn.size(), '个元素');
+    if (!closeBtn.empty()) {
+                closeBtn.on('click', () => {
+            console.log('关闭按钮被点击');
+            dialog.classed('open', false);  // 移除 open 类
+            dialog.classed('hidden', true);  // 添加 hidden 类
+            currentAINodeId = null;
+        });
+    }
     
     // 绑定提交按钮
-    d3.select('#ai-submit-btn').on('click', () => {
+    const submitBtn = d3.select('#ai-submit-btn');
+    console.log('提交按钮查找结果:', submitBtn.size(), '个元素');
+    submitBtn.on('click', () => {
+        console.log('AI提交按钮被点击');
         const input = d3.select('#ai-input').property('value').trim();
         if (input) {
             appendAIMessage('user', input);
@@ -3416,14 +3831,38 @@ function showAIDialog(nodeId) {
             saveChatHistory(); // 保存聊天记录
         }
     });
+    
+    console.log('=== showAIDialog 函数执行完成 ===');
 }
 
 function appendAIMessage(type, text) {
-    const content = d3.select('#ai-dialog-content');
-    content.append('div')
+    console.log('=== appendAIMessage 函数调用 ===');
+    console.log('消息类型:', type);
+    console.log('消息内容:', text);
+    
+    const content = d3.select('.ai-chat-messages');
+    console.log('消息容器查找结果:', content.size(), '个元素');
+    
+    if (content.empty()) {
+        console.error('消息容器不存在，选择器: .ai-chat-messages');
+        return;
+    }
+    
+    const messageDiv = content.append('div')
         .attr('class', `ai-message ${type}`)
         .html(text); // 使用 html 以支持 Markdown
-    content.node().scrollTop = content.node().scrollHeight;
+    
+    console.log('消息已添加，类名:', `ai-message ${type}`);
+    
+    const contentNode = content.node();
+    if (contentNode) {
+        contentNode.scrollTop = contentNode.scrollHeight;
+        console.log('滚动到底部完成');
+    } else {
+        console.warn('无法获取消息容器的DOM节点进行滚动');
+    }
+    
+    console.log('=== appendAIMessage 函数执行完成 ===');
 }
 
 function handleAIResponse(input, nodeId) {

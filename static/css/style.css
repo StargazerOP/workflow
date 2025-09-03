@@ -305,7 +305,7 @@ header h1 {
 }
 
 /* ==========================================================================
-   4. 节点样式
+   4. 节点样式 - 现代化三部分布局
    ========================================================================== */
 
 .node {
@@ -313,44 +313,40 @@ header h1 {
 }
 
 .node-shape {
-    stroke: var(--node-stroke, #E5E7EB);
-    stroke-width: 1px;
+    stroke: none; /* 完全移除边框 */
+    stroke-width: 0;
     fill: #FFFFFF;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
-    rx: 8px;
-    ry: 8px;
-    width: var(--node-width, 200px);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.06));
+    rx: 14px;  /* 更大的圆角，参考设计 */
+    ry: 14px;
+    width: var(--node-width, 320px);  /* 稍微加宽以容纳三部分布局 */
     transition: all 0.2s ease;
-    /* 现代化边框 */
-    stroke: #E5E7EB; 
-    stroke-width: 1px; 
 }
 
 .node:hover .node-shape {
-    stroke: var(--color-accent, #2970FF);
-    stroke-width: 1px;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+    stroke: none !important; /* 移除悬浮边框 */
+    stroke-width: 0 !important;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15)) !important;
     transform: translateY(-1px);
 }
 
 .node-selected .node-shape,
 .highlighted-node .node-shape {
-    stroke: var(--color-primary, #2970FF) !important;
-    stroke-width: 2px !important;
-    filter: drop-shadow(0 0 8px rgba(41, 112, 255, 0.2));
+    stroke: none !important; /* 移除选中边框 */
+    stroke-width: 0 !important;
+    filter: drop-shadow(0 0 10px rgba(41, 112, 255, 0.25)) !important;
 }
 
-/* Point & Edit 模式下的特殊选中样式 */
+/* Point & Edit 模式下的特殊选中样式 - 也移除边框 */
 .point-edit-selected .node-shape {
-    stroke: var(--text-success, #22c55e) !important;
-    stroke-width: 3px !important;
+    stroke: none !important; /* 移除编辑模式边框 */
+    stroke-width: 0 !important;
     filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.4));
 }
 
-.start-node .node-shape, .end-node .node-shape {
-    rx: 20px;
-    ry: 20px;
-}
+/* 开始和结束节点与其他组件保持一致，移除特殊样式 */
+
+/* 开始和结束节点也显示副标题 */
 
 .node text {
     font-family: 'Inter', 'PingFang SC', Arial, sans-serif;
@@ -401,6 +397,39 @@ header h1 {
     color: #e74c3c; /* 悬浮时变红 */
 }
 
+/* 新版操作按钮样式 - 匹配参考设计 */
+.icon-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    font-size: 12px;
+}
+
+.icon-btn:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.icon-btn:focus {
+    outline: none;
+}
+
+/* 删除按钮的特殊悬浮效果 */
+.icon-btn:hover .fa-trash-alt {
+    color: #ef4444;
+}
+
+.icon-btn:hover:has(.fa-trash-alt) {
+    background: #fef2f2;
+}
+
 /* 悬浮时显示功能名称的Tooltip效果 */
 .node-action-icon:hover::after {
     content: attr(title);
@@ -423,6 +452,227 @@ header h1 {
 .node .param-toggle-icon,
 .node .param-info-icon {
     pointer-events: auto;
+}
+
+/* ==========================================================================
+   现代化三部分节点布局 - Header + Content + Footer
+   ========================================================================== */
+
+/* 节点标题区域 - 统一浅蓝渐变背景 */
+.node-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+    margin: -1px -1px 16px -1px; /* 负边距贴合节点边缘，底部留更大间距 */
+    background: linear-gradient(180deg, #eff6ff, #ffffff 70%); /* 统一浅蓝渐变 */
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    border-bottom: none; /* 无分割线 */
+}
+
+.node-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.node-header-icon {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #eff6ff, #f5faff);
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.node-title-wrap {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.node-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}
+
+.node-subtitle {
+    margin-top: 2px;
+    font-size: 9px; /* 从11px减小到9px */
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2; /* 适当调整行高 */
+}
+
+.node-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.node-state-badge {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #059669;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 500;
+}
+
+/* 节点内容区域 */
+.node-content {
+    padding: 0 12px;
+    margin-bottom: 12px;
+}
+
+.node-params-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 2px;
+}
+
+.node-params-label {
+    width: 54px;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.node-params-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 30px;
+    flex: 1;
+}
+
+/* 参数胶囊样式 - 白底细边 */
+.node-param-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #374151;
+    transition: box-shadow 0.15s, border-color 0.15s;
+    max-width: 200px;
+}
+
+.node-param-pill:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+.node-param-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+.node-param-mode {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.node-param-mode.text {
+    background: #eef2ff;
+    color: #4f46e5;
+    border-color: #c7d2fe;
+}
+
+.node-param-mode.select {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.node-param-pill input[type="text"] {
+    border: none;
+    background: transparent;
+    outline: none;
+    font: inherit;
+    color: #111827;
+    min-width: 80px;
+    flex: 1;
+}
+
+.node-param-pill select {
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    padding: 0 2px;
+    font: inherit;
+    color: #111827;
+    flex: 1;
+}
+
+/* 节点底部区域 - 分割线 + 徽章 + 描述 */
+.node-footer {
+    margin-top: 12px;
+    padding: 10px 12px 0;
+    border-top: 1px solid #e9edf3;
+    display: grid;
+    gap: 6px;
+    align-items: start;
+}
+
+.node-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.node-meta-badge {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #2563eb;
+    border-radius: 999px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.node-footer-desc {
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .node-id {
