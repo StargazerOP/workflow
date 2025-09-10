@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>工作流可视化编辑器</title>
+    <title>WORKFLOW Studio</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://d3js.org/d3.v7.min.js"></script>
@@ -591,14 +592,14 @@
     <header>
         <div class="header-left">
             <div class="header-brand">
-                <i class="fas fa-project-diagram header-icon"></i>
+            <i class="fas fa-project-diagram header-icon"></i>
                 <h1>WORKFLOW</h1>
-            </div>
+        </div>
             <div class="workflow-selector-group">
                 <i class="fas fa-list-alt selector-icon"></i>
                 <select id="workflow-selector" placeholder="选择工作流"></select>
             </div>
-        </div>
+            </div>
         <div class="header-controls">
             <div class="action-buttons">
                 <input type="file" id="load-workflow-input" style="display: none;" accept=".json,.shortcut">
@@ -676,26 +677,93 @@
         </div>
     
     <div id="node-detail-panel" class="hidden">
-        <div class="panel-header">
-            <div class="panel-title">
-                <span class="panel-icon"></span>
-                <h3 id="node-detail-title"></h3>
+        <div class="detail-overlay"></div>
+        <aside class="detail-drawer" role="dialog" aria-label="Node details">
+            <header class="detail-sticky-header">
+                <div class="detail-header">
+                    <div class="detail-header-left">
+                        <div class="detail-avatar" aria-hidden="true">
+                            <span class="detail-avatar-icon"></span>
+                        </div>
+                        <div class="detail-title-section">
+                            <div class="detail-title-row">
+                                <h2 id="node-detail-title"></h2>
+                            </div>
+                            <div class="detail-subtitle" id="node-detail-subtitle"></div>
+                        </div>
+                    </div>
+                    <button class="detail-save-btn" id="save-node-details-btn">保存</button>
+                </div>
+            </header>
+
+            <div class="detail-scroll">
+                <div class="detail-content-stack">
+                    <!-- 参数卡片 -->
+                    <section class="card">
+                        <div class="card__hd">
+                            <div class="sec-title">
+                                <span class="detail-icon">⚙️</span>
+                                <span>参数</span>
+                            </div>
+                        </div>
+                        <div class="card__bd" id="node-params"></div>
+                    </section>
+
+                    <!-- 描述卡片 -->
+                    <section class="detail-card" id="node-description-card">
+                        <div class="detail-card-header">
+                            <div class="detail-section-title">
+                                <span class="detail-icon">📄</span>
+                                <span>节点说明</span>
+                            </div>
+                        </div>
+                        <div class="detail-card-body">
+                            <p class="detail-description-text" id="node-description"></p>
+                        </div>
+                    </section>
+
+                    <!-- 输出变量卡片 -->
+                    <section class="detail-card" id="node-output-card">
+                        <div class="detail-card-header">
+                            <div class="detail-section-title">
+                                <span class="detail-icon">📤</span>
+                                <span>输出变量</span>
+                            </div>
+                        </div>
+                        <div class="detail-card-body">
+                            <div class="detail-output-list" id="node-output-vars"></div>
+                        </div>
+                    </section>
+
+                    <!-- 元数据卡片（可折叠） -->
+                    <details class="detail-metadata" open>
+                        <summary class="detail-section-title">
+                            <span class="detail-icon">ℹ️</span>
+                            <span>元数据</span>
+                        </summary>
+                        <div class="detail-metadata-body">
+                            <div class="detail-metadata-list">
+                                <div class="detail-metadata-item">
+                                    <div class="detail-metadata-label">Node Num</div>
+                                    <div class="detail-metadata-value" id="node-num"></div>
+                                </div>
+                                <div class="detail-metadata-item">
+                                    <div class="detail-metadata-label">UUID</div>
+                                    <div class="detail-metadata-value" id="node-uuid"></div>
             </div>
-            <div class="panel-header-controls">
-                <button id="save-node-details-btn" title="保存对此节点的更改" class="mini-save-btn">
-                    <i class="fas fa-save"></i>
-                    <span>保存</span>
-                </button>
-                <button id="close-detail-btn">
-                    <i class="fas fa-times"></i>
-                </button>
             </div>
         </div>
-        <div class="panel-body">
-            <div id="node-type-info"></div>
-            <div id="node-description"></div>
-            <div id="node-params"></div>
+                    </details>
         </div>
+            </div>
+
+            <button class="detail-close-btn" id="close-detail-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                </button>
+        </aside>
     </div>
 
 </main>

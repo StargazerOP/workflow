@@ -7,6 +7,100 @@ let categoriesData = null;
 let actionIdentifierToIcon = {};
 let apiNameSummary = {}; // 新增：用于存储API名称和描述的映射
 
+// ==========================================================================
+// 全局工具函数
+// ==========================================================================
+
+/**
+ * 获取节点的菜单路径（一级 · 二级）
+ * @param {Object} d - 节点数据
+ * @returns {string} 菜单路径
+ */
+function getNodeMenuPath(d) {
+    // 开始和结束节点也按正常逻辑处理
+    if (!d.tool) return '';
+    
+    const identifier = d.tool.name;
+    if (!identifier) return '';
+
+    // 查找分类数据
+    if (typeof categories !== 'undefined' && categories) {
+        for (const category of categories) {
+            for (const subcategory of category.subcategories || []) {
+                if (subcategory.tools && subcategory.tools.includes(identifier)) {
+                    // 移除括号内容，清理名称
+                    const categoryName = category.name.replace(/\([^)]*\)/g, '').trim();
+                    const subcategoryName = subcategory.name.replace(/\([^)]*\)/g, '').trim();
+                    return `${categoryName} · ${subcategoryName}`;
+                }
+            }
+        }
+    }
+
+    // 如果在categories中没找到，查找内置数据
+    if (typeof toolboxItems !== 'undefined' && toolboxItems) {
+        for (const item of toolboxItems) {
+            if (item.template && item.template.tool && item.template.tool.name === identifier) {
+                if (item.category && item.subcategory) {
+                    // 根据category和subcategory查找显示名称
+                    return getReadableCategoryPath(item.category, item.subcategory);
+                }
+            }
+        }
+    }
+
+    // 最后根据identifier特征推断分类
+    return inferCategoryFromIdentifier(identifier);
+}
+
+/**
+ * 根据category和subcategory ID获取可读的路径
+ */
+function getReadableCategoryPath(categoryId, subcategoryId) {
+    const categoryMap = {
+        'control': '控制流组件',
+        'task': '任务处理',
+        'media': '媒体处理',
+        'text': '文本处理',
+        'web': '网络服务',
+        'file': '文件操作',
+        'system': '系统功能'
+    };
+
+    const subcategoryMap = {
+        'flow': '流程控制',
+        'endpoint': '端点',
+        'basic': '基础操作',
+        'advanced': '高级功能',
+        'image': '图像处理',
+        'video': '视频处理',
+        'processing': '处理功能',
+        'networking': '网络连接'
+    };
+
+    const categoryName = categoryMap[categoryId] || categoryId;
+    const subcategoryName = subcategoryMap[subcategoryId] || subcategoryId;
+    
+    return `${categoryName} · ${subcategoryName}`;
+}
+
+/**
+ * 根据identifier推断分类
+ */
+function inferCategoryFromIdentifier(identifier) {
+    if (identifier.includes('text') || identifier.includes('string')) return '文本处理 · 基础操作';
+    if (identifier.includes('image') || identifier.includes('photo')) return '媒体处理 · 图像处理';
+    if (identifier.includes('video') || identifier.includes('movie')) return '媒体处理 · 视频处理';
+    if (identifier.includes('web') || identifier.includes('url') || identifier.includes('http')) return '网络服务 · 网络连接';
+    if (identifier.includes('file') || identifier.includes('document')) return '文件操作 · 基础操作';
+    if (identifier.includes('contact') || identifier.includes('calendar')) return '系统功能 · 数据访问';
+    if (identifier.includes('location') || identifier.includes('maps')) return '位置服务 · 地理信息';
+    if (identifier.includes('music') || identifier.includes('audio')) return '媒体处理 · 音频处理';
+    if (identifier.includes('notification') || identifier.includes('alert')) return '系统功能 · 通知提醒';
+    
+    return '其他功能 · 通用操作';
+}
+
 /**
  * 根据加载的分类数据，构建一个从 Action Identifier 到图标的快速查找映射。
  * @param {Array} categories - 从 categories.json 加载的分类数组。
@@ -1243,33 +1337,66 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             // 优先级参数显示
             const priorityParams = getPriorityParams(d);
             if (priorityParams.length > 0) {
-                const paramsRow = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
-                paramsRow.setAttribute('class', 'node-params-row');
+                // 检查INPUT是否有内容
+                const wfInputParam = priorityParams.find(p => p.key === 'WFInput');
+                const wfInputInfo = wfInputParam ? extractParamInfo(wfInputParam.value) : null;
+                const hasWFInputContent = wfInputInfo && wfInputInfo.type && wfInputInfo.value;
+                
+                // 获取其他动态参数
+                const otherParams = priorityParams.filter(p => p.key !== 'WFInput');
+                
+                // INPUT行显示逻辑：有内容时显示，或没有其他动态参数时也显示
+                const shouldShowInputRow = hasWFInputContent || otherParams.length === 0;
+                
+                priorityParams.forEach((param, index) => {
+                    // 如果是WFInput且不应该显示，则跳过
+                    if (param.key === 'WFInput' && !shouldShowInputRow) {
+                        return;
+                    }
+                    
+                    const paramsRow = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                    paramsRow.setAttribute('class', 'node-params-row');
 
-                const label = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
-                label.setAttribute('class', 'node-params-label');
-                label.textContent = '输入';
-                paramsRow.appendChild(label);
+                    const label = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+                    label.setAttribute('class', 'node-params-label');
+                    
+                    // 第一个参数显示"INPUT"，其他参数显示参数名（去掉WF前缀，超6字符省略）
+                    let displayKey = param.key;
+                    if (param.key !== 'WFInput' && displayKey.startsWith('WF')) {
+                        displayKey = displayKey.substring(2); // 去掉WF前缀
+                    }
+                    const finalLabel = (param.key === 'WFInput') ? 'INPUT' : displayKey;
+                    const truncated = (finalLabel.length > 6) ? (finalLabel.slice(0,6) + '...') : finalLabel;
+                    label.textContent = truncated;
+                    // 悬浮显示完整文本
+                    if (truncated !== finalLabel) {
+                        label.setAttribute('title', finalLabel);
+                    }
+                    paramsRow.appendChild(label);
 
-                const chipsContainer = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
-                chipsContainer.setAttribute('class', 'node-params-chips');
+                    const chipsContainer = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+                    chipsContainer.setAttribute('class', 'node-params-chips');
 
-                priorityParams.forEach(param => {
                     const pill = createParamPill(param, d);
                     chipsContainer.appendChild(pill);
-                });
 
-                paramsRow.appendChild(chipsContainer);
-                contentDiv.appendChild(paramsRow);
+                    paramsRow.appendChild(chipsContainer);
+                    contentDiv.appendChild(paramsRow);
+                });
             }
 
             contentFO.node().appendChild(contentDiv);
 
             // === 3. 底部区域 (Footer) - 徽章 + 描述 ===
-            // 开始和结束节点不显示底部区域
             let footerFO = null;
-            if (d.type !== 'start' && d.type !== 'end') {
-                const footerStartY = contentStartY + 60; // 内容区域高度暂定60px
+            const footerStartY = contentStartY + 60; // 内容区域高度暂定60px
+            
+            // 检查是否需要显示底部区域（有徽章或说明）
+            const metaBadges = getNodeMetaBadges(d);
+            const description = d.description || d.tool?.description || '';
+            const hasFooterContent = metaBadges.length > 0 || description;
+            
+            if (hasFooterContent) {
                 footerFO = node.append('foreignObject')
                     .attr('x', 0)
                     .attr('y', footerStartY)
@@ -1279,9 +1406,8 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                 const footerDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
                 footerDiv.setAttribute('class', 'node-footer');
 
-                // 元信息徽章
-                const metaBadges = getNodeMetaBadges(d);
-                if (metaBadges.length > 0) {
+                // 元信息徽章（开始和结束节点不显示徽章）
+                if (metaBadges.length > 0 && d.type !== 'start' && d.type !== 'end') {
                     const metaDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
                     metaDiv.setAttribute('class', 'node-footer-meta');
                     
@@ -1289,14 +1415,15 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                         const badgeSpan = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
                         badgeSpan.setAttribute('class', 'node-meta-badge');
                         badgeSpan.textContent = badge;
+                        // 为徽章添加title属性，悬浮时显示完整文本
+                        badgeSpan.setAttribute('title', badge);
                         metaDiv.appendChild(badgeSpan);
                     });
                     
                     footerDiv.appendChild(metaDiv);
                 }
 
-                // 描述信息
-                const description = d.description || d.tool?.description || '';
+                // 描述信息（所有节点都显示说明）
                 if (description) {
                     const descDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
                     descDiv.setAttribute('class', 'node-footer-desc');
@@ -1308,24 +1435,45 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             }
 
             // === 4. 计算并设置最终节点高度 ===
+            // 根据实际显示的参数行数量动态计算内容高度
+            const allParams = getPriorityParams(d);
+            const wfInputParam = allParams.find(p => p.key === 'WFInput');
+            const wfInputInfo = wfInputParam ? extractParamInfo(wfInputParam.value) : null;
+            const hasWFInputContent = wfInputInfo && wfInputInfo.type && wfInputInfo.value;
+            const otherParams = allParams.filter(p => p.key !== 'WFInput');
+            const shouldShowInputRow = hasWFInputContent || otherParams.length === 0;
+            
+            // 计算实际显示的参数行数
+            let actualParamRows = otherParams.length;
+            if (shouldShowInputRow) {
+                actualParamRows += 1; // 添加INPUT行
+            }
+            
+            const paramRowHeight = 35; // 每行参数的高度
+            const baseContentHeight = 20; // 基础内容高度
+            const contentHeight = baseContentHeight + (actualParamRows * paramRowHeight);
+            
             let totalHeight;
             if (d.type === 'start' || d.type === 'end') {
-                // 开始和结束节点：只有头部 + 内容区域
-                totalHeight = headerHeight + 60; // 头部 + 内容
+                // 开始和结束节点：头部 + 内容区域 + 说明（如果有）
+                totalHeight = headerHeight + contentHeight;
+                if (hasFooterContent) {
+                    totalHeight += 80; // 添加底部区域高度
+                }
             } else {
                 // 普通节点：头部 + 内容 + 底部
-                totalHeight = headerHeight + 60 + 80; // 头部 + 内容 + 底部
+                totalHeight = headerHeight + contentHeight + 80; // 头部 + 动态内容 + 底部
             }
             
             d.height = Math.max(NODE_HEIGHT, totalHeight);
             nodeShape.attr('height', d.height);
 
             // 调整内容区域的实际高度
-            contentFO.attr('height', 60);
+            contentFO.attr('height', contentHeight);
             
             // 只有普通节点才调整底部区域位置
             if (footerFO) {
-                footerFO.attr('y', headerHeight + 60);
+                footerFO.attr('y', headerHeight + contentHeight);
             }
 
         // 添加节点 ID 标签在顶部
@@ -1343,95 +1491,6 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
 
     // === 新增辅助函数 ===
 
-    /**
-     * 获取节点的菜单路径（一级 · 二级）
-     * @param {Object} d - 节点数据
-     * @returns {string} 菜单路径
-     */
-    function getNodeMenuPath(d) {
-        // 开始和结束节点也按正常逻辑处理
-        if (!d.tool) return '';
-        
-        const identifier = d.tool.name;
-        if (!identifier) return '';
-
-        // 查找分类数据
-        if (typeof categories !== 'undefined' && categories) {
-            for (const category of categories) {
-                for (const subcategory of category.subcategories || []) {
-                    if (subcategory.tools && subcategory.tools.includes(identifier)) {
-                        // 移除括号内容，清理名称
-                        const categoryName = category.name.replace(/\([^)]*\)/g, '').trim();
-                        const subcategoryName = subcategory.name.replace(/\([^)]*\)/g, '').trim();
-                        return `${categoryName} · ${subcategoryName}`;
-                    }
-                }
-            }
-        }
-
-        // 如果在categories中没找到，查找内置数据
-        if (typeof toolboxItems !== 'undefined' && toolboxItems) {
-            for (const item of toolboxItems) {
-                if (item.template && item.template.tool && item.template.tool.name === identifier) {
-                    if (item.category && item.subcategory) {
-                        // 根据category和subcategory查找显示名称
-                        return getReadableCategoryPath(item.category, item.subcategory);
-                    }
-                }
-            }
-        }
-
-        // 最后根据identifier特征推断分类
-        return inferCategoryFromIdentifier(identifier);
-    }
-
-    /**
-     * 根据category和subcategory ID获取可读的路径
-     */
-    function getReadableCategoryPath(categoryId, subcategoryId) {
-        const categoryMap = {
-            'control': '控制流组件',
-            'task': '任务处理',
-            'media': '媒体处理',
-            'text': '文本处理',
-            'web': '网络服务',
-            'file': '文件操作',
-            'system': '系统功能'
-        };
-
-        const subcategoryMap = {
-            'flow': '流程控制',
-            'endpoint': '端点',
-            'basic': '基础操作',
-            'advanced': '高级功能',
-            'image': '图像处理',
-            'video': '视频处理',
-            'processing': '处理功能',
-            'networking': '网络连接'
-        };
-
-        const categoryName = categoryMap[categoryId] || categoryId;
-        const subcategoryName = subcategoryMap[subcategoryId] || subcategoryId;
-        
-        return `${categoryName} · ${subcategoryName}`;
-    }
-
-    /**
-     * 根据identifier推断分类
-     */
-    function inferCategoryFromIdentifier(identifier) {
-        if (identifier.includes('text') || identifier.includes('string')) return '文本处理 · 基础操作';
-        if (identifier.includes('image') || identifier.includes('photo')) return '媒体处理 · 图像处理';
-        if (identifier.includes('video') || identifier.includes('movie')) return '媒体处理 · 视频处理';
-        if (identifier.includes('web') || identifier.includes('url') || identifier.includes('http')) return '网络服务 · 网络连接';
-        if (identifier.includes('file') || identifier.includes('document')) return '文件操作 · 基础操作';
-        if (identifier.includes('contact') || identifier.includes('calendar')) return '系统功能 · 数据访问';
-        if (identifier.includes('location') || identifier.includes('maps')) return '位置服务 · 地理信息';
-        if (identifier.includes('music') || identifier.includes('audio')) return '媒体处理 · 音频处理';
-        if (identifier.includes('notification') || identifier.includes('alert')) return '系统功能 · 通知提醒';
-        
-        return '其他功能 · 通用操作';
-    }
 
 
 
@@ -1444,34 +1503,127 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         if (!d.tool || !d.tool.params) return [];
 
         const params = d.tool.params;
-        const priorityOrder = ['condition', 'WFURL', 'WFInput', 'text', 'url'];
         const result = [];
 
-        // 按优先级顺序查找参数
-        for (const key of priorityOrder) {
-            if (params[key] !== undefined) {
-                result.push({
-                    key: key,
-                    value: params[key],
-                    type: getParamType(key, params[key])
-                });
-                break; // 只显示第一个找到的主要参数
-            }
-        }
+        // 始终显示INPUT框，无论是否有WFInput
+        result.push({
+            key: 'WFInput',
+            value: params.WFInput || null,
+            type: 'wfinput'
+        });
 
-        // 如果没有找到优先级参数，选择第一个非系统参数
-        if (result.length === 0) {
-            const firstParam = Object.keys(params).find(key => !key.startsWith('_'));
-            if (firstParam) {
-                result.push({
-                    key: firstParam,
-                    value: params[firstParam],
-                    type: getParamType(firstParam, params[firstParam])
-                });
-            }
+        // 查找其他优先级参数（支持更多键，且可嵌套）
+        const otherPriorityKeys = [
+            'WFControlFlowMode', 'WFCondition', 'url', 'WFURL', 'condition', 'max_threads', 'format',
+            'WFMatchTextPattern', 'WFVariableName', 'WFSerializationType', 'process_type', 'description', 'data'
+        ];
+        const otherParam = findNestedParam(params, otherPriorityKeys);
+        
+        if (otherParam) {
+            result.push({
+                key: otherParam.key,
+                value: otherParam.value,
+                type: getParamType(otherParam.key, otherParam.value),
+                path: otherParam.path
+            });
         }
 
         return result;
+    }
+
+    /**
+     * 递归查找嵌套参数
+     * @param {Object} obj - 要搜索的对象
+     * @param {Array} targetKeys - 目标参数键数组
+     * @param {string} currentPath - 当前路径
+     * @returns {Object|null} 找到的参数信息
+     */
+    function findNestedParam(obj, targetKeys, currentPath = '') {
+        if (!obj || typeof obj !== 'object') return null;
+
+        // 检查当前层级是否包含目标键
+        for (const key of targetKeys) {
+            if (obj.hasOwnProperty(key)) {
+                return {
+                    key: key,
+                    value: obj[key],
+                    path: currentPath ? `${currentPath}.${key}` : key
+                };
+            }
+        }
+
+        // 递归搜索子对象
+        for (const [key, value] of Object.entries(obj)) {
+            if (value && typeof value === 'object' && !Array.isArray(value)) {
+                const result = findNestedParam(value, targetKeys, currentPath ? `${currentPath}.${key}` : key);
+                if (result) return result;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 从参数结构中提取类型和值（支持WFInput、WFURL和简单值等）
+     * @param {any} paramValue - 参数值
+     * @returns {Object} 包含type和value的对象
+     */
+    function extractParamInfo(paramValue) {
+        // 处理简单值类型（数字、字符串、布尔值）
+        if (paramValue !== null && paramValue !== undefined && 
+            (typeof paramValue === 'string' || typeof paramValue === 'number' || typeof paramValue === 'boolean')) {
+            return {
+                type: typeof paramValue === 'boolean' ? 'Boolean' : 
+                     typeof paramValue === 'number' ? 'Number' : 'String',
+                value: String(paramValue)
+            };
+        }
+
+        // 处理对象类型
+        if (!paramValue || typeof paramValue !== 'object') {
+            return { type: null, value: null };
+        }
+
+        // 检查 Value.Type
+        if (paramValue.Value && paramValue.Value.Type) {
+            return {
+                type: paramValue.Value.Type,
+                value: paramValue.Value.OutputName || paramValue.Value.VariableName || null
+            };
+        }
+
+        // 检查 Value.attachmentsByRange.{0,1}.Type
+        if (paramValue.Value && paramValue.Value.attachmentsByRange) {
+            const attachments = paramValue.Value.attachmentsByRange;
+            
+            // 检查 {0, 1} 格式
+            if (attachments['{0, 1}'] && attachments['{0, 1}'].Type) {
+                return {
+                    type: attachments['{0, 1}'].Type,
+                    value: attachments['{0, 1}'].OutputName || null
+                };
+            }
+            
+            // 检查索引0和1
+            for (let i = 0; i <= 1; i++) {
+                if (attachments[i] && attachments[i].Type) {
+                    return {
+                        type: attachments[i].Type,
+                        value: attachments[i].OutputName || null
+                    };
+                }
+            }
+        }
+
+        // 检查 Variable.Value.Type
+        if (paramValue.Variable && paramValue.Variable.Value && paramValue.Variable.Value.Type) {
+            return {
+                type: paramValue.Variable.Value.Type,
+                value: paramValue.Variable.Value.OutputName || null
+            };
+        }
+
+        return { type: null, value: null };
     }
 
     /**
@@ -1503,31 +1655,32 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         icon.textContent = getParamIcon(param.key, param.type);
         pill.appendChild(icon);
 
-        // 参数模式标签
-        const mode = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
-        mode.setAttribute('class', `node-param-mode ${param.type}`);
-        mode.textContent = param.type === 'select' ? '下拉' : '文本';
-        pill.appendChild(mode);
+        // 处理所有参数（包括WFInput和其他优先级参数）
+        const paramInfo = extractParamInfo(param.value);
+        
+        if (paramInfo.type && paramInfo.value) {
+            // 显示类型徽章
+            const typeBadge = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+            typeBadge.setAttribute('class', 'node-param-type-badge');
+            typeBadge.textContent = paramInfo.type;
+            pill.appendChild(typeBadge);
 
-        // 参数输入控件
-        if (param.type === 'select') {
-            const select = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
-            // 添加选项（这里需要根据实际数据结构实现）
-            const option = document.createElementNS('http://www.w3.org/1999/xhtml', 'option');
-            option.value = param.value || '';
-            option.textContent = param.value || '选择...';
-            select.appendChild(option);
-            pill.appendChild(select);
+            // 显示值
+            const valueDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+            valueDisplay.setAttribute('class', 'node-param-value-display');
+            valueDisplay.textContent = paramInfo.value;
+            pill.appendChild(valueDisplay);
         } else {
-            const input = document.createElementNS('http://www.w3.org/1999/xhtml', 'input');
-            input.setAttribute('type', 'text');
-            input.value = param.value || '';
-            input.placeholder = getParamPlaceholder(param.key);
-            pill.appendChild(input);
+            // 如果没有找到类型和值，显示空状态
+            const emptyDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+            emptyDisplay.setAttribute('class', 'node-param-empty-display');
+            emptyDisplay.textContent = '';
+            pill.appendChild(emptyDisplay);
         }
 
         return pill;
     }
+
 
     /**
      * 获取参数图标
@@ -1536,6 +1689,9 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
      * @returns {string} 图标
      */
     function getParamIcon(key, type) {
+        if (key === 'WFInput') {
+            return '📥'; // 输入图标
+        }
         if (key.toLowerCase().includes('url')) return '🔗';
         if (type === 'select') return '🔽';
         return '🔤';
@@ -1571,9 +1727,22 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             }
 
             // 添加输出类型徽章
+            const outputVars = [];
             if (d.tool.output_var) {
-                badges.push('输出: ' + d.tool.output_var);
+                outputVars.push(d.tool.output_var);
             }
+            if (Array.isArray(d.tool.outputs)) {
+                d.tool.outputs.forEach(out => {
+                    if (!outputVars.includes(out)) {
+                        outputVars.push(out);
+                    }
+                });
+            }
+            
+            // 为每个输出变量添加徽章
+            outputVars.forEach(outputVar => {
+                badges.push('输出: ' + outputVar);
+            });
         }
 
         return badges;
@@ -2385,52 +2554,97 @@ function showNodeDetails(nodeId) {
     // 获取详情面板元素
     const detailPanel = document.getElementById('node-detail-panel');
     const titleElement = document.getElementById('node-detail-title');
-    const typeInfoElement = document.getElementById('node-type-info');
+    const subtitleElement = document.getElementById('node-detail-subtitle');
     const descriptionElement = document.getElementById('node-description');
+    const descriptionCard = document.getElementById('node-description-card');
     const paramsElement = document.getElementById('node-params');
+    const outputVarsElement = document.getElementById('node-output-vars');
+    const outputCard = document.getElementById('node-output-card');
     
-    // 更新详情面板的标题图标，使其与节点图标一致
-    const panelIcon = detailPanel.querySelector('.panel-icon');
-    if (panelIcon) {
-        // 移除Font Awesome类，直接使用节点图标
-        panelIcon.className = 'panel-icon';
-        panelIcon.textContent = node.icon || '⚙️';
+    // 更新头像图标 - 使用与节点卡片相同的逻辑
+    const avatarIcon = detailPanel.querySelector('.detail-avatar-icon');
+    if (avatarIcon) {
+        const actionIdentifier = node.tool ? node.tool.name : null;
+        const categoryIcon = actionIdentifier ? actionIdentifierToIcon[actionIdentifier] : null;
+        avatarIcon.textContent = categoryIcon || node.icon || '🧩';
     }
     
-    // 设置标题（不可编辑）
+    // 设置节点标题
     const nodeName = node.name || '未命名节点';
-    titleElement.innerHTML = '';
     
-    // 创建可编辑的名称输入框
+    // 创建可编辑的标题
+    titleElement.innerHTML = '';
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
-    nameInput.className = 'editable-title';
     nameInput.value = nodeName;
     nameInput.dataset.nodeId = nodeId;
+    nameInput.style.cssText = `
+        border: none;
+        background: transparent;
+        font: inherit;
+        color: inherit;
+        padding: 0;
+        width: 100%;
+        outline: none;
+    `;
     
-    // 添加名称更改事件
     nameInput.addEventListener('change', function() {
         updateNodeName(nodeId, this.value);
     });
     
-    // 添加ID显示
-    const idSpan = document.createElement('span');
-    idSpan.className = 'node-id-display';
-    idSpan.textContent = ` (${nodeId})`;
-    
     titleElement.appendChild(nameInput);
-    titleElement.appendChild(idSpan);
     
-    // 设置描述信息
-    descriptionElement.textContent = node.description || '无描述';
-    
-    // 清空参数区域
-    paramsElement.innerHTML = '';
-    if (node.tool && node.tool.params) {
-        addParamGroup(paramsElement, '工具参数', node.tool.params, nodeId);
+    // 设置副标题（菜单路径）- 使用与节点卡片相同的逻辑
+    if (subtitleElement) {
+        const menuPath = getNodeMenuPath(node);
+        if (menuPath) {
+            subtitleElement.textContent = menuPath;
+        } else {
+            subtitleElement.textContent = '';
+        }
     }
     
-    // 添加输出变量（如果有）
+    // 设置描述信息
+    if (node.description && node.description.trim()) {
+        descriptionElement.textContent = node.description;
+        descriptionCard.hidden = false;
+    } else {
+        descriptionCard.hidden = true;
+    }
+    
+    // 清空并设置参数区域
+    paramsElement.innerHTML = '';
+    if (node.tool && node.tool.params) {
+        // 过滤掉UUID参数，单独处理
+        const filteredParams = { ...node.tool.params };
+        let uuidValue = '';
+        
+        // 查找并提取UUID值
+        if (filteredParams.UUID) {
+            uuidValue = filteredParams.UUID;
+            delete filteredParams.UUID;
+        }
+        
+        // 设置Node Num到元数据区域
+        const nodeNumElement = document.getElementById('node-num');
+        if (nodeNumElement) {
+            nodeNumElement.textContent = nodeId;
+        }
+        
+        // 设置UUID到元数据区域
+        const uuidElement = document.getElementById('node-uuid');
+        if (uuidElement) {
+            uuidElement.textContent = uuidValue || node.uuid || node.id || nodeId;
+        }
+        
+        // 添加过滤后的参数
+        if (Object.keys(filteredParams).length > 0) {
+            addParamGroup(paramsElement, '工具参数', filteredParams, nodeId);
+        }
+    }
+    
+    // 设置输出变量
+    outputVarsElement.innerHTML = '';
     const outputVars = [];
     if (node.tool) {
         if (node.tool.output_var) {
@@ -2446,23 +2660,27 @@ function showNodeDetails(nodeId) {
     }
 
     if (outputVars.length > 0) {
-        const outputGroup = document.createElement('div');
-        outputGroup.className = 'param-group';
-        
-        const outputLabel = document.createElement('label');
-        outputLabel.className = 'param-label';
-        outputLabel.textContent = '输出变量';
-        outputGroup.appendChild(outputLabel);
-
-        outputVars.forEach(varName => {
-            const outputValue = document.createElement('div');
-            outputValue.className = 'param-item';
-            outputValue.textContent = varName;
-            outputGroup.appendChild(outputValue);
+        outputVars.forEach((varName, index) => {
+            const outputItem = document.createElement('div');
+            outputItem.className = 'detail-output-item';
+            
+            const label = document.createElement('div');
+            label.className = 'detail-output-label';
+            label.textContent = '输出';
+            
+            const value = document.createElement('div');
+            value.className = 'detail-output-value';
+            value.textContent = varName;
+            
+            outputItem.appendChild(label);
+            outputItem.appendChild(value);
+            outputVarsElement.appendChild(outputItem);
         });
-        
-        paramsElement.appendChild(outputGroup);
+        outputCard.hidden = false;
+    } else {
+        outputCard.hidden = true;
     }
+    
     
     // 显示详情面板
     detailPanel.classList.remove('hidden');
@@ -2472,6 +2690,15 @@ function showNodeDetails(nodeId) {
     
     // 存储当前节点ID，便于后续处理
     detailPanel.dataset.currentNodeId = nodeId;
+    
+    // 添加遮罩层点击关闭事件（如果还没有添加）
+    const overlay = detailPanel.querySelector('.detail-overlay');
+    if (overlay && !overlay.hasAttribute('data-click-handler')) {
+        overlay.addEventListener('click', function() {
+            detailPanel.classList.add('hidden');
+        });
+        overlay.setAttribute('data-click-handler', 'true');
+    }
 }
 
 // 更新节点名称
@@ -2518,101 +2745,246 @@ function getNodeTypeDescription(type) {
     return typeMap[type] || type;
 }
 
-// 添加参数组（支持多级嵌套，输入框独占一行）
-function addParamGroup(container, title, params, nodeId, depth = 0, parentPath = 'tool.params') {
-    // 仅在顶层创建组容器
-    let groupDiv;
-    if (depth === 0 ) {
-        groupDiv = document.createElement('div');
-        groupDiv.className = 'param-group';
-        container.appendChild(groupDiv);
+// 参数渲染函数 - 按照参考示例实现
+function renderParams(containerEl, paramsObj, nodeId) {
+    const PLAIN_TOKENS_DEFAULT = ['WFInput', 'Value'];
+    const plainTokens = new Set(PLAIN_TOKENS_DEFAULT);
+    const topBlocks = new Set(Object.keys(paramsObj || {}));
+    
+    containerEl.innerHTML = '';
 
-        // 创建组标题（“工具参数”）
-        const titleLabel = document.createElement('label');
-        titleLabel.className = 'param-label param-label-group';
-        titleLabel.textContent = title;
-        groupDiv.appendChild(titleLabel);
-
-        // 检查是否有有效参数（排除 _nodeId）
-        const hasParams = Object.keys(params).some(key => key !== '_nodeId' && 
-            (typeof params[key] !== 'object' || params[key] === null || Array.isArray(params[key]) || Object.keys(params[key]).length > 0));
-        // 为params添加节点ID（仅在顶层）
-        params._nodeId = nodeId;
-    } else {
-        // 非顶层使用父容器
-        groupDiv = container;
-
-        // 为嵌套层级创建标签
-        const nestedLabel = document.createElement('label');
-        nestedLabel.className = 'param-label';
-        nestedLabel.style.marginLeft = `${Math.max(0, depth - 1) * 20}px`; // depth <= 1 不缩进
-        nestedLabel.textContent = `${title}:`;
-        groupDiv.appendChild(nestedLabel);
-    }
-
-    // 对参数键进行排序，确保 'description' 始终位于首位
-    const orderedParamNames = Object.keys(params).sort((a, b) => {
-        if (a === 'description') return -1;
-        if (b === 'description') return 1;
-        return 0; // 保持其他参数的原始顺序
-    });
-
-    // 遍历排序后的参数
-    orderedParamNames.forEach(paramName => {
-        const paramValue = params[paramName];
-        
-        // 跳过内部使用的字段
-        if (paramName === '_nodeId') {
+    // 小工具函数
+    const isPrim = v => v === null || ['string', 'number', 'boolean'].includes(typeof v);
+    
+    const parsePath = (path) => {
+        const t = [];
+        let i = 0, b = '';
+        const push = () => { if (b) t.push(b), b = '' };
+        while (i < path.length) {
+            const c = path[i];
+            if (c === '.') { push(); i++; continue; }
+            if (c === '[') {
+                push(); i++;
+                let n = '';
+                while (i < path.length && path[i] !== ']') { n += path[i++]; }
+                if (path[i] === ']') i++;
+                if (n) t.push(Number(n));
+                continue;
+            }
+            b += c; i++;
+        }
+        push();
+        return t;
+    };
+    
+    const getByPath = (o, p) => parsePath(p).reduce((c, k) => c?.[k], o);
+    const setByPath = (o, p, v) => {
+        const tk = parsePath(p);
+        let c = o;
+        for (let i = 0; i < tk.length - 1; i++) {
+            const k = tk[i], n = tk[i + 1];
+            if (c[k] == null) c[k] = typeof n === 'number' ? [] : {};
+            c = c[k];
+        }
+        c[tk[tk.length - 1]] = v;
+    };
+    
+    const flatten = (val, base) => {
+        const rows = [];
+        const walk = (v, p) => {
+            if (isPrim(v)) {
+                const ps = p.split('.').filter(Boolean);
+                rows.push({ path: p, parent: ps.slice(0, -1).join('.'), name: ps.at(-1) || p });
             return;
         }
-
-        // 处理嵌套对象（非空对象）
-        if (typeof paramValue === 'object' && paramValue !== null && !Array.isArray(paramValue) && Object.keys(paramValue).length > 0) {
-            // 递归调用，传入相同的容器
-            const nestedPath = `${parentPath}.${paramName}`;
-            addParamGroup(groupDiv, paramName, paramValue, nodeId, depth + 1, nestedPath);
-        } else {
-            // 处理基本类型参数或空对象
-            const paramDiv = document.createElement('div');
-            paramDiv.className = 'param-item';
-            paramDiv.style.marginLeft = `${Math.max(0, depth) * 20}px`; // 基本参数使用 depth * 20px
-
-            // 参数标签
-            const paramLabel = document.createElement('label');
-            paramLabel.className = 'param-label';
-            paramLabel.textContent = `${paramName}:`;
-            paramDiv.appendChild(paramLabel);
-
-            // 参数输入框（独占一行）
-            const paramInput = document.createElement('input');
-            paramInput.className = 'param-input';
-            paramInput.type = 'text';
-            paramInput.name = paramName;
-            // 空对象或空数组显示为空字符串
-            const displayValue = (typeof paramValue === 'object' && paramValue !== null && Object.keys(paramValue).length === 0)
-                ? ''
-                : (typeof paramValue === 'object' && paramValue !== null)
-                    ? JSON.stringify(paramValue)
-                    : paramValue;
-            paramInput.value = displayValue;
-            paramInput.dataset.nodeId = nodeId;
-            paramInput.dataset.paramPath = `${parentPath}.${paramName}`;
-            paramInput.style.marginLeft = `${Math.max(0, depth) * 20}px`; // 输入框与标签保持相同缩进
-            paramInput.style.width = `calc(100% - ${Math.max(0, depth) * 20}px)`; // 动态调整宽度
-
-            // 检查是否包含变量引用
-            if (typeof paramValue === 'string' && paramValue.includes('${')) {
-                paramInput.className += ' param-reference';
-                paramInput.addEventListener('mouseover', handleReferenceHover);
-                paramInput.addEventListener('mouseout', handleReferenceHoverEnd);
+            if (Array.isArray(v)) {
+                for (let i = 0; i < v.length; i++) walk(v[i], p ? `${p}[${i}]` : `[${i}]`);
+                return;
             }
+            if (v && typeof v === 'object') {
+                for (const k in v) walk(v[k], p ? `${p}.${k}` : k);
+            }
+        };
+        walk(val, base || '');
+        return rows;
+    };
 
-            // 添加变更事件
-            paramInput.addEventListener('change', handleParameterChange);
-            groupDiv.appendChild(paramDiv);
-            groupDiv.appendChild(paramInput); // 输入框直接添加到groupDiv，独占一行
+    // 去掉顶层 block（例如"工具参数"）后显示的标签
+    const pretty = (path, topBlocks) => {
+        const tokens = path.split('.');
+        if (tokens.length > 1 && topBlocks.has(tokens[0])) return tokens.slice(1).join('.');
+        return path;
+    };
+
+    // 行渲染
+    function row(root, r, opts, topBlocks) {
+        const wrap = document.createElement('div');
+        wrap.className = 'row';
+        const lab = document.createElement('div');
+        lab.className = 'row__label';
+        lab.textContent = opts?.nameOnly ? r.name : pretty(r.path, topBlocks);
+        lab.title = r.path;
+        const fld = document.createElement('div');
+        fld.className = 'row__field';
+        const v = getByPath(root, r.path);
+        const t = typeof v;
+
+        // 识别数值型字符串，例如 "123", "-4.5", "1e3"
+        const isNumericString = (val) => typeof val === 'string' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(val.trim());
+        const isNumeric = (t === 'number') || (t === 'string' && isNumericString(v));
+
+        if (t === 'boolean') {
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.className = 'toggle';
+            input.checked = !!v;
+            // 持久保存数据路径，便于保存按钮统一收集
+            input.dataset.nodeId = nodeId;
+            input.dataset.paramPath = r.path;
+            input.title = r.path;
+            input.onchange = () => {
+                setByPath(root, r.path, input.checked);
+                // 触发参数变更事件
+                const event = new Event('change');
+                event.target = input;
+                event.target.dataset.nodeId = nodeId;
+                event.target.dataset.paramPath = r.path;
+                handleParameterChange(event);
+            };
+            fld.appendChild(input);
+        } else {
+            const input = document.createElement('input');
+            input.type = isNumeric ? 'number' : 'text';
+            input.className = 'input';
+            input.value = (v == null ? '' : (isNumeric ? String(v) : v));
+            // 持久保存数据路径，便于保存按钮统一收集
+            input.dataset.nodeId = nodeId;
+            input.dataset.paramPath = r.path;
+            input.oninput = () => {
+                const raw = input.value;
+                setByPath(root, r.path, isNumeric ? (raw === '' ? '' : Number(raw)) : raw);
+                // 触发参数变更事件
+                const event = new Event('change');
+                event.target = input;
+                event.target.dataset.nodeId = nodeId;
+                event.target.dataset.paramPath = r.path;
+                handleParameterChange(event);
+            };
+            input.title = r.path;
+            fld.appendChild(input);
+        }
+
+        wrap.append(lab, fld);
+        return wrap;
+    }
+
+    // 组头
+    function groupHeader(tokens, count, plainTokens) {
+        const box = document.createElement('div');
+        box.className = 'group';
+        const hd = document.createElement('button');
+        hd.type = 'button';
+        hd.className = 'group-title';
+        const chev = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--detail-blue-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+        const chips = tokens.map(t => `<span class="chip ${plainTokens.has(t) ? 'chip--plain' : ''}">${t}</span>`).join('');
+        hd.innerHTML = chev + `<div class="chips">${chips}</div><span class="count">${count} 项</span>`;
+        const body = document.createElement('div');
+        body.className = 'group-body';
+        const rail = document.createElement('div');
+        rail.className = 'sibling-rail';
+        body.appendChild(rail);
+        box.append(hd, body);
+        hd.onclick = () => box.classList.toggle('collapsed');
+        return { box, rail };
+    }
+
+    // 构建第一跳父组（例如 WFInput）
+    function buildParentGroup(rootObj, parentKey, parentVal, parentPath, topBlocks, plainTokens) {
+        const keys = Object.keys(parentVal || {});
+        const { box, rail } = groupHeader([parentKey], keys.length, plainTokens);
+        let total = 0;
+
+        // 直接原始值：WFInput.string、WFInput.WFSerializationType …
+        keys.forEach(k => {
+            const v = parentVal[k];
+            if (isPrim(v)) {
+                rail.appendChild(row(rootObj, { path: `${parentPath}.${k}`, parent: parentPath, name: k }, { nameOnly: true }, topBlocks));
+                total++;
+            }
+        });
+
+        // 子对象/数组：WFInput.Value …
+        keys.forEach(k => {
+            const v = parentVal[k];
+            if (!isPrim(v)) {
+                const base = `${parentPath}.${k}`;
+                const rows = flatten(v, base);
+                if (rows.length >= 2) {
+                    const { box: sub, rail: subRail } = groupHeader([k], rows.length, plainTokens);
+                    // 移除双列显示，始终使用单列
+                    // if (rows.length >= 6) subRail.classList.add('cols-2');
+                    rows.forEach(r => subRail.appendChild(row(rootObj, r, { nameOnly: true }, topBlocks)));
+                    rail.appendChild(sub);
+                } else if (rows.length === 1) {
+                    rail.appendChild(row(rootObj, rows[0], { nameOnly: false }, topBlocks));
+                }
+                total += Math.max(1, rows.length);
+            }
+        });
+
+        // 移除双列显示，始终使用单列
+        // if (total >= 6) rail.classList.add('cols-2');
+        return box;
+    }
+
+    // 主渲染逻辑
+    Object.entries(paramsObj || {}).forEach(([blockKey, blockVal]) => {
+        if (blockVal && typeof blockVal === 'object') {
+            // 顶层无嵌套原始值：用与分组一致的导轨行，保持"一体化"
+            const prims = [], objs = [];
+            Object.entries(blockVal).forEach(([k, v]) => (isPrim(v) ? prims : objs).push([k, v]));
+            if (prims.length) {
+                const body = document.createElement('div');
+                body.className = 'group-body';
+                const rail = document.createElement('div');
+                rail.className = 'sibling-rail';
+                // 移除双列显示，始终使用单列
+                // if (prims.length >= 6) rail.classList.add('cols-2');
+                body.appendChild(rail);
+                prims.forEach(([k]) => rail.appendChild(row(paramsObj, { path: `${blockKey}.${k}`, parent: blockKey, name: k }, { nameOnly: false }, topBlocks)));
+                containerEl.appendChild(body);
+            }
+            // 对象/数组父组
+            objs.forEach(([parentKey, parentVal]) => {
+                const parentPath = `${blockKey}.${parentKey}`;
+                containerEl.appendChild(buildParentGroup(paramsObj, parentKey, parentVal, parentPath, topBlocks, plainTokens));
+            });
+        } else if (isPrim(blockVal)) {
+            // 极端：顶层就是原始值
+            const body = document.createElement('div');
+            body.className = 'group-body';
+            const rail = document.createElement('div');
+            rail.className = 'sibling-rail';
+            body.appendChild(rail);
+            rail.appendChild(row(paramsObj, { path: blockKey, parent: '', name: blockKey }, { nameOnly: false }, topBlocks));
+            containerEl.appendChild(body);
         }
     });
+}
+
+// 添加参数组（兼容性函数）
+function addParamGroup(container, title, params, nodeId, depth = 0, parentPath = 'tool.params') {
+    // 过滤掉UUID和_nodeId参数
+    const filteredParams = { ...params };
+    if (filteredParams.UUID) {
+        delete filteredParams.UUID;
+    }
+    if (filteredParams._nodeId) {
+        delete filteredParams._nodeId;
+    }
+    
+    // 使用新的渲染函数
+    renderParams(container, { [title]: filteredParams }, nodeId);
 }
 
 // 处理参数变更
@@ -2645,7 +3017,23 @@ function updateNodeWithoutRedraw(nodeId, propertyPath, value) {
     if (!node) return;
     
     // 分解属性路径
-    const pathParts = propertyPath.split('.');
+    let pathParts = propertyPath.split('.');
+    
+    // 将来源于详情面板（如“工具参数.*”）的路径映射到实际数据结构 node.tool.params
+    let targetRoot = node;
+    if (node.tool && node.tool.params) {
+        const first = pathParts[0];
+        // 常见顶层分组标题映射（中文“工具参数”或其他分组标题）
+        if (first === '工具参数' || first === '参数' || first === 'Parameters') {
+            targetRoot = node.tool.params;
+            pathParts = pathParts.slice(1);
+        } else {
+            // 如果看起来就是参数键（如以 WF 开头，或在 params 下存在），也映射到 params
+            if (first && (first.startsWith('WF') || Object.prototype.hasOwnProperty.call(node.tool.params, first))) {
+                targetRoot = node.tool.params;
+            }
+        }
+    }
     
     // 递归更新对象属性
     function setNestedProperty(obj, parts, val) {
@@ -2658,8 +3046,8 @@ function updateNodeWithoutRedraw(nodeId, propertyPath, value) {
         }
     }
     
-    // 更新节点属性
-    setNestedProperty(node, pathParts, value);
+    // 更新节点属性至映射后的根对象
+    setNestedProperty(targetRoot, pathParts, value);
     
     // 同时更新原始数据
     if (workflowData.nodes[nodeId]) {
@@ -3123,19 +3511,22 @@ function bindEvents() {
     // 保存节点详情按钮点击事件
     const saveDetailsBtn = document.getElementById('save-node-details-btn');
     if (saveDetailsBtn) {
-        saveDetailsBtn.addEventListener('click', function() {
+        saveDetailsBtn.addEventListener('click', function(event) {
+            if (event && typeof event.stopPropagation === 'function') {
+                event.stopPropagation();
+            }
             const detailPanel = document.getElementById('node-detail-panel');
             const nodeId = detailPanel.dataset.currentNodeId;
             if (nodeId) {
-                // 1. 从详情面板收集所有输入的值
-                const paramInputs = detailPanel.querySelectorAll('.param-input');
+                // 1. 从详情面板收集所有输入的值（适配新渲染的 input/toggle）
+                const paramInputs = detailPanel.querySelectorAll('[data-param-path]');
                 paramInputs.forEach(input => {
                     const paramPath = input.dataset.paramPath;
-                    let newValue = input.value;
+                    let newValue = (input.type === 'checkbox') ? input.checked : input.value;
                     try {
                         // 尝试解析为JSON，除非它看起来像一个变量引用
-                        if (!newValue.startsWith('${')) {
-                           newValue = JSON.parse(newValue);
+                        if (typeof newValue === 'string' && !newValue.startsWith('${')) {
+                            newValue = JSON.parse(newValue);
                         }
                     } catch (e) {
                         // Not a JSON string, keep as is
@@ -3143,24 +3534,34 @@ function bindEvents() {
                     updateNodeWithoutRedraw(nodeId, paramPath, newValue);
                 });
 
-                // 2. 直接更新节点上的输入框值，而不是重绘整个节点
-                paramInputs.forEach(input => {
-                    const paramPath = input.dataset.paramPath;
-                    const newValue = input.value; // 使用原始字符串值
-
-                    const nodeControl = d3.select(`#node-${nodeId}`)
-                        .select(`.param-value-input[data-param-path="${paramPath}"], .param-value-selector[data-param-path="${paramPath}"]`)
-                        .node();
-
-                    if (nodeControl) {
-                        // 直接设置值。如果控件是<select>且值无效，它将不会改变，这是一个可接受的折衷。
-                        // 底层数据模型已经更新。
-                        nodeControl.value = newValue;
+                // 2. 仅重绘当前节点，使卡片内容与详情同步（若节点组存在，安全重绘）
+                try {
+                    redrawNode(nodeId);
+                } catch (e) {
+                    console.warn('重绘节点失败，回退到全量重绘:', e);
+                    // 回退方案：保持缩放，重绘全局，避免节点丢失
+                    let savedTransform = null;
+                    if (svg && !svg.empty()) {
+                        try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
                     }
-                });
+                    calculateLayout();
+                    drawWorkflow();
+                    if (savedTransform && svg && !svg.empty()) {
+                        try {
+                            const zoom = d3.zoom()
+                                .scaleExtent([0.1, 3])
+                                .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
+                                .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                            svg.call(zoom);
+                            svg.call(zoom.transform, savedTransform);
+                        } catch {}
+                    }
+                }
 
                 // 3. 提示用户保存成功
                 alert(`节点 ${nodeId} 的设置已保存并更新。`);
+                // 保持详情面板处于打开状态
+                detailPanel.classList.remove('hidden');
             }
         });
     }
@@ -3814,8 +4215,8 @@ function showAIDialog(nodeId) {
             console.log('关闭按钮被点击');
             dialog.classed('open', false);  // 移除 open 类
             dialog.classed('hidden', true);  // 添加 hidden 类
-            currentAINodeId = null;
-        });
+        currentAINodeId = null;
+    });
     }
     
     // 绑定提交按钮
@@ -4193,5 +4594,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 初始化
         updateUI();
+    }
+});
+
+// 详情面板关闭按钮事件
+document.addEventListener('DOMContentLoaded', function() {
+    const closeBtn = document.getElementById('close-detail-btn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function() {
+            const detailPanel = document.getElementById('node-detail-panel');
+            if (detailPanel) {
+                detailPanel.classList.add('hidden');
+            }
+        });
     }
 });
