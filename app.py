@@ -6,6 +6,7 @@ import os
 import glob # 导入glob库
 import logging
 import uuid # 用于生成唯一的UUID
+from openai import OpenAI
 import re   # 用于解析变量引用
 
 # --- 状态管理 ---
@@ -528,7 +529,7 @@ def load_workflow():
         with open(filepath, 'r', encoding='utf-8') as f:
             workflow_data = json.load(f)
         
-        # **核心修正：在这里记录原始格式并将其包含在响应中**
+        # 核心修正：在这里记录原始格式并将其包含在响应中
         original_format = 'system' # 默认为系统格式
         if 'WFWorkflowActions' in workflow_data and 'nodes' not in workflow_data:
             print(f"检测到标准输入格式 ('shortcut')，正在为 '{filename}' 进行转换...")
@@ -636,7 +637,11 @@ def upload_workflow():
         return jsonify({"success": False, "error": "无效的文件类型，请上传JSON文件"}), 400
 
 # AI分析端点，处理客户端发送的AI分析请求
-from openai import OpenAI
+import json
+import logging
+import requests
+
+# --- 全局变量和初始化 ---
 
 # 初始化大语言模型客户端
 client = OpenAI(
@@ -645,85 +650,217 @@ client = OpenAI(
 )
 
 # 模型配置
-LLM_MODEL = "qwen-vl-plus"  # 使用xAI的Grok 3模型，需根据实际API调整
-TEMPERATURE = 0.3  # 生成文本的随机性，值越低越稳定
+LLM_MODEL = "qwen-max"
+TEMPERATURE = 0.3
+
+# 在应用启动时加载一次工具信息
+AVAILABLE_TOOLS = {}
+try:
+    with open('static/js/data/3_all_api2info_name_summary.json', 'r', encoding='utf-8') as f:
+        AVAILABLE_TOOLS = json.load(f)
+except Exception as e:
+    logging.error(f"加载工具文件失败: {e}")
+
+def filter_tools(query, tools, max_count=20):
+    """根据用户查询过滤和排序工具列表（新版）"""
+    if not query:
+        return dict(list(tools.items())[:max_count])
+
+    query_lower = query.lower()
+    scored_tools = []
+
+    for name, info in tools.items():
+        score = 0
+        cn_name = info.get('中文名称', '').lower()
+        description = info.get('一句话中文描述', '').lower()
+
+        # 规则1: 中文名称是查询的一部分 (例如, 查询="我需要保存文件", 名称="保存文件")
+        # 给予高分，并根据名称长度加权，以优先匹配更具体的工具
+        if cn_name in query_lower:
+            score += 50 + len(cn_name) * 2
+
+        # 规则2: 查询是中文名称的一部分 (例如, 查询="保存", 名称="保存文件")
+        # 适用于用户输入单个关键词的情况
+        if query_lower in cn_name:
+            score += 30
+
+        # 规则3: 查询与描述有重合
+        # 计算查询词和描述之间的重合字符数，作为基础分
+        common_chars_count = len(set(query_lower) & set(description))
+        if common_chars_count > 1:
+            score += common_chars_count
+
+        if score > 0:
+            scored_tools.append((name, info, score))
+
+    # 按分数从高到低排序
+    scored_tools.sort(key=lambda x: x[2], reverse=True)
+
+    # 构建最终的有序字典
+    filtered_tools = {name: info for name, info, score in scored_tools}
+    
+    return dict(list(filtered_tools.items())[:max_count])
 
 
-# AI分析端点，处理客户端发送的AI分析请求
 @app.route('/ai_analysis', methods=['POST'])
 def ai_analysis():
     try:
-        # 1. 获取并解析前端数据
         data = request.json
         user_input = data.get('input', '')
-        mode = data.get('mode', 'tool-suggestion') # 默认为工具推荐
+        mode = data.get('mode', 'tool-suggestion') # 默认模式
         selected_node_ids = data.get('selected_node_ids', [])
         workflow_data = data.get('workflow_data', {})
+
+        # --- 动态构建System Prompt ---
+        system_prompt = f"""
+你是一个专业的、严格的自动化工作流构建助手。你的核心任务是根据用户提供的上下文和工具集，来完成指定模式下的任务。
+
+# 核心规则
+1.  忠于工具集: 你的所有建议、生成和编辑都必须严格基于提供的“可用工具列表”。绝不允许虚构或推荐列表之外的任何工具。
+2.  精确匹配: 如果在工具集中找不到能满足用户请求的工具，你必须明确回答：“根据可用的工具，无法完成该请求。”
+3.  结构化输出: 你的回答必须清晰、结构化，并严格遵循每个模式的格式要求。禁止使用任何代码块标记（如 ```）。
+
+# 任务模式详解
+
+## 模式: Tool Suggestion (工具推荐)
+-   目标: 根据用户模糊的需求，从“可用工具列表”中推荐3-5个最相关的工具。
+-   输出格式: 每个工具的推荐信息另起一段，用分割线 `---` 隔开。
+    -   工具ID: `[工具的ID]`
+    -   中文名称: `[工具的中文名称]`
+    -   一句话描述: `[工具的一句话描述]`
+
+## 模式: Point & Edit (指点与编辑)
+-   目标: 基于用户选定的一个或多个工作流节点，并结合用户的修改指令，提供具体的优化建议。这可能包括修改参数、替换为更合适的工具，或调整节点逻辑。
+-   上下文: 你会收到“已选节点信息”和“可用工具列表”。
+-   输出格式:
+    1.  问题诊断: 首先，用一句话总结当前节点存在的问题或可优化空间。
+    2.  修改建议:
+        -   对于参数修改: 清晰地列出要修改的参数名、旧值和建议的新值。
+        -   对于节点替换: 推荐一个或多个“可用工具列表”中的工具作为替代品，并说明替换的理由。
+    3.  理由阐述: 简要解释为什么提出这些建议。
+
+## 模式: Generate (生成工作流)
+-   目标: 根据用户的最终需求，利用“可用工具列表”从零开始设计一个完整、逻辑连贯的工作流方案。
+-   输出格式:
+    1.  方案概述: 用一两句话总结这个工作流的整体设计思路和目标。
+    2.  步骤列表:
+        -   步骤 [编号]: [使用工具的中文名称]
+            -   工具ID: `[工具的ID]`
+            -   目的: 简要说明此步骤要完成的任务。
+            -   关键参数建议: 列出需要用户关注或填写的关键参数及其建议值或说明。
+            -   数据流: 清晰说明此步骤的输入来自哪里（例如，上一步的输出、用户输入等），以及其输出将用于哪个步骤。
+"""
         
-        # 2. 根据模式构建动态的、上下文感知的Prompt
-        instruction = ""
-        context_data = ""
+        final_user_prompt = ""
+        
+        # --- 根据模式构建 User Prompt ---
+        
+        # 为所有模式准备一个精简的工具列表字符串
+        # 使用 filter_tools 减少上下文长度
+        relevant_tools = filter_tools(user_input, AVAILABLE_TOOLS, max_count=40)
+        tool_list_str = "\n".join([f"- {name} ({info.get('中文名称', 'N/A')}): {info.get('一句话中文描述', 'N/A')}" for name, info in relevant_tools.items()])
 
         if mode == 'point-and-edit' and selected_node_ids:
-            instruction = "你是一个工作流编辑助手。用户选择了一个或多个节点，并提供了一些指令。请分析节点信息和用户指令，然后生成一个简洁、可执行的修改建议或对节点的解释。以Markdown格式返回。"
-            selected_nodes = {node_id: workflow_data.get('nodes', {}).get(node_id) for node_id in selected_node_ids}
-            context_data = f"""
-### 已选节点信息
+            # 1. 提取选定节点及其上下文的信息
+            nodes_map = workflow_data.get('nodes', {})
+            selected_nodes_context = {}
+            
+            # 创建一个反向映射，用于查找父节点
+            node_parents = {child_id: parent_id for parent_id, node in nodes_map.items() for child_id in [node.get('next'), node.get('true_branch'), node.get('false_branch'), node.get('next_in_loop')] if child_id}
+
+            for node_id in selected_node_ids:
+                node_data = nodes_map.get(node_id, {})
+                
+                # 查找前驱节点
+                predecessor_id = node_parents.get(node_id)
+                predecessor_info = None
+                if predecessor_id and predecessor_id in nodes_map:
+                    predecessor_node = nodes_map[predecessor_id]
+                    predecessor_info = f"{predecessor_node.get('name')} ({predecessor_id})"
+
+                # 查找后继节点
+                successor_id = node_data.get('next') or node_data.get('true_branch') # 简化处理，取第一个可能的后继
+                successor_info = None
+                if successor_id and successor_id in nodes_map:
+                    successor_node = nodes_map[successor_id]
+                    successor_info = f"{successor_node.get('name')} ({successor_id})"
+
+                selected_nodes_context[node_id] = {
+                    "name": node_data.get("name"),
+                    "type": node_data.get("type"),
+                    "tool_id": node_data.get("tool", {}).get("name"),
+                    "parameters": node_data.get("tool", {}).get("params", {}),
+                    "predecessor": predecessor_info,
+                    "successor": successor_info
+                }
+            context_info = json.dumps(selected_nodes_context, indent=2, ensure_ascii=False)
+            
+            # 2. 构建用户提示
+            final_user_prompt = f"""
+# 任务上下文
+- 模式: Point & Edit
+- 我的指令: "{user_input}"
+
+## 已选节点及其前后关系
 ```json
-{json.dumps(selected_nodes, indent=2, ensure_ascii=False)}
+{context_info}
 ```
+
+## 可用工具列表 (用于替换建议)
+{tool_list_str}
+
+---
+请根据以上信息，严格按照系统指令中定义的“Point & Edit”模式的输出格式，给出您的修改建议。要特别注意节点的前后数据流关系。
 """
         elif mode == 'generate':
-            instruction = "你是一个工作流生成专家。请根据用户的描述，设计一个满足需求的工作流结构。返回一个清晰的步骤列表或高级概述。以Markdown格式返回。"
-            # 在生成模式下，可以提供整个工作流作为上下文
-            context_data = f"""
-                            ### 当前工作流概览
-                            (为了简洁，这里只显示节点数量: {len(workflow_data.get('nodes', {}))})
-                            """
-        else: # 默认是 'tool-suggestion'
-            instruction = "你是一个工具推荐助手。根据用户的自然语言输入，从可用工具列表中推荐最合适的工具或操作。如果可能，请解释为什么推荐该工具。以Markdown格式返回。"
-            # 在此模式下，可以提供工具列表作为上下文
-            # context_data = "### 可用工具列表\n- 工具A\n- 工具B\n- ..."
+            # 为生成模式添加当前工作流的摘要
+            workflow_summary = "当前工作流为空。"
+            if workflow_data and 'nodes' in workflow_data and len(workflow_data['nodes']) > 1:
+                node_count = len(workflow_data['nodes'])
+                node_names = [f"{node.get('name', '未知节点')}" for nid, node in workflow_data['nodes'].items() if nid != 'node_1']
+                workflow_summary = f"当前工作流已有 {node_count-1} 个有效节点，依次为：{' -> '.join(node_names)}。"
 
-        # 组合最终的Prompt
-        final_prompt = f"""
-                        **任务指令:**
-                        {instruction}
+            final_user_prompt = f"""
+# 任务上下文
+- 模式: Generate
+- 我的需求: "{user_input}"
+- {workflow_summary}
 
-                        **上下文:**
-                        {context_data}
+## 可用工具列表
+{tool_list_str}
 
-                        **用户输入:**
-                        {user_input}
-                        """
-                
-        # 3. 调用大语言模型API (这里使用模拟回复)
-        # 在实际应用中，您将取消下面的注释并调用真实API
-        # response = client.chat.completions.create(
-        #     model=LLM_MODEL,
-        #     messages=[
-        #         {"role": "system", "content": instruction},
-        #         {"role": "user", "content": f"Context:\n{context_data}\n\nInput: {user_input}"}
-        #     ],
-        #     temperature=TEMPERATURE,
-        # )
-        # ai_response_text = response.choices[0].message.content.strip()
+---
+请根据我的需求，并严格从“可用工具列表”中选择工具，按照系统指令中定义的“Generate”模式的输出格式，为我设计一个完整的工作流。如果当前工作流不为空，请考虑在现有基础上进行扩展或修改。
+"""
+        else:  # 'tool-suggestion'
+            final_user_prompt = f"""
+# 任务上下文
+- 模式: Tool Suggestion
+- 我的需求: "{user_input}"
 
-        # --- 模拟回复 ---
-        ai_response_text = f"#### AI 模拟回复\n\n"
-        ai_response_text += f"**收到模式**: `{mode}`\n"
-        ai_response_text += f"**用户输入**: `{user_input}`\n"
-        if selected_node_ids:
-            ai_response_text += f"**选中节点**: `{', '.join(selected_node_ids)}`\n\n"
-        ai_response_text += "根据您的请求，我建议执行以下操作：[这里是AI生成的具体建议...]"
-        # --- 模拟回复结束 ---
+## 可用工具列表
+{tool_list_str}
 
-        # 4. 返回与前端期望格式一致的JSON
+---
+请根据我的需求，严格按照系统指令中定义的“Tool Suggestion”模式的输出格式，为我推荐3-5个最相关的工具。
+"""
+
+        # 调用大语言模型API
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": final_user_prompt}
+            ],
+            temperature=TEMPERATURE,
+        )
+        ai_response_text = response.choices[0].message.content.strip()
+        
         return jsonify({'response': ai_response_text})
 
     except Exception as e:
         logging.error(f"AI分析时发生严重错误: {str(e)}", exc_info=True)
         return jsonify({'error': f'AI分析失败，服务器内部错误: {str(e)}'}), 500
 
-if __name__ == '__main__':  
+if __name__ == '__main__':
     app.run(debug=True)

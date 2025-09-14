@@ -418,35 +418,58 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         },
 
-        handleSubmit() {
+        async handleSubmit() {
             if (!this.inputValue.trim() || this.isAiResponding) return;
-
-            // 诊断日志：在发送前检查节点数据
-            console.log('准备发送消息...');
-            console.log('当前模式:', this.currentMode);
-            console.log('将要引用的节点数据:', JSON.stringify(persistentSelectedNodes));
-            
+        
             const userMessageContent = this.inputValue.trim();
-            this.addMessage('user', userMessageContent, this.currentMode, false, persistentSelectedNodes);
+            const currentMode = this.currentMode;
+            const selectedNodes = [...persistentSelectedNodes];
+        
+            this.addMessage('user', userMessageContent, currentMode, false, selectedNodes);
             this.inputValue = '';
             this.isAiResponding = true;
-            
-            // Add loading indicator
-            this.addMessage('assistant', '', this.currentMode, true);
+            this.addMessage('assistant', '', currentMode, true);
             this.render();
-
-            // Simulate AI response
-            setTimeout(() => {
-                this.isAiResponding = false;
-                let response = `这是对“${userMessageContent}”的模拟回复。`;
-                if (persistentSelectedNodes.length > 0) {
-                    const nodeNames = persistentSelectedNodes.map(n => n.title || n.name).join(', ');
-                    response += ` (已引用节点: ${nodeNames})`;
+        
+            try {
+                // 1. 获取当前工作流数据
+                // 假设工作流数据存储在全局或可访问的作用域中
+                const workflowData = window.workflowData || {}; 
+        
+                // 2. 构建请求体
+                const requestBody = {
+                    input: userMessageContent,
+                    mode: currentMode.toLowerCase().replace(/ & /g, '-'), // e.g., "Point & Edit" -> "point-and-edit"
+                    selected_node_ids: selectedNodes.map(n => n.id),
+                    workflow_data: workflowData
+                };
+        
+                // 3. 发送 Fetch 请求
+                const response = await fetch('/ai_analysis', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody),
+                });
+        
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'AI服务连接失败');
                 }
-                this.updateLastMessage(response);
-                // 不要在这里清除节点，让它们在 Point & Edit 模式下持久存在
-                // persistentSelectedNodes = []; 
-            }, 1500);
+        
+                const data = await response.json();
+                
+                // 4. 处理响应 (新逻辑：无依赖)
+                this.updateLastMessage(data.response, selectedNodes);
+        
+            } catch (error) {
+                console.error('AI分析请求失败:', error);
+                this.updateLastMessage(`> **错误:** ${error.message}`);
+            } finally {
+                this.isAiResponding = false;
+                // 在这里我们不清除 selectedNodes，让它在 Point & Edit 模式下持久
+            }
         },
 
         handleModeChange(mode) {
@@ -599,7 +622,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (this.messages.length > 0) {
                 const lastMessage = this.messages[this.messages.length - 1];
                 if (lastMessage.isLoading) {
-                    lastMessage.content = newContent;
+                    // 安全地处理文本内容：转义HTML并保留换行
+                    const tempDiv = document.createElement('div');
+                    tempDiv.textContent = newContent;
+                    const escapedContent = tempDiv.innerHTML.replace(/\n/g, '<br>');
+
+                    lastMessage.content = escapedContent;
                     lastMessage.isLoading = false;
                     lastMessage.timestamp = new Date().toISOString();
                     lastMessage.relatedNodes = [...nodes];
