@@ -308,6 +308,24 @@ async function loadWorkflowByName(filename) {
             window.dispatchEvent(new Event('resize'));
         }); // 0毫秒的延迟通常足够了
         
+        // 初始化撤销/重做历史管理
+        if (window.HistoryManager) {
+            window.HistoryManager.init({
+                getState: () => workflowData,
+                setState: (state) => {
+                    workflowData = state;
+                    // 应用状态并重建视图
+                    updateNodeIdCounter();
+                    buildNodeMap();
+                    calculateLayout();
+                    drawWorkflow();
+                    bindEvents();
+                },
+                onChange: () => {},
+                max: 10
+            });
+        }
+        
     } catch (error) {
         console.error(`加载工作流 ${filename} 出错:`, error);
         alert(`加载工作流失败: ${error.message}`);
@@ -2512,6 +2530,11 @@ function dragEnded(event, d) {
     
     // 标记节点已被手动定位
     d.manuallyPositioned = true;
+
+    // 记录历史：将拖动作为一个独立撤销步骤
+    if (window.HistoryManager) {
+        window.HistoryManager.push();
+    }
 }
 
 // 更新与节点相连的连接线
@@ -3053,6 +3076,11 @@ function updateNodeWithoutRedraw(nodeId, propertyPath, value) {
     if (workflowData.nodes[nodeId]) {
         setNestedProperty(workflowData.nodes[nodeId], pathParts, value);
     }
+
+    // 记录历史
+    if (window.HistoryManager) {
+        window.HistoryManager.push();
+    }
 }
 
 // 高亮节点
@@ -3299,6 +3327,11 @@ function addNewNodeToWorkflow(template, x, y) {
         isAddingNode = false;
         
         console.log(`节点 ${nodeId} 已添加到工作流`);
+
+        // 记录历史
+        if (window.HistoryManager) {
+            window.HistoryManager.push();
+        }
     } catch (error) {
         // 重置添加节点标志
         isAddingNode = false;
@@ -3428,6 +3461,11 @@ function deleteNode(nodeId) {
         isDeletingNode = false;
         
         console.log(`节点 ${nodeId} 已删除`);
+
+        // 记录历史
+        if (window.HistoryManager) {
+            window.HistoryManager.push();
+        }
     } catch (error) {
         // 重置删除节点标志
         isDeletingNode = false;

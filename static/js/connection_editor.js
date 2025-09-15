@@ -701,6 +701,11 @@ function completeConnection(connectionType) {
         window.setCreatingConnectionFlag(false);
     }
     
+    // 记录历史：将一次连接创建作为独立撤销步骤
+    if (window.HistoryManager) {
+        window.HistoryManager.push();
+    }
+
     console.log(`完成从 ${sourceNodeId} 到 ${targetNodeId} 的连接创建，连接类型: ${connectionType}`);
 }
 
@@ -925,6 +930,11 @@ function deleteConnection(sourceNodeId, targetNodeId, connectionType) {
         }
         
         console.log(`连接已删除: ${sourceNodeId} -> ${targetNodeId} (类型: ${connectionType})`);
+
+        // 记录历史：将一次连接删除作为独立撤销步骤
+        if (window.HistoryManager) {
+            window.HistoryManager.push();
+        }
     } catch (error) {
         console.error('删除连接时出错:', error);
     } finally {
