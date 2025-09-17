@@ -249,7 +249,7 @@ async function initializeEditor() {
         // 设置下拉框的默认选中项
         selector.value = last_saved;
 
-        // 为下拉框添加“改变”事件监听，当用户选择新文件时加载它
+        // 为下拉框添加"改变"事件监听，当用户选择新文件时加载它
         selector.addEventListener('change', (event) => {
             loadWorkflowByName(event.target.value);
         });
@@ -302,7 +302,7 @@ async function loadWorkflowByName(filename) {
         isInitialLoading = false; // 标记加载完成
         console.log(`工作流 ${filename} 初始化完成`);
         
-        // 手动触发一次 resize 事件，强制浏览器使用“画布改变重新加载”的逻辑
+        // 手动触发一次 resize 事件，强制浏览器使用"画布改变重新加载"的逻辑
         setTimeout(() => {
             console.log("手1动触发 resize 事件以修正初始布局...");
             window.dispatchEvent(new Event('resize'));
@@ -310,13 +310,39 @@ async function loadWorkflowByName(filename) {
         
         // 初始化撤销/重做历史管理
         if (window.HistoryManager) {
+            const getCurrentStateForHistory = () => {
+                const positions = {};
+                Object.values(nodeMap || {}).forEach(n => {
+                    positions[n.id] = { x: n.x, y: n.y, manuallyPositioned: !!n.manuallyPositioned };
+                });
+                return { data: workflowData, positions };
+            };
+
+            const applyPositionsFromSnapshot = (positions) => {
+                if (!positions) return;
+                Object.entries(positions).forEach(([id, pos]) => {
+                    if (nodeMap[id]) {
+                        nodeMap[id].x = pos.x;
+                        nodeMap[id].y = pos.y;
+                        nodeMap[id].manuallyPositioned = (pos.manuallyPositioned !== undefined) ? pos.manuallyPositioned : true;
+                    }
+                });
+            };
+
             window.HistoryManager.init({
-                getState: () => workflowData,
-                setState: (state) => {
-                    workflowData = state;
-                    // 应用状态并重建视图
+                getState: () => getCurrentStateForHistory(),
+                setState: (snapshot) => {
+                    const state = snapshot && snapshot.data ? snapshot : { data: snapshot, positions: null };
+                    workflowData = state.data;
+                    // 在还原期间避免用旧 nodeMap 覆盖位置
+                    const prevInitial = isInitialLoading;
+                    isInitialLoading = true;
                     updateNodeIdCounter();
                     buildNodeMap();
+                    // 应用历史中的坐标
+                    applyPositionsFromSnapshot(state.positions);
+                    // 现在允许布局，但尊重 manuallyPositioned
+                    isInitialLoading = prevInitial;
                     calculateLayout();
                     drawWorkflow();
                     bindEvents();
@@ -685,7 +711,7 @@ function calculateLinkPoints(source, target, type) {
 
   const pathGenerators = {
     /**
-     * 创建一条平滑的“S”形贝塞尔曲线，用于标准的水平连接。
+     * 创建一条平滑的"S"形贝塞尔曲线，用于标准的水平连接。
      */
     getSmoothStepPath: (sp, tp) => {
       const dx = tp.x - sp.x;
@@ -699,7 +725,7 @@ function calculateLinkPoints(source, target, type) {
     },
 
     /**
-     * 为分支逻辑创建一条垂直方向的“C”形或“S”形贝塞尔曲线。
+     * 为分支逻辑创建一条垂直方向的"C"形或"S"形贝塞尔曲线。
      */
     getVerticalBranchPath: (sp, tp, type) => {
         const dy = tp.y - sp.y;
@@ -1142,7 +1168,7 @@ function findReferenceValue(obj) {
     }
 
     // 步骤 3: 返回下拉框的规范值。这始终是所有者节点的 UUID (如果存在)。
-    // 这会将变量名引用正确地“翻译”回其所有者节点的 UUID。
+    // 这会将变量名引用正确地"翻译"回其所有者节点的 UUID。
     return ownerNode.tool?.params?.UUID || null; // 如果所有者没有UUID，则返回null
 }
 
@@ -1671,6 +1697,25 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         const icon = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
         icon.setAttribute('class', 'node-param-icon');
         icon.textContent = getParamIcon(param.key, param.type);
+        
+        // 如果是 WFInput，且其值中存在引用(包含 OutputUUID)，则使用被引用卡片的图标
+        if (param.key === 'WFInput') {
+            try {
+                const refUuid = findReferenceValue(param.value);
+                if (refUuid) {
+                    const referencedNode = Object.values(nodeMap).find(n => n.tool && n.tool.params && n.tool.params.UUID === refUuid);
+                    if (referencedNode) {
+                        const actionIdentifier = referencedNode.tool ? referencedNode.tool.name : null;
+                        const refIcon = actionIdentifier ? (actionIdentifierToIcon[actionIdentifier] || referencedNode.icon) : referencedNode.icon;
+                        if (refIcon) {
+                            icon.textContent = refIcon;
+                        }
+                    }
+                }
+            } catch (e) {
+                // 安静失败，保持默认输入图标
+            }
+        }
         pill.appendChild(icon);
 
         // 处理所有参数（包括WFInput和其他优先级参数）
@@ -1683,11 +1728,117 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             typeBadge.textContent = paramInfo.type;
             pill.appendChild(typeBadge);
 
-            // 显示值
+            // 显示值/选择器
+            if (param.key === 'WFInput') {
+                // 使用全局 uuid->OutputName 映射构建下拉选项
+                const select = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
+                select.setAttribute('class', 'node-param-select');
+                // 允许卡片直接修改 INPUT 来源
+                select.style.cursor = 'pointer';
+                
+                // 占位项（不可选）
+                const placeholder = document.createElementNS('http://www.w3.org/1999/xhtml', 'option');
+                placeholder.value = '';
+                placeholder.textContent = '选择来源(OUTPUTNAME)';
+                placeholder.disabled = true;
+                placeholder.style.color = '#999';
+                select.appendChild(placeholder);
+                
+                // 构建选项列表（优先使用 uuidOutputNameMap，若不足则从各节点的 WFInput 中补齐）
+                const optsMap = new Map();
+                if (uuidOutputNameMap) {
+                    Object.entries(uuidOutputNameMap).forEach(([uuid, name]) => {
+                        if (uuid && name && !optsMap.has(uuid)) optsMap.set(uuid, name);
+                    });
+                }
+                // 从所有节点中寻找 WFInput 的 Value.OutputUUID 与 OutputName 作为补充
+                try {
+                    Object.values(workflowData.nodes || {}).forEach(n => {
+                        const v = n && n.tool && n.tool.params && n.tool.params.WFInput && n.tool.params.WFInput.Value;
+                        const u = v && (v.OutputUUID || v.VariableUUID || v.VariableName);
+                        const name = v && v.OutputName;
+                        if (u && name && !optsMap.has(u)) optsMap.set(u, name);
+                    });
+                } catch {}
+                const opts = Array.from(optsMap.entries()).map(([uuid, name]) => ({ uuid, name }));
+                opts.forEach(opt => {
+                    const o = document.createElementNS('http://www.w3.org/1999/xhtml', 'option');
+                    o.value = opt.uuid;
+                    o.textContent = opt.name;
+                    o.setAttribute('data-output-name', opt.name);
+                    select.appendChild(o);
+                });
+                
+                // 设置当前选择（根据当前引用的 UUID）
+                const currentUuid = findReferenceValue(param.value);
+                if (currentUuid) {
+                    select.value = currentUuid;
+                } else {
+                    // 没有当前引用时，让占位项显示为当前项但不可选
+                    placeholder.selected = true;
+                }
+                
+                // 变更时联动：仅更新 WFInput.Value.OutputUUID 与 OutputName，保留 WFInput 其他属性
+                select.addEventListener('change', function() {
+                    const selectedUuid = this.value;
+                    const selectedName = this.selectedOptions && this.selectedOptions[0] 
+                        ? this.selectedOptions[0].getAttribute('data-output-name')
+                        : '';
+                    if (!selectedUuid) return;
+                    
+                    try {
+                        // 更新内存中的节点与源数据（仅局部字段）
+                        const updateWFInputValue = (wfinputObj) => {
+                            if (!wfinputObj || typeof wfinputObj !== 'object') return;
+                            if (!wfinputObj.Value || typeof wfinputObj.Value !== 'object') wfinputObj.Value = {};
+                            if (!wfinputObj.Value.Type) wfinputObj.Value.Type = 'ActionOutput';
+                            wfinputObj.Value.OutputUUID = selectedUuid;
+                            wfinputObj.Value.OutputName = selectedName;
+                        };
+                        if (nodeData && nodeData.tool && nodeData.tool.params) {
+                            nodeData.tool.params.WFInput = nodeData.tool.params.WFInput || {};
+                            updateWFInputValue(nodeData.tool.params.WFInput);
+                        }
+                        if (workflowData && workflowData.nodes && workflowData.nodes[nodeData.id]) {
+                            const wfNode = workflowData.nodes[nodeData.id];
+                            if (wfNode.tool && wfNode.tool.params) {
+                                wfNode.tool.params.WFInput = wfNode.tool.params.WFInput || {};
+                                updateWFInputValue(wfNode.tool.params.WFInput);
+                            }
+                        }
+                        
+                        // 推入历史并局部重绘
+                        if (window.HistoryManager) {
+                            window.HistoryManager.push();
+                        }
+                        try { redrawNode(nodeData.id); } catch(e) {
+                            let savedTransform = null;
+                            if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
+                            }
+                            calculateLayout();
+                            drawWorkflow();
+                            if (savedTransform && svg && !svg.empty()) {
+                                try {
+                                    const zoom = d3.zoom()
+                                        .scaleExtent([0.1, 3])
+                                        .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
+                                        .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                                    svg.call(zoom);
+                                    svg.call(zoom.transform, savedTransform);
+                                } catch {}
+                            }
+                        }
+                    } catch (e) {
+                        console.error('更新WFInput失败:', e);
+                    }
+                });
+                pill.appendChild(select);
+            } else {
             const valueDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
             valueDisplay.setAttribute('class', 'node-param-value-display');
             valueDisplay.textContent = paramInfo.value;
             pill.appendChild(valueDisplay);
+            }
         } else {
             // 如果没有找到类型和值，显示空状态
             const emptyDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
@@ -2118,7 +2269,7 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                 
                 const availableRefs = getAvailableReferences();
                 newControl.innerHTML = '<option value="">选择引用...</option>' + availableRefs.map(r => 
-                    `<option value="${r.value}" data-type="${r.type}" data-output-name="${r.outputName || ''}">${r.label}</option>`
+                    `<option value="${r.value}" data-type="${r.type}" data-output-name="${r.outputName || ''}">${r.outputName || r.label}</option>`
                 ).join('');
 
                 const currentRefString = container.dataset.referenceValue;
@@ -2145,44 +2296,33 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
 
                     if (type === 'uuid') {
                         const outputName = selectedOption.dataset.outputName;
-                        const newAttachment = {
-                            "OutputUUID": selectedValue,
-                            "Type": "ActionOutput",
-                            "OutputName": outputName
-                        };
-
-                        // --- 全新逻辑：使用原始值作为模板来替换引用 ---
-                        const template = JSON.parse(JSON.stringify(value)); // 使用闭包中的原始 value
-
-                        function findAndReplace(current) {
+                        // Patch only OutputUUID/OutputName inside existing structure
+                        const template = JSON.parse(JSON.stringify(value));
+                        function patchReference(current) {
                             if (typeof current !== 'object' || current === null) return false;
                             for (const key in current) {
-                                if (current.hasOwnProperty(key)) {
+                                if (!Object.prototype.hasOwnProperty.call(current, key)) continue;
                                     const child = current[key];
-                                    // 寻找标志性的 "ActionOutput" 类型来替换
-                                    if (typeof child === 'object' && child !== null && child.Type === 'ActionOutput' && child.hasOwnProperty('OutputUUID')) {
-                                        current[key] = newAttachment;
-                                        return true; // 找到并替换
-                                    }
-                                    if (findAndReplace(child)) {
-                                        return true; // 从子调用中传播“已找到”状态
-                                    }
+                                if (child && typeof child === 'object' && child.Type === 'ActionOutput' && 'OutputUUID' in child) {
+                                    child.OutputUUID = selectedValue;
+                                    child.OutputName = outputName;
+                                    return true;
                                 }
+                                if (patchReference(child)) return true;
                             }
                             return false;
                         }
-
-                        // 尝试替换；如果失败（例如，从一个空值创建引用），则回退
-                        if (findAndReplace(template)) {
+                        if (patchReference(template)) {
                             newValueObject = template;
                         } else {
-                            // 回退到最常见的默认结构
-                            newValueObject = {
-                                "Value": newAttachment,
-                                "WFSerializationType": "WFTextTokenAttachment"
-                            };
+                            // Fallback: add minimal structure without wiping other keys
+                            newValueObject = template;
+                            if (!newValueObject.Value || typeof newValueObject.Value !== 'object') newValueObject.Value = {};
+                            newValueObject.Value.Type = 'ActionOutput';
+                            newValueObject.Value.OutputUUID = selectedValue;
+                            newValueObject.Value.OutputName = outputName;
+                            if (!newValueObject.WFSerializationType) newValueObject.WFSerializationType = 'WFTextTokenAttachment';
                         }
-                        // --- 新逻辑结束 ---
 
                     } else { // type === 'variable'
                         newValueObject = selectedValue;
@@ -2190,8 +2330,97 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                     
                     updateNodeWithoutRedraw(d.id, paramPath, newValueObject);
                     container.dataset.referenceValue = JSON.stringify(newValueObject);
+                    // 立即同步到节点卡片显示
+                    try { redrawNode(d.id); } catch(e) {
+                        let savedTransform = null;
+                        if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
+                        }
+                        calculateLayout();
+                        drawWorkflow();
+                        if (savedTransform && svg && !svg.empty()) {
+                            try {
+                                const zoom = d3.zoom()
+                                    .scaleExtent([0.1, 3])
+                                    .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
+                                    .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                                svg.call(zoom);
+                                svg.call(zoom.transform, savedTransform);
+                            } catch {}
+                        }
+                    }
                 });
 
+            } else {
+                // 特殊处理：详情面板中 WFInput 多层嵌套下的 OutputName 使用下拉，并联动更新 OutputUUID
+                const isWFInputOutputName = (key === 'OutputName') && /(^|\.)WFInput(\.|$)/.test(paramPath);
+                if (isWFInputOutputName) {
+                    newControl = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
+                    newControl.setAttribute('class', 'param-value-selector');
+
+                    const availableRefs = getAvailableReferences();
+                    newControl.innerHTML = '<option value="">选择引用...</option>' + availableRefs.map(r => 
+                        `<option value="${r.value}" data-type="${r.type}" data-output-name="${r.outputName || ''}">${r.outputName || r.label}</option>`
+                    ).join('');
+
+                    // 当前 UUID
+                    const uuidPath = paramPath.replace(/\.OutputName$/, '.OutputUUID');
+                    let currentUuid = null;
+                    try {
+                        // 从 node 原始数据读取当前 UUID
+                        const parts = uuidPath.split('.');
+                        let cursor = d;
+                        for (const p of parts) {
+                            if (p === 'tool' || p === 'params') { cursor = cursor[p]; continue; }
+                            if (p in cursor) cursor = cursor[p]; else { cursor = null; break; }
+                        }
+                        if (cursor && typeof cursor === 'string') currentUuid = cursor;
+                    } catch {}
+                    if (currentUuid) {
+                        newControl.value = currentUuid;
+                    } else {
+                        // 若找不到 UUID，尝试用当前 OutputName 反查匹配项
+                        const currentName = typeof value === 'string' ? value : '';
+                        if (currentName) {
+                            const match = availableRefs.find(r => r.outputName === currentName);
+                            if (match) newControl.value = match.value;
+                        }
+                    }
+
+                    newControl.addEventListener('change', function() {
+                        const selectedOption = this.options[this.selectedIndex];
+                        if (!selectedOption || !this.value) return;
+                        const selectedUuid = this.value;
+                        const outputName = selectedOption.dataset.outputName || '';
+                        // 仅替换两个字段，保留其他不变
+                        updateNodeWithoutRedraw(d.id, uuidPath, selectedUuid);
+                        updateNodeWithoutRedraw(d.id, paramPath, outputName);
+
+                        // 同步卡片显示
+                        try { redrawNode(d.id); } catch(e) {
+                            let savedTransform = null;
+                            if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
+                            }
+                            calculateLayout();
+                            drawWorkflow();
+                            if (savedTransform && svg && !svg.empty()) {
+                                try {
+                                    const zoom = d3.zoom()
+                                        .scaleExtent([0.1, 3])
+                                        .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
+                                        .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                                    svg.call(zoom);
+                                    svg.call(zoom.transform, savedTransform);
+                                } catch {}
+                            }
+                        }
+                    });
+
+                    // 允许交互，并阻止冒泡影响外层拖拽
+                    newControl.style.pointerEvents = 'auto';
+                    const stopPropagationOnly = (e) => e.stopPropagation();
+                    ['mousedown', 'click', 'contextmenu', 'dragstart', 'drag', 'dragend', 'wheel'].forEach(event => {
+                        newControl.addEventListener(event, stopPropagationOnly);
+                    });
             } else {
                 newControl = document.createElementNS('http://www.w3.org/1999/xhtml', 'input');
                 newControl.setAttribute('type', 'text');
@@ -2203,6 +2432,7 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                     try { if (!newValue.startsWith('${')) newValue = JSON.parse(newValue); } catch (e) {}
                     updateNodeWithoutRedraw(d.id, paramPath, newValue);
                 });
+                }
             }
             newControl.style.pointerEvents = 'auto';
             newControl.dataset.paramPath = paramPath;
@@ -2530,11 +2760,6 @@ function dragEnded(event, d) {
     
     // 标记节点已被手动定位
     d.manuallyPositioned = true;
-
-    // 记录历史：将拖动作为一个独立撤销步骤
-    if (window.HistoryManager) {
-        window.HistoryManager.push();
-    }
 }
 
 // 更新与节点相连的连接线
@@ -2856,6 +3081,113 @@ function renderParams(containerEl, paramsObj, nodeId) {
         const isNumericString = (val) => typeof val === 'string' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(val.trim());
         const isNumeric = (t === 'number') || (t === 'string' && isNumericString(v));
 
+        // Reverted: always render standard input here; specialized WFInput dropdown handled elsewhere
+
+        // 特殊：详情面板中将 WFInput 下任意层级的 OutputName 渲染为下拉，并联动对应的 OutputUUID
+        const isWFInputOutputName = /(^|\.)WFInput(\.|$).*\.OutputName$/i.test(r.path);
+        if (!isNumeric && isWFInputOutputName) {
+            const select = document.createElement('select');
+            // 样式与其他 input 一致
+            select.className = 'input';
+            // 与其他控件一致的标识，便于后续联动更新
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = r.path;
+            // 选项构建逻辑与卡片保持一致：uuidOutputNameMap + 所有节点 WFInput 的补充
+            const optsMap = new Map();
+            if (uuidOutputNameMap) {
+                Object.entries(uuidOutputNameMap).forEach(([uuid, name]) => {
+                    if (uuid && name && !optsMap.has(uuid)) optsMap.set(uuid, name);
+                });
+            }
+            try {
+                Object.values(workflowData.nodes || {}).forEach(n => {
+                    const v2 = n && n.tool && n.tool.params && n.tool.params.WFInput && n.tool.params.WFInput.Value;
+                    const u2 = v2 && (v2.OutputUUID || v2.VariableUUID || v2.VariableName);
+                    const name2 = v2 && v2.OutputName;
+                    if (u2 && name2 && !optsMap.has(u2)) optsMap.set(u2, name2);
+                });
+            } catch {}
+            const opts = Array.from(optsMap.entries()).map(([uuid, name]) => ({ uuid, name }));
+            // 填充选项（增加占位，不可选）
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = '选择来源(OUTPUTNAME)';
+            placeholder.disabled = true;
+            placeholder.style.color = '#999';
+            select.appendChild(placeholder);
+            opts.forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt.uuid;
+                o.textContent = opt.name;
+                o.setAttribute('data-output-name', opt.name);
+                select.appendChild(o);
+            });
+
+            // 可能存在多种 UUID 字段路径：优先同层 OutputUUID；也尝试 Variable.Value.OutputUUID
+            const primaryUuidPath = r.path.replace(/\.OutputName$/i, '.OutputUUID');
+            const variableUuidPath = r.path.replace(/\.Variable\.Value\.OutputName$/i, '.Variable.Value.OutputUUID');
+            const uuidPaths = Array.from(new Set([primaryUuidPath, variableUuidPath]));
+            let currentUuid = null;
+            for (const p of uuidPaths) {
+                const val = getByPath(root, p);
+                if (typeof val === 'string' && val) { currentUuid = val; break; }
+            }
+            if (currentUuid) {
+                select.value = currentUuid;
+            } else if (typeof v === 'string' && v) {
+                for (const [uuid, name] of optsMap.entries()) {
+                    if (name === v) { select.value = uuid; break; }
+                }
+                if (!select.value) placeholder.selected = true;
+            }
+
+            select.onchange = () => {
+                const opt = select.options[select.selectedIndex];
+                if (!opt || !select.value) return;
+                const selectedUuid = select.value;
+                const outputName = opt.getAttribute('data-output-name') || '';
+                // 仅更新两个叶子字段
+                // 写入所有候选 UUID 路径（存在则更新，不存在则跳过由 updateNodeWithoutRedraw 创建）
+                uuidPaths.forEach(p => updateNodeWithoutRedraw(nodeId, p, selectedUuid));
+                updateNodeWithoutRedraw(nodeId, r.path, outputName);
+                // 同步详情面板内 UUID 文本框显示
+                try {
+                    const detailPanel = document.getElementById('node-detail-panel');
+                    if (detailPanel) {
+                        uuidPaths.forEach(p => {
+                            const uuidField = detailPanel.querySelector(`[data-param-path="${p}"]`);
+                            if (uuidField) { uuidField.value = selectedUuid; }
+                        });
+                    }
+                } catch {}
+                // 同步 UI
+                try { redrawNode(nodeId); } catch (e) {
+                    let savedTransform = null;
+                    if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
+                    }
+                    calculateLayout();
+                    drawWorkflow();
+                    if (savedTransform && svg && !svg.empty()) {
+                        try {
+                            const zoom = d3.zoom()
+                                .scaleExtent([0.1, 3])
+                                .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
+                                .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                            svg.call(zoom);
+                            svg.call(zoom.transform, savedTransform);
+                        } catch {}
+                    }
+                }
+            };
+            // 交互保护
+            select.style.pointerEvents = 'auto';
+            const stopPropagationOnly = (e) => e.stopPropagation();
+            ['mousedown','click','contextmenu','dragstart','drag','dragend','wheel'].forEach(ev => select.addEventListener(ev, stopPropagationOnly));
+            fld.appendChild(select);
+            wrap.append(lab, fld);
+            return wrap;
+        }
+
         if (t === 'boolean') {
             const input = document.createElement('input');
             input.type = 'checkbox';
@@ -3042,11 +3374,11 @@ function updateNodeWithoutRedraw(nodeId, propertyPath, value) {
     // 分解属性路径
     let pathParts = propertyPath.split('.');
     
-    // 将来源于详情面板（如“工具参数.*”）的路径映射到实际数据结构 node.tool.params
+    // 将来源于详情面板（如"工具参数.*"）的路径映射到实际数据结构 node.tool.params
     let targetRoot = node;
     if (node.tool && node.tool.params) {
         const first = pathParts[0];
-        // 常见顶层分组标题映射（中文“工具参数”或其他分组标题）
+        // 常见顶层分组标题映射（中文"工具参数"或其他分组标题）
         if (first === '工具参数' || first === '参数' || first === 'Parameters') {
             targetRoot = node.tool.params;
             pathParts = pathParts.slice(1);
@@ -3549,7 +3881,12 @@ function bindEvents() {
     // 保存节点详情按钮点击事件
     const saveDetailsBtn = document.getElementById('save-node-details-btn');
     if (saveDetailsBtn) {
-        saveDetailsBtn.addEventListener('click', function(event) {
+        // 防止重复绑定导致多次触发：使用 onclick 单一处理器
+        saveDetailsBtn.onclick = null;
+        saveDetailsBtn.onclick = function(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
             if (event && typeof event.stopPropagation === 'function') {
                 event.stopPropagation();
             }
@@ -3601,7 +3938,7 @@ function bindEvents() {
                 // 保持详情面板处于打开状态
                 detailPanel.classList.remove('hidden');
             }
-        });
+        };
     }
     
     // SVG画布点击事件（关闭详情面板、取消节点选择）
@@ -3719,7 +4056,7 @@ async function handleWorkflowFileUpload(event) {
             bindEvents();
             
             console.log("DEBUG: 绘制完成。");
-            alert(`文件 "${originalFilename}" 已在本地加载并显示。请检查画布，如果正确，请手动点击“保存工作流”。`);
+            alert(`文件 "${originalFilename}" 已在本地加载并显示。请检查画布，如果正确，请手动点击"保存工作流"。`);
 
         } catch (error) {
             console.error('DEBUG: 处理上传的工作流文件时出错:', error);
