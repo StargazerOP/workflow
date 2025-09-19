@@ -1,433 +1,11 @@
 
-let toolboxItems = [
-  {
-    "type": "task",
-    "name": "普通组件",
-    "icon": "⚙️",
-    "description": "执行单个任务的基本组件",
-    "category": "task",
-    "subcategory": "basic",
-    "template": {
-      "tool": {
-        "name": "new_task",
-        "params": {
-          "param1": "",
-          "param2": ""
-        },
-        "outputs": ["task_result"]
-      }
-    },
-    "name_en": "Basic Task",
-    "name_zh": "普通组件",
-    "description_en": "Execute a single basic task",
-    "description_zh": "执行单个任务的基本组件"
-  },
-  {
-    "type": "condition",
-    "name": "条件组件",
-    "icon": "🔄",
-    "description": "根据条件选择不同分支的组件",
-    "category": "control",
-    "subcategory": "flow",
-    "template": {
-      "true_branch": null,
-      "false_branch": null,
-      "tool": {
-        "name": "condition_check",
-        "params": {
-          "condition_type": "comparison",
-          "left_operand": "",
-          "operator": "==",
-          "right_operand": ""
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "Condition",
-    "name_zh": "条件组件",
-    "description_en": "Select different branches based on conditions",
-    "description_zh": "根据条件选择不同分支的组件"
-  },
-  {
-    "type": "loop",
-    "name": "循环组件",
-    "icon": "🔄",
-    "description": "循环执行特定次数的组件",
-    "category": "control",
-    "subcategory": "flow",
-    "template": {
-      "next": null,
-      "tool": {
-        "name": "loop_control",
-        "params": {
-          "loop_type": "count",
-          "init": "i = 0",
-          "condition": "i < 10",
-          "increment": "i += 1",
-          "loop_var": "i"
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "Loop",
-    "name_zh": "循环组件",
-    "description_en": "Execute a specific number of iterations",
-    "description_zh": "循环执行特定次数的组件"
-  },
-  {
-    "type": "parallel",
-    "name": "并行组件",
-    "icon": "🔄",
-    "description": "同时执行多个分支的组件",
-    "category": "control",
-    "subcategory": "flow",
-    "template": {
-      "branches": [],
-      "join": null,
-      "tool": {
-        "name": "parallel_executor",
-        "params": {
-          "max_threads": "2",
-          "timeout": "30",
-          "fail_fast": "true"
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "Parallel",
-    "name_zh": "并行组件",
-    "description_en": "Execute multiple branches simultaneously",
-    "description_zh": "同时执行多个分支的组件"
-  },
-  {
-    "type": "start",
-    "name": "开始组件",
-    "icon": "▶️",
-    "description": "工作流的起始节点",
-    "category": "control",
-    "subcategory": "endpoint",
-    "template": {
-      "next": null,
-      "tool": {
-        "name": "workflow_start",
-        "params": {},
-        "outputs": []
-      }
-    },
-    "name_en": "Start",
-    "name_zh": "开始组件",
-    "description_en": "Starting node of the workflow",
-    "description_zh": "工作流的起始节点"
-  },
-  {
-    "type": "end",
-    "name": "结束组件",
-    "icon": "⏹️",
-    "description": "工作流的结束节点",
-    "category": "control",
-    "subcategory": "endpoint",
-    "template": {
-      "tool": {
-        "name": "workflow_cleanup",
-        "params": {
-          "log_execution": "true",
-          "delete_temp_files": "true"
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "End",
-    "name_zh": "结束组件",
-    "description_en": "Ending node of the workflow",
-    "description_zh": "工作流的结束节点"
-  },
-
-  {
-    "type": "task",
-    "name": "Add Comment",
-    "icon": "🖱️",
-    "description": "Add a comment for explanation, does nothing when run.",
-    "category": "development_api(开发与api)",
-    "subcategory": "interaction(交互)",
-    "template": {
-      "tool": {
-        "name": "is.workflow.actions.comment",
-        "params": {
-          "WFCommentActionText": {
-            "description": "注释内容，用于描述当前快捷指令动作或流程的作用",
-            "is_optional": false,
-            "optional_reason": "",
-            "format": "字符串类型，可包含普通文本、变量引用（如前序动作输出）、系统输入等",
-            "examples": [
-              "此步骤将获取当前天气信息并格式化显示。",
-              "从剪贴板读取数据并进行解析处理。",
-              "提醒：请确认网络连接正常以避免请求失败。"
-            ]
-          }
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "Add Comment",
-    "name_zh": "添加注释",
-    "description_en": "Add a comment for explanation, does nothing when run.",
-    "description_zh": "添加注释说明，运行时无操作。"
-  },
-  {
-    "type": "task",
-    "name": "URL Pass",
-    "icon": "🌐",
-    "description": "Passes a specified URL to the next action",
-    "category": "development_api(开发与api)",
-    "subcategory": "network_connectivity(网络与连接)",
-    "template": {
-      "tool": {
-        "name": "is.workflow.actions.url",
-        "params": {
-          "WFURLActionURL": {
-            "description": "URL参数，表示要传递的网址。可以是纯字符串、变量引用或字典属性提取组合而成。",
-            "is_optional": false,
-            "optional_reason": "",
-            "format": "对象类型，结构为{Value: {string: String, attachmentsByRange: Dict}}, 其中attachmentsByRange可包含VariableName（变量名）、Type（类型）、OutputName（前序输出名）以及Aggrandizements（属性提取）等字段。",
-            "examples": [
-              {
-                "Value": {
-                  "string": "https://example.com",
-                  "attachmentsByRange": {}
-                }
-              },
-              {
-                "Value": {
-                  "string": "￼",
-                  "attachmentsByRange": {
-                    "{0, 1}": {
-                      "VariableName": "base_url",
-                      "Type": "Variable"
-                    }
-                  }
-                }
-              },
-              {
-                "Value": {
-                  "string": "￼",
-                  "attachmentsByRange": {
-                    "{0, 1}": {
-                      "OutputName": "previous_url",
-                      "Type": "ActionOutput"
-                    },
-                    "{1, 1}": {
-                      "VariableName": "params",
-                      "Type": "Variable",
-                      "Aggrandizements": [
-                        {
-                          "Type": "WFDictionaryValueVariableAggrandizement",
-                          "DictionaryKey": "query"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ]
-          },
-          "CustomOutputName": {
-            "description": "自定义输出变量名，用于在后续动作中引用此动作的输出。",
-            "is_optional": true,
-            "optional_reason": "若不指定，则使用系统默认命名。",
-            "format": "字符串类型，建议使用蛇形命名法（snake_case）以兼容Python风格。",
-            "examples": [
-              "url_output",
-              "constructed_link",
-              "dynamic_url"
-            ]
-          }
-        },
-        "outputs": [
-          "url_output",
-          "constructed_link",
-          "dynamic_url"
-        ]
-      }
-    },
-    "name_en": "URL Pass",
-    "name_zh": "网址传递",
-    "description_en": "Passes a specified URL to the next action",
-    "description_zh": "将指定网址传递给下一个操作"
-  },
-  {
-    "type": "task",
-    "name": "Open URL",
-    "icon": "🌐",
-    "description": "Open a specified URL in Safari",
-    "category": "development_api(开发与api)",
-    "subcategory": "network_connectivity(网络与连接)",
-    "template": {
-      "tool": {
-        "name": "is.workflow.actions.openurl",
-        "params": {
-          "WFInput": {
-            "description": "要打开的URL地址",
-            "is_optional": false,
-            "optional_reason": "",
-            "format": "字符串类型，可以是直接输入的URL，也可以引用前序动作输出的变量（通过ActionOutput结构），支持拼接和动态内容。",
-            "examples": [
-              "https://www.example.com",
-              "https://search.query?term={query}",
-              "{previous_output_url}"
-            ]
-          }
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "Open URL",
-    "name_zh": "打开网址",
-    "description_en": "Open a specified URL in Safari",
-    "description_zh": "在Safari中打开指定的网址"
-  },
-  {
-    "type": "task",
-    "name": "Wake Apple TV",
-    "icon": "🏠",
-    "description": "Wake up a specified Apple TV",
-    "category": "home_smart_devices(家庭与智能设备)",
-    "subcategory": "smart_home(智能家居)",
-    "template": {
-      "tool": {
-        "name": "com.apple.TVRemoteUIService.WakeAppleTVIntent",
-        "params": {
-          "device": {
-            "description": "要唤醒的 Apple TV 设备对象，包含设备显示名称、发音提示和唯一标识符。",
-            "is_optional": false,
-            "optional_reason": "",
-            "format": "字典（dict），包含 displayString（字符串）、pronunciationHint（字符串）和 identifier（字符串）三个字段。",
-            "examples": [
-              {
-                "displayString": "Bedroom TV",
-                "pronunciationHint": "Bedroom TV",
-                "identifier": "1a2b3c4d5e6f"
-              },
-              {
-                "displayString": "Office TV",
-                "pronunciationHint": "Office TV",
-                "identifier": "7c8d9e0f1a2b"
-              },
-              {
-                "displayString": "Guest Room TV",
-                "pronunciationHint": "Guest Room TV",
-                "identifier": "3d4e5f6a7b8c"
-              }
-            ]
-          },
-          "ShowWhenRun": {
-            "description": "运行时是否在界面上显示该动作。",
-            "is_optional": true,
-            "optional_reason": "控制用户界面行为，可选。",
-            "format": "布尔值（true 或 false）",
-            "examples": [
-              true,
-              false
-            ]
-          }
-        },
-        "outputs": []
-      }
-    },
-    "name_en": "Wake Apple TV",
-    "name_zh": "唤醒Apple TV",
-    "description_en": "Wake up a specified Apple TV",
-    "description_zh": "唤醒指定的Apple TV设备"
-  },
-  {
-    "type": "task",
-    "name": "Open TV App",
-    "icon": "🏠",
-    "description": "Open app on specified Apple TV",
-    "category": "home_smart_devices(家庭与智能设备)",
-    "subcategory": "smart_home(智能家居)",
-    "template": {
-      "tool": {
-        "name": "com.apple.TVRemoteUIService.LaunchApplicationIntent",
-        "params": {
-          "application": {
-            "description": "要启动的应用程序对象，包含应用名称和唯一标识符。",
-            "is_optional": false,
-            "optional_reason": "",
-            "format": "Object，结构为{displayString: String, pronunciationHint: String, identifier: String}",
-            "examples": [
-              {
-                "displayString": "Netflix",
-                "pronunciationHint": "Netflix",
-                "identifier": "com.netflix.Netflix"
-              },
-              {
-                "displayString": "Disney Plus",
-                "pronunciationHint": "Disney Plus",
-                "identifier": "com.disney.DisneyPlus"
-              },
-              {
-                "displayString": "Hulu",
-                "pronunciationHint": "Hulu",
-                "identifier": "com.hulu.plus"
-              }
-            ]
-          },
-          "device": {
-            "description": "目标Apple TV设备对象，包含设备名称和唯一标识符。",
-            "is_optional": false,
-            "optional_reason": "",
-            "format": "Object，结构为{displayString: String, pronunciationHint: String, identifier: String}",
-            "examples": [
-              {
-                "displayString": "Bedroom TV",
-                "pronunciationHint": "Bedroom TV",
-                "identifier": "1234abcd5678"
-              },
-              {
-                "displayString": "Kitchen TV",
-                "pronunciationHint": "Kitchen TV",
-                "identifier": "9876efgh5432"
-              },
-              {
-                "displayString": "Office TV",
-                "pronunciationHint": "Office TV",
-                "identifier": "abcdef123456"
-              }
-            ]
-          },
-          "ShowWhenRun": {
-            "description": "布尔值，决定快捷指令运行时是否显示该操作的界面。",
-            "is_optional": true,
-            "optional_reason": "默认为True，若不希望弹出界面可设为False",
-            "format": "Bool",
-            "enum_options": [
-              true,
-              false
-            ],
-            "examples": [
-              true,
-              false
-            ]
-          }
-        },
-        "outputs": [
-          "apple_tv_app_launch_result",
-          "tv_application_started"
-        ]
-      }
-    },
-    "name_en": "Open TV App",
-    "name_zh": "打开电视应用",
-    "description_en": "Open app on specified Apple TV",
-    "description_zh": "在指定Apple TV上打开应用"
-  },
-]
-
-
-
-
-
 const categories = [
+    {
+    "id": "Recommended Actions",
+      "name": "Recommended Actions(推荐工具)",
+      "subcategories": []
+
+    },
     {
       "id": "control",
       "name": "Control Flow Component(控制流组件)",
@@ -1425,8 +1003,9 @@ async function initToolbox() {
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
-        toolboxItems = await response.json();
-        console.log("Successfully loaded toolbox items from tboxItem.json");
+        // 将其设为全局变量，以便其他脚本（如ai_chat.js）可以访问
+        window.toolboxItems = await response.json();
+        console.log("Successfully loaded toolbox items from tboxItem.json and set to window.toolboxItems");
     } catch (error) {
         console.error("Could not load toolbox items:", error);
         toolboxContainer.innerHTML = '<p class="error" style="color: red; padding: 10px;">Error loading tools. Check console for details.</p>';
@@ -1561,7 +1140,7 @@ async function initToolbox() {
     
     // Group items by category and subcategory
     const groupedItems = {};
-    toolboxItems.forEach(item => {
+    window.toolboxItems.forEach(item => {
         const cat = item.category || 'Uncategorized';
         const subcat = item.subcategory || 'General';
         if (!groupedItems[cat]) {
@@ -1635,6 +1214,20 @@ async function initToolbox() {
 
     toolboxContainer.appendChild(itemsContainer);
     console.log("New sidebar initialized.");
+
+    // 在工具箱完全初始化后，加载持久化的推荐工具
+    try {
+        const response = await fetch('/load_recommended_tools');
+        if (response.ok) {
+            const data = await response.json();
+            if (data && data.tool_names && data.tool_names.length > 0) {
+                console.log('Loaded last recommended tools:', data.tool_names);
+                updateRecommendedTools(data.tool_names);
+            }
+        }
+    } catch (error) {
+        console.error('Error loading last recommended tools:', error);
+    }
 }
 
 function toggleSidebarCollapse() {
@@ -1897,3 +1490,86 @@ function filterToolboxItems(event) {
 // 导出模块初始化函数
 window.initToolbox = initToolbox;
 window.setupDropZone = setupDropZone;
+
+/**
+ * 更新工具箱中的“推荐工具”部分
+ * @param {string[]} toolNames - 推荐工具的名称数组 (e.g., ["is.workflow.actions.text.split", ...])
+ */
+function updateRecommendedTools(toolNames) {
+    const itemsContainer = document.querySelector('.sidebar-items-container');
+    if (!itemsContainer) {
+        console.error("Toolbox items container not found.");
+        return;
+    }
+
+    let recommendedCategory = document.getElementById('recommended-tools-category');
+
+    // 如果没有推荐工具，则移除该类别并返回
+    if (!toolNames || toolNames.length === 0) {
+        if (recommendedCategory) {
+            recommendedCategory.remove();
+        }
+        return;
+    }
+
+    // 如果推荐类别不存在，则创建它
+    if (!recommendedCategory) {
+        recommendedCategory = document.createElement('div');
+        recommendedCategory.className = 'sidebar-category';
+        recommendedCategory.id = 'recommended-tools-category';
+
+        const categoryTitle = document.createElement('button');
+        categoryTitle.className = 'sidebar-level1-title'; // 默认不展开
+        categoryTitle.innerHTML = `
+            <i class="fas fa-chevron-right"></i>
+            <span class="category-icon"><i class="fas fa-star"></i></span>
+            <span class="truncate">Recommended Tools</span>
+        `;
+        categoryTitle.onclick = (e) => toggleLevel(e.currentTarget);
+        recommendedCategory.appendChild(categoryTitle);
+
+        const categoryContent = document.createElement('div');
+        categoryContent.className = 'sidebar-level-content level2-container';
+        recommendedCategory.appendChild(categoryContent);
+
+        itemsContainer.prepend(recommendedCategory);
+    }
+
+    const categoryContent = recommendedCategory.querySelector('.level2-container');
+    categoryContent.innerHTML = ''; // 清空现有工具
+
+    // 根据名称查找完整的工具对象并创建UI元素
+    const recommendedToolObjects = toolNames
+        .map(name => window.toolboxItems.find(item => item.template.tool.name === name))
+        .filter(item => item); // 过滤掉未找到的项
+
+    if (recommendedToolObjects.length > 0) {
+        // 为了保持UI结构一致，我们仍然创建一个子类别容器
+        const subcategoryDiv = document.createElement('div');
+        subcategoryDiv.className = 'sidebar-subcategory'; // 视觉上没有标题，但结构上存在
+
+        const subcategoryContent = document.createElement('div');
+        // 注意：这里我们不创建 level3-container，因为推荐工具直接显示
+        // 为了简单起见，直接将工具项附加到 categoryContent
+        
+        recommendedToolObjects.forEach(item => {
+            const toolItem = createToolItem(item);
+            categoryContent.appendChild(toolItem); // 直接添加到二级容器
+        });
+
+        // 默认展开推荐工具类别
+        const titleButton = recommendedCategory.querySelector('.sidebar-level1-title');
+        if (!titleButton.classList.contains('expanded')) {
+            // 使用 toggleLevel 来正确处理展开和高度计算
+            toggleLevel(titleButton);
+        } else {
+            // 如果已经展开，只需重新计算高度
+            setTimeout(() => {
+                categoryContent.style.maxHeight = calculateVisibleHeight(categoryContent) + "px";
+            }, 0);
+        }
+    }
+}
+
+// 将函数挂载到 window 对象，以便 ai_chat.js 可以调用
+window.updateRecommendedTools = updateRecommendedTools;

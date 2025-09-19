@@ -1,6 +1,12 @@
 {
   "categories": [
     {
+    "id": "Recommended Actions",
+      "name": "Recommended Actions(推荐工具)",
+      "subcategories": []
+
+    },
+    {
       "id": "control",
       "name": "Control Flow Component(控制流组件)",
       "subcategories": [

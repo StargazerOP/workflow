@@ -842,7 +842,7 @@ def ai_analysis():
 {tool_list_str}
 
 ---
-请根据我的需求，严格按照系统指令中定义的“Tool Suggestion”模式的输出格式，为我推荐3-5个最相关的工具。
+请根据我的需求，严格按照系统指令中定义的“Tool Suggestion”模式的输出格式，为我推荐3-5个最相关的工具，注意工具要用''括起来，比如： "  工具ID: 'is.workflow.actions.savetocameraroll' "
 """
 
         # 调用大语言模型API
@@ -861,6 +861,26 @@ def ai_analysis():
     except Exception as e:
         logging.error(f"AI分析时发生严重错误: {str(e)}", exc_info=True)
         return jsonify({'error': f'AI分析失败，服务器内部错误: {str(e)}'}), 500
+
+@app.route('/save_recommended_tools', methods=['POST'])
+def save_recommended_tools():
+    """保存推荐的工具列表到 last_recommended_tools.json"""
+    try:
+        data = request.json
+        if 'tool_names' not in data or not isinstance(data['tool_names'], list):
+            return jsonify({"error": "无效的数据格式"}), 400
+
+        filepath = os.path.join(os.path.dirname(__file__), 'last_recommended_tools.json')
+        
+        with open(filepath, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+            
+        logging.info(f"推荐工具已保存到 {filepath}")
+        return jsonify({"success": True, "message": "推荐工具已成功保存"})
+        
+    except Exception as e:
+        logging.error(f"保存推荐工具时出错: {str(e)}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(debug=True)
