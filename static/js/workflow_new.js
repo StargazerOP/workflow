@@ -1028,48 +1028,31 @@ function drawLinks() {
 
 /**
  * 收集所有可用的引用源，包括基于UUID和基于变量名的。
+ * @param {string} [excludeNodeId] - 可选参数，要从结果中排除的节点ID。
  * @returns {Array<Object>} 可用引用列表
  */
-function getAvailableReferences() {
+function getAvailableReferences(excludeNodeId = null) {
     const references = [];
     const seen = new Set(); // 用于防止重复添加
 
     Object.values(nodeMap).forEach(node => {
-        // 严格遵守规则：只有拥有 UUID 的节点才有资格成为引用源。
+        // 如果当前节点ID需要被排除，则跳过
+        if (node.id === excludeNodeId) {
+            return;
+        }
+
+        // --- 1. 处理基于 UUID 的引用 (兼容旧的快捷指令) ---
         const nodeUuid = node.tool?.params?.UUID;
-        
         if (nodeUuid) {
-            // --- 确定最佳输出名称的算法 ---
-            let outputName;
-
-            // 1. 优先从动态构建的映射中查找 (这是最准确的方法，因为它反映了实际用法)
-            outputName = uuidOutputNameMap[nodeUuid];
-
-            // 2. 如果映射中没有，则查询一个静态的已知动作列表 (作为备用)
+            let outputName = uuidOutputNameMap[nodeUuid]; // 动态映射优先
             if (!outputName) {
-                const actionIdentifier = node.tool?.name;
-                const knownOutputNames = {
-                    'is.workflow.actions.count': '数量',
-                    'is.workflow.actions.gettext': '文本',
-                    'is.workflow.actions.getlatestphotos': '照片',
-                    'is.workflow.actions.downloadurl': '获取网址内容',
-                    'is.workflow.actions.gethtmlfromrichtext': '富文本中的HTML'
-                };
-                if (actionIdentifier && knownOutputNames[actionIdentifier]) {
-                    outputName = knownOutputNames[actionIdentifier];
-                }
+                outputName = node.tool?.params?.CustomOutputName || node.name; // 回退
             }
-
-            // 3. 如果仍然没有，则回退到节点自身的名称属性 (最后的保障)
-            if (!outputName) {
-                outputName = node.tool?.params?.CustomOutputName || node.name;
-            }
-            // --- 算法结束 ---
-
+            
             const ref = {
-                label: `${node.id} (${outputName})`, // 简化标签，移除 [UUID]
+                label: `${node.id} (${outputName})`,
                 type: 'uuid',
-                value: nodeUuid, // 下拉框选项的值始终是UUID
+                value: nodeUuid,
                 outputName: outputName
             };
 
@@ -1078,7 +1061,21 @@ function getAvailableReferences() {
                 seen.add(ref.label);
             }
         }
-        // 移除了基于 output_var 的旧版回退逻辑，以严格遵守 UUID 规则。
+
+        // --- 2. 处理基于 output_var 的引用 (我们的新系统) ---
+        if (node.tool?.output_var) {
+            const ref = {
+                label: `${node.id} (${node.tool.output_var})`,
+                type: 'variable', // 类型设置为 'variable'
+                value: node.tool.output_var, // 值就是变量名本身
+                outputName: node.tool.output_var
+            };
+
+            if (!seen.has(ref.label)) {
+                references.push(ref);
+                seen.add(ref.label);
+            }
+        }
     });
     return references;
 }
@@ -2359,69 +2356,89 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                 });
 
             } else {
-                // 特殊处理：详情面板中 WFInput 多层嵌套下的 OutputName 使用下拉，并联动更新 OutputUUID
-                const isWFInputOutputName = (key === 'OutputName') && /(^|\.)WFInput(\.|$)/.test(paramPath);
-                if (isWFInputOutputName) {
-                    newControl = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
-                    newControl.setAttribute('class', 'param-value-selector');
+        // 特殊处理：详情面板中 WFInput 多层嵌套下的 OutputName 使用下拉，并联动更新 OutputUUID
+        const isWFInputOutputName = (key === 'OutputName') && /(^|\.)WFInput(\.|$)/.test(paramPath);
+        if (isWFInputOutputName) {
+            newControl = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
+            newControl.setAttribute('class', 'param-value-selector');
 
-                    const availableRefs = getAvailableReferences();
-                    newControl.innerHTML = '<option value="">选择引用...</option>' + availableRefs.map(r => 
-                        `<option value="${r.value}" data-type="${r.type}" data-output-name="${r.outputName || ''}">${r.outputName || r.label}</option>`
-                    ).join('');
+            const availableRefs = getAvailableReferences();
+            // 修复：确保标签显示正确
+            newControl.innerHTML = '<option value="">选择引用...</option>' + availableRefs.map(r => 
+                `<option value="${r.value}" data-type="${r.type}" data-output-name="${r.outputName || ''}">${r.label}</option>`
+            ).join('');
 
-                    // 当前 UUID
-                    const uuidPath = paramPath.replace(/\.OutputName$/, '.OutputUUID');
-                    let currentUuid = null;
-                    try {
-                        // 从 node 原始数据读取当前 UUID
-                        const parts = uuidPath.split('.');
-                        let cursor = d;
-                        for (const p of parts) {
-                            if (p === 'tool' || p === 'params') { cursor = cursor[p]; continue; }
-                            if (p in cursor) cursor = cursor[p]; else { cursor = null; break; }
-                        }
-                        if (cursor && typeof cursor === 'string') currentUuid = cursor;
-                    } catch {}
-                    if (currentUuid) {
-                        newControl.value = currentUuid;
-                    } else {
-                        // 若找不到 UUID，尝试用当前 OutputName 反查匹配项
-                        const currentName = typeof value === 'string' ? value : '';
-                        if (currentName) {
-                            const match = availableRefs.find(r => r.outputName === currentName);
-                            if (match) newControl.value = match.value;
-                        }
+            // 修复：当前值的匹配逻辑需要同时考虑 UUID 和 output_var
+            const uuidPath = paramPath.replace(/\.OutputName$/, '.OutputUUID');
+            let currentRefValue = null;
+            try {
+                // 尝试获取 UUID
+                const parts = uuidPath.split('.');
+                let cursor = d;
+                for (const p of parts) {
+                    if (p === 'tool' || p === 'params') { cursor = cursor[p]; continue; }
+                    if (p in cursor) cursor = cursor[p]; else { cursor = null; break; }
+                }
+                if (cursor && typeof cursor === 'string') {
+                    currentRefValue = cursor;
+                }
+            } catch {}
+            
+            // 如果没有找到 UUID，尝试用 OutputName 反查
+            if (!currentRefValue) {
+                const currentName = typeof value === 'string' ? value : '';
+                if (currentName) {
+                    const match = availableRefs.find(r => r.outputName === currentName);
+                    if (match) {
+                        currentRefValue = match.value; // value 可能是 UUID 或 output_var
                     }
+                }
+            }
 
-                    newControl.addEventListener('change', function() {
-                        const selectedOption = this.options[this.selectedIndex];
-                        if (!selectedOption || !this.value) return;
-                        const selectedUuid = this.value;
-                        const outputName = selectedOption.dataset.outputName || '';
-                        // 仅替换两个字段，保留其他不变
-                        updateNodeWithoutRedraw(d.id, uuidPath, selectedUuid);
-                        updateNodeWithoutRedraw(d.id, paramPath, outputName);
+            if (currentRefValue) {
+                newControl.value = currentRefValue;
+            }
 
-                        // 同步卡片显示
-                        try { redrawNode(d.id); } catch(e) {
-                            let savedTransform = null;
-                            if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
-                            }
-                            calculateLayout();
-                            drawWorkflow();
-                            if (savedTransform && svg && !svg.empty()) {
-                                try {
-                                    const zoom = d3.zoom()
-                                        .scaleExtent([0.1, 3])
-                                        .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
-                                        .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
-                                    svg.call(zoom);
-                                    svg.call(zoom.transform, savedTransform);
-                                } catch {}
-                            }
-                        }
-                    });
+            newControl.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (!selectedOption || !this.value) return;
+
+                const selectedValue = this.value;
+                const selectedType = selectedOption.dataset.type;
+                const outputName = selectedOption.dataset.outputName || '';
+                
+                // 修复：根据选择的类型，决定如何更新数据
+                if (selectedType === 'uuid') {
+                    // 更新 UUID 和 OutputName
+                    updateNodeWithoutRedraw(d.id, uuidPath, selectedValue);
+                    updateNodeWithoutRedraw(d.id, paramPath, outputName);
+                } else { // 'variable'
+                    // 对于变量类型，我们可能需要清空 UUID 并只设置 OutputName
+                    // 或者根据具体的数据结构来决定。
+                    // 一个简单的策略是，当选择变量时，也更新 OutputName，并清空 UUID。
+                    updateNodeWithoutRedraw(d.id, uuidPath, ''); // 清空 UUID
+                    updateNodeWithoutRedraw(d.id, paramPath, outputName); // 设置 OutputName
+                }
+
+                // 同步卡片显示
+                try { redrawNode(d.id); } catch(e) {
+                    let savedTransform = null;
+                    if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
+                    }
+                    calculateLayout();
+                    drawWorkflow();
+                    if (savedTransform && svg && !svg.empty()) {
+                        try {
+                            const zoom = d3.zoom()
+                                .scaleExtent([0.1, 3])
+                                .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
+                                .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                            svg.call(zoom);
+                            svg.call(zoom.transform, savedTransform);
+                        } catch {}
+                    }
+                }
+            });
 
                     // 允许交互，并阻止冒泡影响外层拖拽
                     newControl.style.pointerEvents = 'auto';
@@ -3095,84 +3112,68 @@ function renderParams(containerEl, paramsObj, nodeId) {
         const isWFInputOutputName = /(^|\.)WFInput(\.|$).*\.OutputName$/i.test(r.path);
         if (!isNumeric && isWFInputOutputName) {
             const select = document.createElement('select');
-            // 样式与其他 input 一致
             select.className = 'input';
-            // 与其他控件一致的标识，便于后续联动更新
             select.dataset.nodeId = nodeId;
             select.dataset.paramPath = r.path;
-            // 选项构建逻辑与卡片保持一致：uuidOutputNameMap + 所有节点 WFInput 的补充
-            const optsMap = new Map();
-            if (uuidOutputNameMap) {
-                Object.entries(uuidOutputNameMap).forEach(([uuid, name]) => {
-                    if (uuid && name && !optsMap.has(uuid)) optsMap.set(uuid, name);
-                });
-            }
-            try {
-                Object.values(workflowData.nodes || {}).forEach(n => {
-                    const v2 = n && n.tool && n.tool.params && n.tool.params.WFInput && n.tool.params.WFInput.Value;
-                    const u2 = v2 && (v2.OutputUUID || v2.VariableUUID || v2.VariableName);
-                    const name2 = v2 && v2.OutputName;
-                    if (u2 && name2 && !optsMap.has(u2)) optsMap.set(u2, name2);
-                });
-            } catch {}
-            const opts = Array.from(optsMap.entries()).map(([uuid, name]) => ({ uuid, name }));
-            // 填充选项（增加占位，不可选）
+
+            // --- 核心修复：直接使用 getAvailableReferences 作为数据源，并排除当前节点 ---
+            const availableRefs = getAvailableReferences(nodeId);
             const placeholder = document.createElement('option');
             placeholder.value = '';
-            placeholder.textContent = '选择来源(OUTPUTNAME)';
+            placeholder.textContent = '选择来源...';
             placeholder.disabled = true;
-            placeholder.style.color = '#999';
             select.appendChild(placeholder);
-            opts.forEach(opt => {
+
+            availableRefs.forEach(ref => {
                 const o = document.createElement('option');
-                o.value = opt.uuid;
-                o.textContent = opt.name;
-                o.setAttribute('data-output-name', opt.name);
+                o.value = ref.value; // value 可以是 UUID 或 variable name
+                o.textContent = ref.label; // label 是 'node_id (output_name)'
+                o.setAttribute('data-type', ref.type);
+                o.setAttribute('data-output-name', ref.outputName);
                 select.appendChild(o);
             });
+            // --- 修复结束 ---
 
-            // 可能存在多种 UUID 字段路径：优先同层 OutputUUID；也尝试 Variable.Value.OutputUUID
-            const primaryUuidPath = r.path.replace(/\.OutputName$/i, '.OutputUUID');
-            const variableUuidPath = r.path.replace(/\.Variable\.Value\.OutputName$/i, '.Variable.Value.OutputUUID');
-            const uuidPaths = Array.from(new Set([primaryUuidPath, variableUuidPath]));
-            let currentUuid = null;
-            for (const p of uuidPaths) {
-                const val = getByPath(root, p);
-                if (typeof val === 'string' && val) { currentUuid = val; break; }
-            }
-            if (currentUuid) {
-                select.value = currentUuid;
-            } else if (typeof v === 'string' && v) {
-                for (const [uuid, name] of optsMap.entries()) {
-                    if (name === v) { select.value = uuid; break; }
+            // 当前值匹配逻辑
+            const uuidPath = r.path.replace(/\.OutputName$/i, '.OutputUUID');
+            let currentRefValue = getByPath(root, uuidPath); // 优先尝试获取UUID
+            
+            if (!currentRefValue) {
+                const currentName = getByPath(root, r.path);
+                if (typeof currentName === 'string') {
+                    const match = availableRefs.find(ref => ref.outputName === currentName);
+                    if (match) {
+                        currentRefValue = match.value;
+                    }
                 }
-                if (!select.value) placeholder.selected = true;
+            }
+            
+            if (currentRefValue) {
+                select.value = currentRefValue;
+            } else {
+                placeholder.selected = true;
             }
 
             select.onchange = () => {
                 const opt = select.options[select.selectedIndex];
                 if (!opt || !select.value) return;
-                const selectedUuid = select.value;
+
+                const selectedValue = opt.value;
+                const selectedType = opt.getAttribute('data-type');
                 const outputName = opt.getAttribute('data-output-name') || '';
-                // 仅更新两个叶子字段
-                // 写入所有候选 UUID 路径（存在则更新，不存在则跳过由 updateNodeWithoutRedraw 创建）
-                uuidPaths.forEach(p => updateNodeWithoutRedraw(nodeId, p, selectedUuid));
-                updateNodeWithoutRedraw(nodeId, r.path, outputName);
-                // 同步详情面板内 UUID 文本框显示
-                try {
-                    const detailPanel = document.getElementById('node-detail-panel');
-                    if (detailPanel) {
-                        uuidPaths.forEach(p => {
-                            const uuidField = detailPanel.querySelector(`[data-param-path="${p}"]`);
-                            if (uuidField) { uuidField.value = selectedUuid; }
-                        });
-                    }
-                } catch {}
-                // 同步 UI
+
+                if (selectedType === 'uuid') {
+                    updateNodeWithoutRedraw(nodeId, uuidPath, selectedValue);
+                    updateNodeWithoutRedraw(nodeId, r.path, outputName);
+                } else { // 'variable'
+                    updateNodeWithoutRedraw(nodeId, uuidPath, ''); // 清空UUID
+                    updateNodeWithoutRedraw(nodeId, r.path, outputName); // 设置OutputName
+                }
+                
+                // 同步UI
                 try { redrawNode(nodeId); } catch (e) {
                     let savedTransform = null;
-                    if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
-                    }
+                    if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {} }
                     calculateLayout();
                     drawWorkflow();
                     if (savedTransform && svg && !svg.empty()) {
@@ -3180,7 +3181,7 @@ function renderParams(containerEl, paramsObj, nodeId) {
                             const zoom = d3.zoom()
                                 .scaleExtent([0.1, 3])
                                 .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
-                                .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
+                                .filter(event => !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'));
                             svg.call(zoom);
                             svg.call(zoom.transform, savedTransform);
                         } catch {}
@@ -3618,6 +3619,25 @@ function addNewNodeToWorkflow(template, x, y) {
             icon: actionIdentifierToIcon[template.name] || template.icon || '⚙️', // 优先使用映射的图标
             ...cleanedTemplateData
         };
+
+        // 确保新节点有UUID，以便被引用
+        if (nodeData.tool && nodeData.tool.params) {
+            if (!nodeData.tool.params.UUID) {
+                nodeData.tool.params.UUID = generateUUID();
+            }
+        } else if (nodeData.tool) {
+            nodeData.tool.params = { UUID: generateUUID() };
+        }
+
+        // 如果工具的输出是Apple快捷指令特有的数组格式，则将其转换为基于节点ID的单个输出变量
+        if (nodeData.tool && Array.isArray(nodeData.tool.outputs) && nodeData.tool.outputs.length > 0) {
+            // 例如: 对于节点 "node_3", 输出变量将是 "node_3_output"
+            const outputVarName = `${nodeId}_output`;
+            
+            // 使用 'output_var' 存储单个变量，并删除原有的 'outputs' 数组
+            nodeData.tool.output_var = outputVarName;
+            delete nodeData.tool.outputs;
+        }
 
         // 2. 将新节点数据添加到主工作流数据中
         workflowData.nodes[nodeId] = nodeData;

@@ -1,63 +1,80 @@
 {
-      "WFWorkflowActions": [
+    "WFWorkflowMinimumClientVersionString": "1113",
+    "WFWorkflowMinimumClientVersion": 1113,
+    "WFWorkflowIcon": {
+        "WFWorkflowIconStartColor": 4282601983,
+        "WFWorkflowIconGlyphNumber": 59784
+    },
+    "WFWorkflowClientVersion": "1505.3.0.2",
+    "WFWorkflowOutputContentItemClasses": [],
+    "WFWorkflowNoInputBehavior": {
+        "Name": "WFWorkflowNoInputBehaviorGetClipboard",
+        "Parameters": {}
+    },
+    "WFWorkflowInputContentItemClasses": [
+        "WFURLContentItem",
+        "WFSafariWebPageContentItem",
+        "WFStringContentItem"
+    ],
+    "WFWorkflowImportQuestions": [],
+    "WFQuickActionSurfaces": [],
+    "WFWorkflowTypes": [
+        "Watch",
+        "ActionExtension"
+    ],
+    "WFWorkflowHasShortcutInputVariables": true,
+    "WFWorkflowActions": [
         {
-          "WFWorkflowActionIdentifier": "is.workflow.actions.rss",
-          "WFWorkflowActionParameters": {
-            "WFRSSItemQuantity": 1.0,
-            "UUID": "EFB1786B-E2AC-4A89-BCAD-FE634C2D2510",
-            "WFRSSFeedURL": "http://apod.nasa.gov/apod.rss"
-          },
-          "actiondescription": "获取 NASA 的“每日天文图片”RSS 源的最新条目。",
-          "parametersdescription": "WFRSSFeedURL: NASA 的“每日天文图片”RSS 源 URL;   WFRSSItemQuantity: 设置为 1 以获取最新的一条图片"
-        },
-        {
-          "WFWorkflowActionIdentifier": "is.workflow.actions.getwebpagecontents",
-          "WFWorkflowActionParameters": {
-            "WFInput": {
-              "Value": {
-                "string": "￼",
-                "attachmentsByRange": {
-                  "{0, 1}": {
-                    "OutputUUID": "EFB1786B-E2AC-4A89-BCAD-FE634C2D2510",
-                    "Type": "ActionOutput",
-                    "OutputName": "RSS Items"
-                  }
-                }
-              },
-              "WFSerializationType": "WFTextTokenString"
-            },
-            "UUID": "7B318565-22A5-4A7B-B853-D2D974FBCCCB"
-          },
-          "actiondescription": "从 RSS 条目中提取图片的网页内容。",
-          "parametersdescription": "WFInput: 来自上一步的 'RSS Items'，即最新的天文图片条目"
-        },
-        {
-          "WFWorkflowActionIdentifier": "is.workflow.actions.wallpaper.set",
-          "WFWorkflowActionParameters": {
-            "WFInput": {
-              "Value": {
-                "OutputUUID": "7B318565-22A5-4A7B-B853-D2D974FBCCCB",
-                "Type": "ActionOutput",
-                "OutputName": "Contents of Web Page"
-              },
-              "WFSerializationType": "WFTextTokenAttachment"
-            },
-            "WFWallpaperLocation": [
-              "Lock Screen",
-              "Home Screen"
-            ],
-            "UUID": "02816DB5-C3A2-45D2-811C-3E6FA6CF8BC8",
-            "WFWallpaperShowPreview": false,
-            "WFWallpaperLegibilityBlur": false,
-            "WFSelectedPoster": {
-              "name": "Wallpaper 5",
-              "UUID": "24BFF81A-A6C4-4A2B-A25A-7AEE1128FBC0",
-              "providerBundleIdentifier": "com.apple.PhotosUIPrivate.PhotosPosterProvider"
+            "WFWorkflowActionIdentifier": "is.workflow.actions.rss",
+            "WFWorkflowActionParameters": {
+                "UUID": "EFB1786B-E2AC-4A89-BCAD-FE634C2D2510",
+                "WFRSSFeedURL": "http://apod.nasa.gov/apod.rss",
+                "WFRSSItemQuantity": 1.0
             }
-          },
-          "actiondescription": "将提取的图片设置为 iPhone 的锁屏和主屏幕壁纸。",
-          "parametersdescription": "WFInput: 来自上一步的 'Contents of Web Page'，即天文图片的网页内容;   WFWallpaperLocation: 选择 'Lock Screen' 和 'Home Screen' 以同时设置锁屏和主屏幕壁纸;   WFWallpaperShowPreview: 关闭预览以直接应用壁纸;   WFWallpaperLegibilityBlur: 关闭模糊效果以保持图片清晰;   WFSelectedPoster: 选择一个默认的壁纸样式"
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.getwebpagecontents",
+            "WFWorkflowActionParameters": {
+                "UUID": "7B318565-22A5-4A7B-B853-D2D974FBCCCB",
+                "WFInput": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "OutputName": "RSS Items",
+                                "OutputUUID": "EFB1786B-E2AC-4A89-BCAD-FE634C2D2510",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.wallpaper.set",
+            "WFWorkflowActionParameters": {
+                "UUID": "02816DB5-C3A2-45D2-811C-3E6FA6CF8BC8",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "Contents of Web Page",
+                        "OutputUUID": "7B318565-22A5-4A7B-B853-D2D974FBCCCB",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFSelectedPoster": {
+                    "UUID": "24BFF81A-A6C4-4A2B-A25A-7AEE1128FBC0",
+                    "name": "Wallpaper 5",
+                    "providerBundleIdentifier": "com.apple.PhotosUIPrivate.PhotosPosterProvider"
+                },
+                "WFWallpaperLegibilityBlur": false,
+                "WFWallpaperLocation": [
+                    "Lock Screen",
+                    "Home Screen"
+                ],
+                "WFWallpaperShowPreview": false
+            }
         }
-      ],
-      "meaning": "自动获取 NASA 的“每日天文图片”，并将其设置为 iPhone 的锁屏和主屏幕壁纸。"
-    }
+    ]
+}
