@@ -1,9 +1,9 @@
 {
     "tool_names": [
-        "is.workflow.actions.file.delete",
-        "is.workflow.actions.removereminders",
-        "is.workflow.actions.deletephotos",
-        "com.apple.shortcuts.DeleteWorkflowAction",
-        "dk.simonbs.DataJar.DeleteValueIntent"
+        "is.workflow.actions.wallpaper.set",
+        "is.workflow.actions.image.convert",
+        "is.workflow.actions.detect.images",
+        "is.workflow.actions.image.resize",
+        "is.workflow.actions.overlaytext"
     ]
 }

@@ -1,0 +1,28 @@
+{
+    "links": [],
+    "metadata": {
+        "original_format": "system"
+    },
+    "nodes": {
+        "node_1": {
+            "name": "唤醒Apple TV",
+            "description": "唤醒指定的Apple TV设备",
+            "type": "task",
+            "icon": "🏠",
+            "tool": {
+                "name": "com.apple.TVRemoteUIService.WakeAppleTVIntent",
+                "params": {
+                    "device": {
+                        "displayString": "Bedroom TV",
+                        "pronunciationHint": "Bedroom TV",
+                        "identifier": "1a2b3c4d5e6f",
+                        "description": "要唤醒的 Apple TV 设备对象，包含设备显示名称、发音提示和唯一标识符。",
+                        "format": "字典（dict），包含 displayString（字符串）、pronunciationHint（字符串）和 identifier（字符串）三个字段。"
+                    },
+                    "ShowWhenRun": "true"
+                },
+                "outputs": []
+            }
+        }
+    }
+}

@@ -292,6 +292,14 @@ async function loadWorkflowByName(filename) {
             workflowData = { nodes: {} }; // 如果数据有问题，则视为空白工作流
         }
 
+        // 修复：如果 `nodes` 是一个数组（通常在空白或旧格式的工作流中），将其转换为空对象
+        // 以确保新节点可以作为属性正确添加。
+        if (Array.isArray(workflowData.nodes)) {
+            console.warn("工作流 'nodes' 属性是一个数组，将转换为空对象以支持编辑。");
+            // 保留其他可能的顶级属性，如 'metadata'
+            workflowData.nodes = {};
+        }
+
         // --- 调用原有的核心绘图逻辑 ---
         updateNodeIdCounter();
         buildNodeMap();

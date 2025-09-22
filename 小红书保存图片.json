@@ -66,9 +66,9 @@
                 "UUID": "BF412438-BDBA-4E91-8FAB-7FF08EBDC37A",
                 "WFInput": {
                     "Value": {
+                        "OutputName": "获取网址内容",
                         "OutputUUID": "7D21E165-C477-4AF8-8F79-7442670B4061",
-                        "Type": "ActionOutput",
-                        "OutputName": "获取网址内容"
+                        "Type": "ActionOutput"
                     },
                     "WFSerializationType": "WFTextTokenAttachment"
                 },
@@ -113,7 +113,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "097549BC-98CC-4A0E-A007-46DBED261632",
+                "GroupingIdentifier": "F05B5E61-821E-478A-A6E2-47EBA035D2CA",
                 "UUID": "EF0987E8-7338-4AC6-A276-6F0C441D0DCB",
                 "WFControlFlowMode": 0,
                 "WFInput": {
@@ -167,7 +167,7 @@
             "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
             "WFWorkflowActionParameters": {
                 "CustomOutputName": "所有照片",
-                "GroupingIdentifier": "097549BC-98CC-4A0E-A007-46DBED261632",
+                "GroupingIdentifier": "F05B5E61-821E-478A-A6E2-47EBA035D2CA",
                 "UUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
                 "WFControlFlowMode": 2
             }
@@ -189,7 +189,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "BA51D145-5F2C-474E-864D-8076EF3C211E",
+                "GroupingIdentifier": "0D29A3E9-EAFD-4A62-B6A9-1614E9F95C14",
                 "UUID": "6775C69F-5E15-4ABF-B0DC-13F392EDDA8E",
                 "WFCondition": 2,
                 "WFControlFlowMode": 0,
@@ -240,7 +240,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "BA51D145-5F2C-474E-864D-8076EF3C211E",
+                "GroupingIdentifier": "0D29A3E9-EAFD-4A62-B6A9-1614E9F95C14",
                 "UUID": "1470869F-B13F-4820-845A-F2211CF8B3F4",
                 "WFControlFlowMode": 1
             }
@@ -264,7 +264,7 @@
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
                 "CustomOutputName": "选择的照片",
-                "GroupingIdentifier": "BA51D145-5F2C-474E-864D-8076EF3C211E",
+                "GroupingIdentifier": "0D29A3E9-EAFD-4A62-B6A9-1614E9F95C14",
                 "UUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
                 "WFControlFlowMode": 2
             }
