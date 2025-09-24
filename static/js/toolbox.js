@@ -1100,22 +1100,14 @@ async function initToolbox() {
     searchButton.addEventListener('click', () => {
         if (!isSearchExpanded) {
             expandSearch();
+        } else {
+            collapseSearch();
         }
     });
     
     // 关闭按钮点击事件
     closeButton.addEventListener('click', () => {
         collapseSearch();
-    });
-    
-    // 搜索框失去焦点时收起
-    searchInput.addEventListener('blur', () => {
-        // 延迟收起，避免点击关闭按钮时立即收起
-        setTimeout(() => {
-            if (document.activeElement !== closeButton) {
-                collapseSearch();
-            }
-        }, 100);
     });
     
     // 展开搜索框

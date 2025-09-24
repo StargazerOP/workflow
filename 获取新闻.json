@@ -1,0 +1,78 @@
+{
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.rss",
+      "WFWorkflowActionParameters": {
+        "WFRSSItemQuantity": 20.0, 
+        "UUID": "63B4C2EE-3DF6-4246-8171-C1F3BBE93B9E",
+        "WFRSSFeedURL": "http://news.cctv.com/2019/07/gaiban/cmsdatainterface/page/news_1.xml" 
+      },
+      "actiondescription": "获取国内最新新闻（央视新闻）",
+      "parametersdescription": "WFRSSFeedURL: 央视新闻国内版RSS源;  WFRSSItemQuantity: 获取20条新闻"
+    },
+
+    
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "63B4C2EE-3DF6-4246-8171-C1F3BBE93B9E",
+            "Type": "ActionOutput",
+            "OutputName": "RSS新闻条目" 
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "GroupingIdentifier": "1DE7BF01-543B-4851-B573-26EB48C4646A",
+        "WFControlFlowMode": 0
+      },
+      "actiondescription": "循环处理每条新闻",
+      "parametersdescription": "WFInput: 从上一步获取的央视新闻条目;   GroupingIdentifier: 控制循环分组"
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
+      "WFWorkflowActionParameters": {
+        "UUID": "EF855464-E529-42DA-BC1E-6158E0EAE5BD",
+        "GroupingIdentifier": "1DE7BF01-543B-4851-B573-26EB48C4646A",
+        "WFControlFlowMode": 2
+      },
+      "actiondescription": "结束新闻循环",
+      "parametersdescription": "GroupingIdentifier: 与上一步循环匹配，确保流程连贯"
+    },
+
+
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.choosefromlist",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "EF855464-E529-42DA-BC1E-6158E0EAE5BD",
+            "Type": "ActionOutput",
+            "OutputName": "循环处理后的新闻列表" 
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFChooseFromListActionPrompt": "请选择要阅读的新闻", 
+        "UUID": "99478F54-90A9-4B5A-82B3-35BF4040E49F"
+      },
+      "actiondescription": "显示新闻选择列表",
+      "parametersdescription": "WFInput: 整理后的央视新闻列表;   WFChooseFromListActionPrompt: 提示用户选择新闻"
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.openurl",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputUUID": "99478F54-90A9-4B5A-82B3-35BF4040E49F",
+            "Type": "ActionOutput",
+            "OutputName": "选中的新闻"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        }
+      },
+      "actiondescription": "打开选中的新闻链接",
+      "parametersdescription": "WFInput: 用户选择的新闻对应的链接，自动用浏览器打开"
+    }
+  ],
+  "meaning": "帮用户快速查看国内最新新闻（央视新闻），选择感兴趣的内容直接打开阅读"
+}

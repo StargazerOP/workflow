@@ -184,8 +184,15 @@ function showConnectionTypeModal(sourceNode, targetNode, x, y) {
                 option.disabled = hasBackConnection; // 如果已有循环返回连接则禁用
             }
         } else if (type === 'back') {
-            // 其他节点创建的"循环返回"只在目标节点是循环类型时可用
-            option.disabled = !(targetNode.type === 'loop');
+            const isRepeatTool = (node) => node.tool && node.tool.name === 'is.workflow.actions.repeat.each';
+            
+            // 新逻辑：如果源和目标都是“逐项重复”工具，则启用“循环返回”
+            if (isRepeatTool(sourceNode) && isRepeatTool(targetNode)) {
+                option.disabled = hasBackConnection;
+            } else {
+                // 其他节点创建的"循环返回"只在目标节点是循环类型时可用
+                option.disabled = !(targetNode.type === 'loop');
+            }
         } else if (type === 'next') {
             // 常规连接通常是可用的（除了上面排除的情况）
             option.disabled = false;

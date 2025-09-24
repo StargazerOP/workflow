@@ -1,9 +1,8 @@
 {
     "tool_names": [
-        "is.workflow.actions.wallpaper.set",
-        "is.workflow.actions.image.convert",
-        "is.workflow.actions.detect.images",
-        "is.workflow.actions.image.resize",
-        "is.workflow.actions.overlaytext"
+        "is.workflow.actions.choosefromlist",
+        "com.apple.news.FRTagIntent",
+        "is.workflow.actions.list",
+        "com.apple.news.FRTodayIntent"
     ]
 }

@@ -3,7 +3,6 @@
     "metadata": {
         "original_format": "system"
     },
-    
     "nodes": {
         "node_1": {
             "name": "获取RSS内容",
@@ -13,42 +12,147 @@
             "tool": {
                 "name": "is.workflow.actions.rss",
                 "params": {
-                    "WFRSSFeedURL": "https://example.com/rss.xml",
-                    "WFRSSItemQuantity": "5",
-                    "CustomOutputName": "latest_rss_items"
+                    "WFRSSFeedURL": "http://news.cctv.com/2019/07/gaiban/cmsdatainterface/page/news_1.xml",
+                    "WFRSSItemQuantity": "20",
+                    "CustomOutputName": "latest_rss_items",
+                    "UUID": "1D26A510-0B18-4DD2-B443-48E559AFEE25"
                 },
                 "output_var": "node_1_output"
             },
+            "WFRSSFeedURL": "http://news.cctv.com/2019/07/gaiban/cmsdatainterface/page/news_1.xml",
+            "WFRSSItemQuantity": "20",
+            "CustomOutputName": "latest_rss_items",
             "next": "node_2"
         },
         "node_2": {
-            "name": "获取网页内容",
-            "description": "获取指定网页的内容",
+            "name": "逐项重复",
+            "description": "对列表中的每个项目重复执行操作",
+            "type": "task",
+            "icon": "🔄",
+            "tool": {
+                "name": "is.workflow.actions.repeat.each",
+                "params": {
+                    "WFInput": {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "node_1_output",
+                            "OutputUUID": ""
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment",
+                        "description": "要遍历的项目列表。可以是前序动作输出的列表、变量或对象。",
+                        "format": "Object类型，通常为一个包含Type和OutputName字段的字典，表示引用前序动作的输出；也支持直接传入列表结构。"
+                    },
+                    "GroupingIdentifier": "B1234567-89AB-CDEF-0123-456789ABCDEF",
+                    "WFControlFlowMode": "0",
+                    "CustomOutputName": "current_item",
+                    "UUID": "DE2C114E-C458-499E-B6E5-537C3C550AB1"
+                },
+                "output_var": "node_2_output"
+            },
+            "WFInput": {
+                "Value": {
+                    "OutputUUID": "",
+                    "OutputName": "node_1_output",
+                    "Type": "ActionOutput"
+                },
+                "WFSerializationType": "WFTextTokenAttachment",
+                "description": "要遍历的项目列表。可以是前序动作输出的列表、变量或对象。",
+                "format": "Object类型，通常为一个包含Type和OutputName字段的字典，表示引用前序动作的输出；也支持直接传入列表结构。"
+            },
+            "GroupingIdentifier": "B1234567-89AB-CDEF-0123-456789ABCDEF",
+            "WFControlFlowMode": "0",
+            "CustomOutputName": "current_item",
+            "next": "node_3"
+        },
+        "node_3": {
+            "name": "逐项重复",
+            "description": "对列表中的每个项目重复执行操作",
+            "type": "task",
+            "icon": "🔄",
+            "tool": {
+                "name": "is.workflow.actions.repeat.each",
+                "params": {
+                    "WFInput": {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": ""
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment",
+                        "description": "要遍历的项目列表。可以是前序动作输出的列表、变量或对象。",
+                        "format": "Object类型，通常为一个包含Type和OutputName字段的字典，表示引用前序动作的输出；也支持直接传入列表结构。"
+                    },
+                    "GroupingIdentifier": "B1234567-89AB-CDEF-0123-456789ABCDEF",
+                    "WFControlFlowMode": "2",
+                    "CustomOutputName": "current_item",
+                    "UUID": "B30629C4-A874-41E5-894E-A7277B65F18E"
+                },
+                "output_var": "node_3_output"
+            },
+            "GroupingIdentifier": "B1234567-89AB-CDEF-0123-456789ABCDEF",
+            "WFControlFlowMode": "2",
+            "CustomOutputName": "current_item",
+            "WFInput": {
+                "WFSerializationType": "WFTextTokenAttachment",
+                "description": "要遍历的项目列表。可以是前序动作输出的列表、变量或对象。",
+                "format": "Object类型，通常为一个包含Type和OutputName字段的字典，表示引用前序动作的输出；也支持直接传入列表结构。",
+                "Value": {
+                    "Type": "ActionOutput",
+                    "OutputName": ""
+                }
+            },
+            "back": "node_2",
+            "next": "node_4"
+        },
+        "node_4": {
+            "name": "选择列表项",
+            "description": "从列表中选择一个或多个项目",
+            "type": "task",
+            "icon": "🔄",
+            "tool": {
+                "name": "is.workflow.actions.choosefromlist",
+                "params": {
+                    "WFInput": {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "node_3_output",
+                            "OutputUUID": ""
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment",
+                        "description": "列表数据源，用于展示在选择界面中的条目列表。",
+                        "format": "Object类型，通常为前序动作的输出（ActionOutput）或变量（Variable），表示一个列表内容。"
+                    },
+                    "WFChooseFromListActionPrompt": {
+                        "string": "请选择一个选项：",
+                        "attachmentsByRange": {},
+                        "description": "提示信息，在选择界面显示给用户的说明文字。",
+                        "format": "String类型，可包含拼接变量。"
+                    },
+                    "WFChooseFromListActionSelectMultiple": "true",
+                    "WFChooseFromListActionSelectAll": "true",
+                    "UUID": "8DBC784D-5F70-40DD-9B6A-EA044D53416C"
+                },
+                "output_var": "node_4_output"
+            },
+            "WFInput": {
+                "Value": {
+                    "OutputUUID": "",
+                    "OutputName": "node_3_output"
+                }
+            },
+            "next": "node_5"
+        },
+        "node_5": {
+            "name": "打开网址",
+            "description": "在Safari中打开指定的网址",
             "type": "task",
             "icon": "🌐",
             "tool": {
-                "name": "is.workflow.actions.getwebpagecontents",
+                "name": "is.workflow.actions.openurl",
                 "params": {
-                    "WFInput": {
-                        "string": "https://example.com/page?user=￼",
-                        "attachmentsByRange": {
-                            "{13, 1}": {
-                                "Type": "ActionOutput",
-                                "OutputName": "UserInfo",
-                                "Aggrandizements": [
-                                    {
-                                        "Type": "WFDictionaryValueVariableAggrandizement",
-                                        "DictionaryKey": "username"
-                                    }
-                                ]
-                            }
-                        },
-                        "description": "要获取内容的网页URL地址",
-                        "format": "包含字符串和附件范围映射的字典结构，其中`string`字段为URL模板，`attachmentsByRange`定义变量替换区域及其来源（如ActionOutput、Variable等）"
-                    },
-                    "CustomOutputName": "web_content_result"
+                    "WFInput": "https://www.example.com",
+                    "UUID": "57801594-316B-4FE5-93B1-E4CDB0BCA5B3"
                 },
-                "output_var": "node_2_output"
+                "outputs": []
             }
         }
     }

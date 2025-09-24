@@ -432,7 +432,7 @@ function buildNodeMap() {
             ? 35 + paramHeight + descHeight + 10 
             : 35 + paramHeight + 15;
 
-        nodeMap[nodeId] = {
+        const node = {
             ...finalNodeData,
             id: nodeId,
             children: [],
@@ -442,6 +442,18 @@ function buildNodeMap() {
             width: NODE_WIDTH,
             height: Math.max(NODE_HEIGHT, totalHeight) // 统一使用 NODE_HEIGHT
         };
+
+        // 提升关键控制流属性到顶层，方便连接器访问
+        if (node.tool && node.tool.params) {
+            if (node.tool.params.WFControlFlowMode !== undefined) {
+                node.WFControlFlowMode = node.tool.params.WFControlFlowMode;
+            }
+            if (node.tool.params.GroupingIdentifier) {
+                node.GroupingIdentifier = node.tool.params.GroupingIdentifier;
+            }
+        }
+        
+        nodeMap[nodeId] = node;
 
         if (!isInitialLoading && nodePositions[nodeId]) {
             nodeMap[nodeId].x = nodePositions[nodeId].x;
@@ -1041,9 +1053,23 @@ function getAvailableReferences(excludeNodeId = null) {
             return;
         }
 
-        // --- 1. 处理基于 UUID 的引用 (兼容旧的快捷指令) ---
-        const nodeUuid = node.tool?.params?.UUID;
-        if (nodeUuid) {
+        // --- 优先处理基于 output_var 的引用 (我们的新系统) ---
+        if (node.tool?.output_var) {
+            const ref = {
+                label: `${node.id} (${node.tool.output_var})`,
+                type: 'variable', // 类型设置为 'variable'
+                value: node.tool.output_var, // 值就是变量名本身
+                outputName: node.tool.output_var
+            };
+
+            if (!seen.has(ref.label)) {
+                references.push(ref);
+                seen.add(ref.label);
+            }
+        }
+        // --- 否则，再处理基于 UUID 的旧引用 (兼容旧的快捷指令) ---
+        else if (node.tool?.params?.UUID) {
+            const nodeUuid = node.tool.params.UUID;
             let outputName = uuidOutputNameMap[nodeUuid]; // 动态映射优先
             if (!outputName) {
                 outputName = node.tool?.params?.CustomOutputName || node.name; // 回退
@@ -1054,21 +1080,6 @@ function getAvailableReferences(excludeNodeId = null) {
                 type: 'uuid',
                 value: nodeUuid,
                 outputName: outputName
-            };
-
-            if (!seen.has(ref.label)) {
-                references.push(ref);
-                seen.add(ref.label);
-            }
-        }
-
-        // --- 2. 处理基于 output_var 的引用 (我们的新系统) ---
-        if (node.tool?.output_var) {
-            const ref = {
-                label: `${node.id} (${node.tool.output_var})`,
-                type: 'variable', // 类型设置为 'variable'
-                value: node.tool.output_var, // 值就是变量名本身
-                outputName: node.tool.output_var
             };
 
             if (!seen.has(ref.label)) {
