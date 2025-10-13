@@ -182,12 +182,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const suggestions = this.getSuggestions();
             const modes = [
                 { key: "Tool Suggestion", label: "Tool Suggestion" },
-                { key: "Point & Edit", label: "Point & Edit" },
+                { key: "Explain", label: "Explain" },
                 { key: "Generate", label: "Generate" },
             ];
 
             let pointAndEditUI = '';
-            if (this.currentMode === 'Point & Edit') {
+            if (this.currentMode === 'Explain') {
                 pointAndEditUI = `
                     <div id="chat-selected-nodes-container" class="selected-nodes-container ${persistentSelectedNodes.length > 0 ? '' : 'hidden'}">
                          <div class="selected-nodes-header">
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Listen for node selections from the canvas (via dblclick)
             window.addEventListener('add-node-to-chat', (e) => {
-                if (this.isOpen && this.currentMode === 'Point & Edit') {
+                if (this.isOpen && this.currentMode === 'Explain') {
                     const node = e.detail;
                     if (node && node.id && node.title) {
                         if (!persistentSelectedNodes.find(n => n.id === node.id)) {
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         // 从 agent-container 的状态同步模式和选中的节点
                         this.currentMode = agentState.currentMode || 'Generate';
-                        if (this.currentMode === 'Point & Edit') {
+                        if (this.currentMode === 'Explain') {
                             // 将节点状态同步到持久化变量
                             persistentSelectedNodes = agentState.selectedNodes.map(n => ({...n}));
                         } else {
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             });
 
-            // Point & Edit buttons
+            // Explain buttons
             document.getElementById('chat-clear-nodes-btn')?.addEventListener('click', () => this.handleClearNodes());
             this.container.querySelectorAll('.remove-node-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -439,7 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // 2. 构建请求体
                 const requestBody = {
                     input: userMessageContent,
-                    mode: currentMode.toLowerCase().replace(/ & /g, '-'), // e.g., "Point & Edit" -> "point-and-edit"
+                    mode: currentMode.toLowerCase().replace(/ & /g, '-'), // e.g., "Explain" -> "explain"
                     selected_node_ids: selectedNodes.map(n => n.id),
                     workflow_data: workflowData
                 };
@@ -522,13 +522,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.updateLastMessage(`> **错误:** ${error.message}`);
             } finally {
                 this.isAiResponding = false;
-                // 在这里我们不清除 selectedNodes，让它在 Point & Edit 模式下持久
+                // 在这里我们不清除 selectedNodes，让它在 Explain 模式下持久
             }
         },
 
         handleModeChange(mode) {
-            // 当从 Point & Edit 模式切换出去时，清空节点
-            if (this.currentMode === 'Point & Edit' && mode !== 'Point & Edit') {
+            // 当从 Explain 模式切换出去时，清空节点
+            if (this.currentMode === 'Explain' && mode !== 'Explain') {
                 persistentSelectedNodes = [];
             }
             this.currentMode = mode;
@@ -704,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getSuggestions() {
             if (this.currentMode === "Tool Suggestion") {
                 return ["我需要处理PDF文档", "自动发送邮件通知", "数据格式转换"];
-            } else if (this.currentMode === "Point & Edit") {
+            } else if (this.currentMode === "Explain") {
                 return ["如何配置这个节点？", "参数应该怎么填？", "连接到哪个节点？"];
             }
             return ["创建一个文件处理流程", "设置通知提醒", "批量处理图片"];
@@ -713,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getPlaceholder() {
             switch (this.currentMode) {
                 case "Tool Suggestion": return "描述您需要的功能...";
-                case "Point & Edit": return "询问节点配置...";
+                case "Explain": return "询问节点配置...";
                 default: return "描述您的需求...";
             }
         },
@@ -741,7 +741,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getModeColor(mode) {
             switch (mode) {
                 case "Tool Suggestion": return "#2563eb";
-                case "Point & Edit": return "#16a34a";
+                case "Explain": return "#16a34a";
                 case "Generate": return "#9333ea";
                 default: return "#717182";
             }
@@ -763,7 +763,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         },
 
-        // --- Point & Edit Actions ---
+        // --- Explain Actions ---
         handleClearNodes() {
             persistentSelectedNodes = [];
             this.render();
@@ -1013,12 +1013,12 @@ document.addEventListener('DOMContentLoaded', () => {
 //             const suggestions = this.getSuggestions();
 //             const modes = [
 //                 { key: "Tool Suggestion", label: "Tool Suggestion" },
-//                 { key: "Point & Edit", label: "Point & Edit" },
+//                 { key: "Explain", label: "Explain" },
 //                 { key: "Generate", label: "Generate" },
 //             ];
 
 //             let pointAndEditUI = '';
-//             if (this.currentMode === 'Point & Edit') {
+//             if (this.currentMode === 'Explain') {
 //                 pointAndEditUI = `
 //                     <div id="chat-selected-nodes-container" class="selected-nodes-container ${persistentSelectedNodes.length > 0 ? '' : 'hidden'}">
 //                          <div class="selected-nodes-header">
@@ -1082,7 +1082,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 //             // Listen for node selections from the canvas (via dblclick)
 //             window.addEventListener('add-node-to-chat', (e) => {
-//                 if (this.isOpen && this.currentMode === 'Point & Edit') {
+//                 if (this.isOpen && this.currentMode === 'Explain') {
 //                     const node = e.detail;
 //                     if (node && node.id && node.title) {
 //                         if (!persistentSelectedNodes.find(n => n.id === node.id)) {
@@ -1104,7 +1104,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 //                         // 从 agent-container 的状态同步模式和选中的节点
 //                         this.currentMode = agentState.currentMode || 'Generate';
-//                         if (this.currentMode === 'Point & Edit') {
+//                         if (this.currentMode === 'Explain') {
 //                             // 将节点状态同步到持久化变量
 //                             persistentSelectedNodes = agentState.selectedNodes.map(n => ({...n}));
 //                         } else {
@@ -1161,7 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //                 });
 //             });
 
-//             // Point & Edit buttons
+//             // Explain buttons
 //             document.getElementById('chat-clear-nodes-btn')?.addEventListener('click', () => this.handleClearNodes());
 //             this.container.querySelectorAll('.remove-node-btn').forEach(btn => {
 //                 btn.addEventListener('click', (e) => {
@@ -1270,7 +1270,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //                 // 2. 构建请求体
 //                 const requestBody = {
 //                     input: userMessageContent,
-//                     mode: currentMode.toLowerCase().replace(/ & /g, '-'), // e.g., "Point & Edit" -> "point-and-edit"
+//                     mode: currentMode.toLowerCase().replace(/ & /g, '-'), // e.g., "Explain" -> "point-and-edit"
 //                     selected_node_ids: selectedNodes.map(n => n.id),
 //                     workflow_data: workflowData
 //                 };
@@ -1353,13 +1353,13 @@ document.addEventListener('DOMContentLoaded', () => {
 //                 this.updateLastMessage(`> **错误:** ${error.message}`);
 //             } finally {
 //                 this.isAiResponding = false;
-//                 // 在这里我们不清除 selectedNodes，让它在 Point & Edit 模式下持久
+//                 // 在这里我们不清除 selectedNodes，让它在 Explain 模式下持久
 //             }
 //         },
 
 //         handleModeChange(mode) {
-//             // 当从 Point & Edit 模式切换出去时，清空节点
-//             if (this.currentMode === 'Point & Edit' && mode !== 'Point & Edit') {
+//             // 当从 Explain 模式切换出去时，清空节点
+//             if (this.currentMode === 'Explain' && mode !== 'Explain') {
 //                 persistentSelectedNodes = [];
 //             }
 //             this.currentMode = mode;
@@ -1542,7 +1542,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //         getSuggestions() {
 //             if (this.currentMode === "Tool Suggestion") {
 //                 return ["我需要处理PDF文档", "自动发送邮件通知", "数据格式转换"];
-//             } else if (this.currentMode === "Point & Edit") {
+//             } else if (this.currentMode === "Explain") {
 //                 return ["如何配置这个节点？", "参数应该怎么填？", "连接到哪个节点？"];
 //             }
 //             return ["创建一个文件处理流程", "设置通知提醒", "批量处理图片"];
@@ -1551,7 +1551,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //         getPlaceholder() {
 //             switch (this.currentMode) {
 //                 case "Tool Suggestion": return "描述您需要的功能...";
-//                 case "Point & Edit": return "询问节点配置...";
+//                 case "Explain": return "询问节点配置...";
 //                 default: return "描述您的需求...";
 //             }
 //         },
@@ -1579,7 +1579,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //         getModeColor(mode) {
 //             switch (mode) {
 //                 case "Tool Suggestion": return "#2563eb";
-//                 case "Point & Edit": return "#16a34a";
+//                 case "Explain": return "#16a34a";
 //                 case "Generate": return "#9333ea";
 //                 default: return "#717182";
 //             }
@@ -1601,7 +1601,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //             }
 //         },
 
-//         // --- Point & Edit Actions ---
+//         // --- Explain Actions ---
 //         handleClearNodes() {
 //             persistentSelectedNodes = [];
 //             this.render();

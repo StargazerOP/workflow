@@ -2611,8 +2611,8 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             return;
         }
 
-        // 检查浮动聊天面板是否在Point & Edit模式下打开
-        if (window.AIChatPanel && window.AIChatPanel.isOpen && window.AIChatPanel.currentMode === 'Point & Edit') {
+        // 检查浮动聊天面板是否在Explain模式下打开
+        if (window.AIChatPanel && window.AIChatPanel.isOpen && window.AIChatPanel.currentMode === 'Explain') {
             // 如果是，则将节点添加到聊天中，而不是显示详情
             console.log(`Canvas: Node ${d.id} double-clicked for chat.`);
             window.dispatchEvent(new CustomEvent('add-node-to-chat', {
@@ -2657,12 +2657,12 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             return; // Stop further processing
         }
 
-        // --- AI Agent Integration: Point & Edit Mode (for main input box) ---
+        // --- AI Agent Integration: Explain Mode (for main input box) ---
         const agentContainer = document.getElementById('agent-container');
         // Check if agent is initialized and has its state attached
         if (agentContainer && agentContainer._state) {
             const agentState = agentContainer._state;
-            if (agentState.currentMode === 'Point & Edit') {
+            if (agentState.currentMode === 'Explain') {
                 const nodeIndex = agentState.selectedNodes.findIndex(n => n.id === d.id);
                 
                 if (nodeIndex > -1) {
@@ -4791,7 +4791,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 suggestions: ['我需要处理PDF文档', '自动发送邮件通知', '数据格式转换'],
                 color: 'tool-suggestion'
             },
-            'Point & Edit': {
+            'Explain': {
                 placeholder: '先选择节点，然后询问如何配置或使用...',
                 suggestions: ['如何配置这个节点？', '参数应该怎么填？', '连接到哪个节点？'],
                 color: 'point-edit'
@@ -4815,7 +4815,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 更新输入框
             aiInput.placeholder = modes[state.currentMode].placeholder;
-            if (state.currentMode === 'Point & Edit' && state.selectedNodes.length === 0) {
+            if (state.currentMode === 'Explain' && state.selectedNodes.length === 0) {
                 aiInput.placeholder = '请先在画布中双击选择若干个节点，然后进行提问。';
             }
 
@@ -4834,14 +4834,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // 更新提交按钮
-            const isSubmitDisabled = !state.input.trim() || (state.currentMode === 'Point & Edit' && state.selectedNodes.length === 0);
+            const isSubmitDisabled = !state.input.trim() || (state.currentMode === 'Explain' && state.selectedNodes.length === 0);
             aiSubmitBtn.disabled = isSubmitDisabled;
 
             // 更新字符计数器
             charCounter.textContent = `${state.input.length}/2000`;
 
             // 更新已选节点
-            if (state.currentMode === 'Point & Edit' && state.selectedNodes.length > 0) {
+            if (state.currentMode === 'Explain' && state.selectedNodes.length > 0) {
                 selectedNodesContainer.classList.remove('hidden');
                 selectedNodesList.innerHTML = '';
                 state.selectedNodes.forEach(node => {
@@ -4995,7 +4995,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Then, add the logic to update the visual state of nodes on the canvas
             d3.selectAll('.node').each(function(d) {
-                const isSelectedForPointEdit = state.currentMode === 'Point & Edit' && state.selectedNodes.some(n => n.id === d.id);
+                const isSelectedForPointEdit = state.currentMode === 'Explain' && state.selectedNodes.some(n => n.id === d.id);
                 d3.select(this).classed('point-edit-selected', isSelectedForPointEdit);
                 
                 // Ensure standard selection is not active if point-edit selection is

@@ -8,6 +8,7 @@ import logging
 import uuid # 用于生成唯一的UUID
 from openai import OpenAI
 import re   # 用于解析变量引用
+import sys # 导入sys模块用于调试打印
 
 # --- 状态管理 ---
 # 这个字典将存储每个已加载文件的原始格式 ('shortcut' 或 'system')
@@ -264,32 +265,51 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
 
         if start_node['type'] == 'condition':
             start_index_pos = sorted_indices.index(context['start_index'])
-            else_index_pos = -1
-            if else_node_id:
-                else_index_pos = sorted_indices.index(list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(else_node_id)])
-            end_index_pos = sorted_indices.index(list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(end_node_id)])
+            end_node_index_in_actions = list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(end_node_id)]
+            end_index_pos = sorted_indices.index(end_node_index_in_actions)
 
-            # True Branch
+            # --- True Branch Logic ---
             true_branch_start_pos = start_index_pos + 1
-            true_branch_end_pos = else_index_pos if else_index_pos != -1 else end_index_pos
-            if true_branch_start_pos < true_branch_end_pos:
-                start_node['true_branch'] = action_index_to_node_id[sorted_indices[true_branch_start_pos]]
-                true_leaf_node_id = action_index_to_node_id[sorted_indices[true_branch_end_pos - 1]]
-                nodes[true_leaf_node_id]['next'] = else_node_id or end_node_id
-            else:
-                start_node['true_branch'] = else_node_id or end_node_id
-
-            # False Branch
+            
+            # The end of the true branch is either the else node or the end node
+            true_branch_end_boundary_pos = end_index_pos
             if else_node_id:
-                nodes[else_node_id]['next'] = end_node_id
+                else_index_in_actions = list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(else_node_id)]
+                true_branch_end_boundary_pos = sorted_indices.index(else_index_in_actions)
+            
+            if true_branch_start_pos < true_branch_end_boundary_pos:
+                # If there are actions in the true branch
+                start_node['true_branch'] = action_index_to_node_id[sorted_indices[true_branch_start_pos]]
+                # Find the last node in the true branch
+                true_leaf_node_id = action_index_to_node_id[sorted_indices[true_branch_end_boundary_pos - 1]]
+                # The last node of the true branch must jump to the end node
+                nodes[true_leaf_node_id]['next'] = end_node_id
+            else:
+                # If the true branch is empty, it goes directly to the end node
+                start_node['true_branch'] = end_node_id
+
+            # --- False Branch Logic ---
+            if else_node_id:
+                # The condition's false path goes to the "else" block
+                start_node['false_branch'] = else_node_id
+                
+                else_index_in_actions = list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(else_node_id)]
+                else_index_pos = sorted_indices.index(else_index_in_actions)
+                
                 false_branch_start_pos = else_index_pos + 1
+                
                 if false_branch_start_pos < end_index_pos:
-                    start_node['false_branch'] = action_index_to_node_id[sorted_indices[false_branch_start_pos]]
+                    # If there are actions in the false branch
+                    # The "else" node goes to the first action of the false branch
+                    nodes[else_node_id]['next'] = action_index_to_node_id[sorted_indices[false_branch_start_pos]]
+                    # The last node of the false branch goes to the end node
                     false_leaf_node_id = action_index_to_node_id[sorted_indices[end_index_pos - 1]]
                     nodes[false_leaf_node_id]['next'] = end_node_id
                 else:
-                    start_node['false_branch'] = end_node_id
+                    # If the false branch is empty, the "else" node goes directly to the end node
+                    nodes[else_node_id]['next'] = end_node_id
             else:
+                # No "else" block, so the false path goes directly to the end node
                 start_node['false_branch'] = end_node_id
 
         elif start_node['type'] == 'loop':
@@ -704,6 +724,7 @@ def filter_tools(query, tools, max_count=20):
 
 @app.route('/ai_analysis', methods=['POST'])
 def ai_analysis():
+    print("--- AI Analysis endpoint was called ---", file=sys.stderr) # 添加了调试打印
     try:
         data = request.json
         user_input = data.get('input', '')
@@ -729,15 +750,19 @@ def ai_analysis():
     -   中文名称: `[工具的中文名称]`
     -   一句话描述: `[工具的一句话描述]`
 
-## 模式: Point & Edit (指点与编辑)
--   目标: 基于用户选定的一个或多个工作流节点，并结合用户的修改指令，提供具体的优化建议。这可能包括修改参数、替换为更合适的工具，或调整节点逻辑。
--   上下文: 你会收到“已选节点信息”和“可用工具列表”。
+## 模式: Explain (指点与编辑)
+-   目标: 基于用户选定的一个或多个工作流节点，并结合用户的指令，智能地完成任务。
+    -   如果用户的指令是**提问或要求解释** (例如，“这是做什么的？”，“解释一下这个循环”)，你的任务是清晰、准确地解释这些节点在整个工作流上下文中的功能、目的以及数据流。
+    -   如果用户的指令是**要求修改** (例如，“把它换成...”，“增加一个保存文件的功能”)，你的任务是提供具体的优化或修改建议，这可能包括修改参数、替换为更合适的工具，或调整节点逻辑。
+-   上下文: 你会收到完整的“当前工作流”信息、“已选节点信息”和“可用工具列表”。
 -   输出格式:
-    1.  问题诊断: 首先，用一句话总结当前节点存在的问题或可优化空间。
-    2.  修改建议:
-        -   对于参数修改: 清晰地列出要修改的参数名、旧值和建议的新值。
-        -   对于节点替换: 推荐一个或多个“可用工具列表”中的工具作为替代品，并说明替换的理由。
-    3.  理由阐述: 简要解释为什么提出这些建议。
+    -   对于解释性问题: 直接用自然语言清晰地回答问题。首先总结节点的核心功能，然后详细阐述其在流程中的作用和数据处理方式。
+    -   对于修改性建议:
+        1.  问题诊断: 首先，用一句话总结当前节点存在的问题或可优化空间。
+        2.  修改建议:
+            -   对于参数修改: 清晰地列出要修改的参数名、旧值和建议的新值。
+            -   对于节点替换: 推荐一个或多个“可用工具列表”中的工具作为替代品，并说明替换的理由。
+        3.  理由阐述: 简要解释为什么提出这些建议。
 
 ## 模式: Generate (生成工作流)
 -   目标: 根据用户的最终需求，利用“可用工具列表”从零开始设计一个完整、逻辑连贯的工作流方案。
@@ -794,24 +819,63 @@ def ai_analysis():
                     "successor": successor_info
                 }
             context_info = json.dumps(selected_nodes_context, indent=2, ensure_ascii=False)
-            
-            # 2. 构建用户提示
-            final_user_prompt = f"""
-# 任务上下文
-- 模式: Point & Edit
-- 我的指令: "{user_input}"
+            workflow_context_str = json.dumps(workflow_data, indent=2, ensure_ascii=False)
 
-## 已选节点及其前后关系
+            # 2. 意图检测和动态构建用户提示
+            explanatory_keywords = ["什么", "解释", "干什么", "做什么", "why", "what", "explain", "how", "什"] # 增加了"什"以匹配不完整的提问
+            is_explanatory = any(keyword in user_input.lower() for keyword in explanatory_keywords)
+
+            print(f"[DEBUG] 用户输入: '{user_input}', 判断为解释性问题: {is_explanatory}", file=sys.stderr)
+
+            if is_explanatory:
+                # 如果是解释性问题，构建一个不含工具列表的、更专注的提示
+                print("[DEBUG] 正在构建【解释模式】的提示 (不含工具列表)...", file=sys.stderr)
+                final_user_prompt = f"""
+# 任务上下文
+- 模式: Explain (解释模式)
+- 我的问题: "{user_input}"
+
+## 当前完整工作流
+下面是整个工作流的结构和数据，请仔细分析。
+```json
+{workflow_context_str}
+```
+
+## 我已选择的节点
+下面是我具体选中的节点，我的问题是关于它们的。
 ```json
 {context_info}
 ```
 
-## 可用工具列表 (用于替换建议)
+---
+请严格基于以上提供的**工作流**和**选定节点**信息，直接、详细地回答我的问题。你的唯一任务是解释清楚这些节点的功能和它们在流程中的作用。**不要推荐任何工具。**
+"""
+                print("[DEBUG] 最终生成的【解释模式】提示:\n" + final_user_prompt, file=sys.stderr)
+            else:
+                # 如果是修改性请求，保持原来的提示结构
+                print("[DEBUG] 正在构建【修改模式】的提示 (包含工具列表)...", file=sys.stderr)
+                final_user_prompt = f"""
+# 任务上下文
+- 模式: Explain (修改模式)
+- 我的指令: "{user_input}"
+
+## 当前完整工作流
+```json
+{workflow_context_str}
+```
+
+## 我已选择的节点
+```json
+{context_info}
+```
+
+## 可用工具列表 (用于可能的替换建议)
 {tool_list_str}
 
 ---
-请根据以上信息，严格按照系统指令中定义的“Point & Edit”模式的输出格式，给出您的修改建议。要特别注意节点的前后数据流关系。
+请根据以上完整的上下文信息，严格按照系统指令中定义的“Explain”模式，智能地响应我的指令。如果我是在提问，请详细解释；如果我要求修改，请给出具体建议。
 """
+                print("[DEBUG] 最终生成的【修改模式】提示:\n" + final_user_prompt, file=sys.stderr)
         elif mode == 'generate':
             # 为生成模式添加当前工作流的摘要
             workflow_summary = "当前工作流为空。"

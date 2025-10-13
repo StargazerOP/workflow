@@ -1,0 +1,539 @@
+{
+    "raw_text": "str",
+    "raw_float": "float",
+    "raw_int": "int",
+    "raw_list": [
+        "list内可能有多个元素",
+        {
+            "有时候也可以是字典作为子项目的list": "有时候也可以是纯字符串组成的list"
+        }
+    ],
+
+
+    "cite_output_as_str": {
+        "Value": {
+            "attachmentsByRange": {
+                "{0, 1}": {
+                    "Aggrandizements": [
+                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                    ],
+                    "OutputName": "被引用变量名（显示）",
+                    "OutputUUID": "被引用变量UUID（自动匹配）",
+                    "Type": "ActionOutput"
+                }
+            },
+            "string": "￼"
+        },
+        "WFSerializationType": "WFTextTokenString"
+    },
+    "cite_var_as_str": {
+        "Value": {
+            "attachmentsByRange": {
+                "{0, 1}": {
+                    "Aggrandizements": [
+                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                    ],
+                    "Type": "Variable",
+                    "VariableName": "被引用变量名（显示）"
+                }
+            },
+            "string": "￼"
+        },
+        "WFSerializationType": "WFTextTokenString"
+    },
+    "cite_var_and_output_in_str": {
+        "Value": {
+            "attachmentsByRange": {
+                "{<start_index>(int, 字符串 string 内占位符 ￼ 的字符偏移量,0开始算), 1}": {
+                    "Aggrandizements": [
+                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                    ],
+                    "OutputName": "<被引用变量名（显示）>",
+                    "OutputUUID": "<被引用变量UUID（自动匹配）>",
+                    "Type": "ActionOutput"
+                },
+                "{如必要可继续添加更多引用，也除了引用输出也可以引用定义的变量，否则1个引用即可<start_index_2>, 1}": {
+                    "Aggrandizements": [
+                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                    ],
+                    "Type": "Variable",
+                    "VariableName": "被引用变量名（显示）",
+                    "VariableUUID": "被引用变量UUID（自动匹配，比较少用到）"
+                }
+            },
+            "string": "这是前缀￼中间文字￼结尾。(cite_output_as_str、cite_var_as_str是这个的特殊形式)"
+        },
+        "WFSerializationType": "WFTextTokenString"
+    },
+    "cite_output": {
+        "WFInput": {
+            "Value": {
+                "Aggrandizements": [
+                    "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                ],
+                "OutputName": "被引用变量名（显示）",
+                "OutputUUID": "被引用变量UUID（自动匹配）",
+                "Type": "ActionOutput"
+            },
+            "WFSerializationType": "WFTextTokenAttachment"
+        }
+    },
+    "cite_var": {
+        "WFInput": {
+            "Value": {
+                "Aggrandizements": [
+                    "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                ],
+                "Type": "Variable",
+                "VariableName": "被引用变量名（显示）",
+                "VariableUUID": "被引用变量UUID（自动匹配）"
+            },
+            "WFSerializationType": "WFTextTokenAttachment"
+        }
+    },
+    "cite_var_for_multi_input": {
+        "WFInput": {
+            "Type": "Variable",
+            "Variable": [
+                "这里可以选择以下几种dict形式之一：",
+                {
+                    "Value": {
+                        "Aggrandizements": [
+                            "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                        ],
+                        "OutputName": "被引用变量名（显示）",
+                        "OutputUUID": "被引用变量UUID（自动匹配）",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                {
+                    "Value": {
+                        "Type": "str, Clipboard 或 Ask 或 CurrentDate 或 CurrentAPP 或 DeviceDetails 或 ExtensionInput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                }
+            ]
+        }
+    },
+
+
+
+    "dict_item": {
+        "Value": {
+            "WFDictionaryFieldValueItems": [
+                {
+                    "WFKey": {
+                        "Value": {
+                            "string": "<键名字符串(这里展示一组，实际上可以在“WFDictionaryFieldValueItems”的list里有多组), 可能是 raw_text, cite_output_as_str, cite_output_in_str, cite_var_as_str 等形式>"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "WFItemType": "<值类型int，常见0=文本,1=该值本身是一个嵌套字典,3=数字>",
+                    "WFValue": {
+                        "Value": {
+                            "string": "<值内容,可能是 raw_text, cite_output_as_str, cite_output_in_str, cite_var_as_str 或 default>"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    }
+                }
+            ]
+        },
+        "WFSerializationType": "WFDictionaryFieldValue"
+    },
+    "app_dict": {
+        "BundleIdentifier": "<App的Bundle ID, 比如com.apple.finder，com.pixelcyber.shu，com.amazon.Kindle，com.hnc.Discord>",
+        "Name": "<App名称，可选，比如Finder，Kindle>"
+    },
+    "home_dict": {
+        "displayString": "<智能家居设备显示名称，如Living Room T，Fireplace，Family Room TV，YouTube>",
+        "identifier": "<智能家居设备的唯一标识符，系统生成的UUID，不填>",
+        "pronunciationHint": "<智能家居设备用于 Siri 或语音的提示读音，如Living Room TV，Fireplace，Family Room TV，YouTube>"
+    },
+    "file_location_dict": {
+        "displayName": "str, 用户看到的文件夹显示名（即 Finder 或 文件应用中显示的名字）",
+        "filename": "str, 文件夹真正的文件名，通常和 displayName 一样，不含路径",
+        "fileLocation": {
+            "WFFileLocationType": "（枚举类型）可能值：\"Absolute\", \"Downloads\", \"LocalStorage\", \"iCloud\", \"Shortcuts\", \"Home\", \"Desktop\", \"Documents\"",
+            "crossDeviceItemID": "跨设备唯一 ID（iCloud 下常见，用于保证文件唯一性），本地路径时通常为空",
+            "fileProviderDomainID": "文件提供者域 ID，iCloud = com.apple.CloudDocs.MobileDocumentsFileProvider，本地 = com.apple.FileProvider.LocalStorage，第三方网盘会有自定义 ID (不清楚的ID不用生成)",
+            "relativeSubpath": "相对于 fileLocation 根目录的子路径，比如 Shortcuts 下的某个文件夹名称，对于存储在 iCloud的文件改项一般是\"com~apple~CloudDocs/（可选）<filename>\"，对于APP是\"Dropbox/Apps\"",
+            "appContainerBundleIdentifier": "str, 若文件在某个 App 沙盒内，这里存 App Bundle ID，例如 com.apple.shortcuts, com.getdropbox.Dropbox"
+        }
+    },
+    "language_list": [
+        "Default",
+        "English (Australia)",
+        "English (United Kingdom)",
+        "English (United States)",
+        "ar-SA",
+        "en-AU",
+        "en-GB",
+        "en-IE",
+        "en-US",
+        "es-ES",
+        "es-MX",
+        "fr-FR",
+        "id-ID",
+        "it-IT",
+        "ja-JP",
+        "ko-KR",
+        "zh-CN",
+        "zh-HK",
+        "zh-TW",
+        "हिन्दी (भारत)"
+    ],
+    "language_list_for_translate": [
+        "Detect Language",
+        "Khmer",
+        "Dari",
+        "Chinese Traditional",
+        "Chinese Simplified",
+        "English",
+        "Finnish",
+        "日文",
+        "繁體中文",
+        "英文",
+        "ae_AE",
+        "pl_PL",
+        "de_DE",
+        "ru_RU",
+        "fr_FR",
+        "ko_FR",
+        "nl_NL",
+        "pt_BR",
+        "ja-JP",
+        "th_TH",
+        "tr_TR",
+        "uk_UA",
+        "es_ES",
+        "it_IT",
+        "hi_IN",
+        "id_ID",
+        "en_US",
+        "en_GB",
+        "vi_VN",
+        "zh_TW",
+        "zh_CN"
+    ],
+    "media_dict": [
+        "有以下几种主要写法：",
+        {
+            "routeName": "iPhone",
+            "routeUID": "Speaker",
+            "isLocalDevice": true
+        },
+        {
+            "routeName": "Speaker",
+            "routeUID": "Speaker",
+            "isLocalDevice": true
+        },
+        {
+            "routeName": "<连接的外设名称>",
+            "groupUID": "<系统生成 先不填>",
+            "routeUID": "<系统生成 先不填>",
+            "isLocalDevice": false
+        }
+    ],
+    "calendar_list_dict": {
+        "Identifier": "str, 列表的唯一标识符，类似 x-apple-reminderkit://REMCDList/...，系统生成",
+        "IsAllCalendar": "bool, 是否是系统所有提醒列表的汇总（一般为 false）",
+        "Title": "str, 列表显示名称，如 'Groceries', 'Shopping'"
+    },
+    "filter_dict": {
+        "Value": {
+            "WFActionParameterFilterPrefix": "int, 条件前缀运算符，1=与(AND)，0=或(OR)，默认为1（1代表以下条件全部为真，WFActionParameterFilterTemplates的list可以有多个dict，一个dict代表一个条件）",
+            "WFActionParameterFilterTemplates": [
+                {
+                    "Operator": "int 或 str, 表示筛选操作符。常见映射如下：\n0 = less/earlier than (小于/早于)\n1 = less than or equal (小于等于)\n2 = greater/later than (大于/晚于)\n3 = greater than or equal (大于等于)\n4 = is (等于)\n5 = is not (不等于)\n8 = begin with (开头是)\n9 = end with (结尾是)\n99 = contain (包含)\n100 = have value (有值)\n101 = do not have any value (无值)\n999 = do not contain (不包含)\n1000 = is after (晚于…)\n1001 = is the most recent (是最近的)\n1002 = is today (是今天)\n1003 = is between (在两者之间)\n\n * 以下为旧版字符串形式，仅用于兼容解析，不建议生成时主动使用：\n'Contains' = contains (包含)\n\\n'Equals' = equals (等价于)\n'Is Less Than' = is less than (少于)\n'Is Greater Than' = is greater than (多于)",
+                    "Property": "str, 表示筛选的参数，和筛选的具体限定值Values搭配使用，例如 对于文件筛选有：File Size，File Extension, Creation Date，File Path，Last Modified Date，Name；对于照片筛选：Width, Height, Date Taken, Time Taken, Is a Screenshot, Is a Screen Recording, Frame Rate, Is Favorite, File Size, File Extension, Creation Date, File Path, Last Modified Date, Name, Media Type, Photo Type, Orientation, Duration，对于提醒事项：Is Completed，Notes，List，URL，Title",
+                    "Removable": "bool, 是否允许用户在界面上移除该条件",
+                    "Values": {
+                        "String": [
+                            "note: 这个是可选参数，对于除了File Size和日期的属性可以用这个比较值，如果需要填写，参考以下格式",
+                            "raw_text",
+                            "cite_output_as_str",
+                            "cite_var_as_str",
+                            "default"
+                        ],
+                        "Enumeration": {
+                            "Value": "str, Enumeration的Value 是对应Property的预设可选项, optional, 筛选照片用的多，文件不需要。对于 Media Type 可选：Image, Video, Audio；对于 Photo Type 可选：HDR, Panorama, Burst, Live Photo；对于 Orientation 可选：Up, Down, Left, Right, Up Mirrored, Down Mirrored, Right Mirrored, Left Mirrored",
+                            "WFSerializationType": "WFStringSubstitutableState"
+                        },
+                        "Date": [
+                            "note: 这个是可选参数，比较日期时用，如果需要填写，参考以下格式",
+                            "raw_text",
+                            "cite_output_as_str",
+                            "cite_var_as_str",
+                            "default"
+                        ],
+                        "Unit": "int, 通常=4，通常是对字符串或匹配方式的附加说明(区分大小写的全字匹配)，文件筛选时需要写，照片/媒体/提醒事项过滤则不需要"
+                    }
+                }
+            ],
+            "WFContentPredicateBoundedDate": "bool, 是否限制在指定日期范围"
+        },
+        "WFSerializationType": "WFContentPredicateTableTemplate"
+    },
+    "location_dict": {
+        "isCurrentLocation": "bool, 是否为当前位置 (true 表示当前位置，false 时依赖 placemark 提供的坐标)",
+        "placemark": {
+            "location": {
+                "altitude": "float, 海拔高度",
+                "course": "float, 航向角（角度，0 表北）",
+                "horizontalAccuracy": "float, 水平精度，单位米",
+                "latitude": "float, 纬度",
+                "longitude": "float, 经度",
+                "speed": "float, 移动速度（米/秒）",
+                "verticalAccuracy": "float, 垂直精度，单位米"
+            }
+        }
+    },
+    "music_item_dict": [
+        {
+            "itemName": "str, 名称显示，如歌曲名/专辑名/播放列表名",
+            "playbackArchiveData": "str, Base64 编码曲库 ID，常见于歌曲或专辑，不用填",
+            "type": "PlaybackArchive"
+        },
+        {
+            "itemName": "str, 播放列表显示名",
+            "persistentIdentifier": "int, 唯一标识播放列表，不用填",
+            "type": "Playlist"
+        }
+    ],
+    "contact_dict": [
+        "有以下3种写法：1.直接提供电话号码；2.直接提供电子邮件；3.提供联系人的名称和电话号码；4.VCARD 内嵌串，新版苹果快捷指令的统一格式，在不明确手机号和邮箱时可以使用",
+        {
+            "Value": {
+                "WFContactFieldValues": [
+                    {
+                        "EntryType": 1,
+                        "SerializedEntry": {
+                            "link.contentkit.phonenumber": "<电话号码字符串，比如15800158000>"
+                        }
+                    }
+                ]
+            },
+            "WFSerializationType": "WFContactFieldValue"
+        },
+        {
+            "Value": {
+                "WFContactFieldValues": [
+                    {
+                        "EntryType": 2,
+                        "SerializedEntry": {
+                            "link.contentkit.emailaddress": "<电子邮件字符串，比如aaabbbcc@gmail.com>"
+                        }
+                    }
+                ]
+            },
+            "WFSerializationType": "WFContactFieldValue"
+        },
+        {
+            "Value": {
+                "WFContactFieldValues": [
+                    {
+                        "displayName": "<联系人名称，比如张三>",
+                        "contactIdentifier": "<联系人的唯一标识符（系统生成），空着吧>",
+                        "nameComponents": {
+                            "nickname": "",
+                            "phoneticRepresentation": {
+                                "middleName": "",
+                                "givenName": "",
+                                "familyName": ""
+                            },
+                            "middleName": "",
+                            "nameSuffix": "",
+                            "namePrefix": "",
+                            "givenName": "",
+                            "familyName": ""
+                        },
+                        "suggestionType": "none",
+                        "isMe": false,
+                        "WFIsINPerson": true,
+                        "personHandle": {
+                            "type": "phoneNumber",
+                            "emergencyType": "none",
+                            "value": "<电话号码字符串，比如15800158000>"
+                        }
+                    }
+                ]
+            },
+            "WFSerializationType": "WFContactFieldValue"
+        },
+        {
+            "WFContactData": "b'BEGIN:VCARD...END:VCARD\\r\\n'",
+            "WFContactMultivalue": "(一个int格式提供的数字，不要包括双引号，直接给这个值提供数字即可，表示要使用的联系人的哪个多值，常见的：-1表示所有，0代表用单个值)",
+            "WFContactProperty": "(一个int格式提供的数字，不要包括双引号，直接给这个值提供数字即可，表示要使用的联系人的哪个属性，常见的：-1表示所有，3表示电话号码，4表示电子邮件)"
+        }
+    ],
+    "focusmode_dict": [
+        "（枚举类型的dict）有以下几种写法",
+        {
+            "Identifier": "com.apple.donotdisturb.mode.bubbleleftfill",
+            "DisplayString": "Newsletter"
+        },
+        {
+            "Identifier": "com.apple.donotdisturb.mode.circlefill",
+            "DisplayString": "Streaming"
+        },
+        {
+            "Identifier": "com.apple.donotdisturb.mode.default",
+            "DisplayString": "Do Not Disturb"
+        },
+        {
+            "Identifier": "com.apple.donotdisturb.mode.driving",
+            "DisplayString": "Driving"
+        },
+        {
+            "Identifier": "com.apple.donotdisturb.mode.starfill",
+            "DisplayString": "Shortcuts"
+        },
+        {
+            "Identifier": "com.apple.donotdisturb.mode.tv",
+            "DisplayString": "Videos"
+        },
+        {
+            "Identifier": "com.apple.donotdisturb.mode.workout",
+            "DisplayString": "Fitness"
+        },
+        {
+            "Identifier": "com.apple.focus.gaming",
+            "DisplayString": "Gaming"
+        },
+        {
+            "Identifier": "com.apple.focus.mindfulness",
+            "DisplayString": "Mindfulness"
+        },
+        {
+            "Identifier": "com.apple.focus.personal-time",
+            "DisplayString": "Personal"
+        },
+        {
+            "Identifier": "com.apple.focus.reading",
+            "DisplayString": "Reading"
+        },
+        {
+            "Identifier": "com.apple.focus.work",
+            "DisplayString": "Work"
+        },
+        {
+            "Identifier": "com.apple.sleep.sleep-mode",
+            "DisplayString": "Sleep"
+        }
+    ],
+
+
+    "default": {
+        "curr_date": {
+            "Value": {
+                "attachmentsByRange": {
+                    "{0, 1}": {
+                        "Type": "CurrentDate"
+                    }
+                },
+                "string": "￼"
+            },
+            "WFSerializationType": "WFTextTokenString"
+        },
+        "clipboard": {
+            "Value": {
+                "attachmentsByRange": {
+                    "{0, 1}": {
+                        "Type": "Clipboard"
+                    }
+                },
+                "string": "￼"
+            },
+            "WFSerializationType": "WFTextTokenString"
+        },
+        "ask": {
+            "Value": {
+                "attachmentsByRange": {
+                    "{0, 1}": {
+                        "Type": "Ask"
+                    }
+                },
+                "string": "￼"
+            },
+            "WFSerializationType": "WFTextTokenString"
+        },
+        "device_details": {
+            "Value": {
+                "attachmentsByRange": {
+                    "{0, 1}": {
+                        "Type": "DeviceDetails"
+                    }
+                },
+                "string": "￼"
+            },
+            "WFSerializationType": "WFTextTokenString"
+        },
+        "extension": {
+            "Value": {
+                "attachmentsByRange": {
+                    "{0, 1}": {
+                        "Type": "ExtensionInput"
+                    }
+                },
+                "string": "￼"
+            },
+            "WFSerializationType": "WFTextTokenString"
+        },
+        "app": {
+            "Value": {
+                "attachmentsByRange": {
+                    "{0, 1}": {
+                        "Type": "CurrentAPP"
+                    }
+                },
+                "string": "￼"
+            },
+            "WFSerializationType": "WFTextTokenString"
+        }
+    },
+
+    "Aggrandizements": {
+        "date": [
+            {
+                "Type": "WFDateFormatVariableAggrandizement",
+                "WFDateFormat": "<WFDateFormatStyle为Custom时才有这一项，格式参考（可以选择要什么）： yyyy年MM月dd日 HH:mm:ss>",
+                "WFDateFormatStyle": [
+                    "None",
+                    "Short",
+                    "Medium",
+                    "Long",
+                    "Relative",
+                    "RFC 2822",
+                    "ISO 8601",
+                    "Custom"
+                ],
+                "WFTimeFormatStyle": [
+                    "None",
+                    "Short",
+                    "Medium",
+                    "Long"
+                ],
+                "WFISO8601IncludeTime": "日期格式选择为ISO 8601时，且需要显示ISO8601完整时间格式时才为true，否则都是false"
+            }
+        ],
+        "Property": [
+            {
+                "PropertyName": "<name>",
+                "Type": "WFPropertyVariableAggrandizement"
+            }
+        ],
+        "Dictionary": [
+            {
+                "DictionaryKey": "<key>",
+                "Type": "WFDictionaryVariableAggrandizement"
+            }
+        ],
+        "coercion": [
+            {
+                "CoercionItemClass": "<one of [WFAppStoreAppContentItem, WFArticleContentItem, WFContactContentItem, WFDateContentItem, WFEmailAddressContentItem, WFFolderContentItem, WFGenericFileContentItem, WFImageContentItem, WFiTunesProductContentItem, WFLocationContentItem, WFDCMapsLinkContentItem, WFAVAssetContentItem, WFPDFContentItem, WFPhoneNumberContentItem, WFRichTextContentItem, WFSafariWebPageContentItem, WFStringContentItem, WFDictionaryContentItem, WFNumberContentItem, WFURLContentItem]>",
+                "Type": "WFCoercionVariableAggrandizement"
+            }
+        ]
+    }
+}
