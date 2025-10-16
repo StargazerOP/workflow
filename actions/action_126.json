@@ -1,0 +1,4561 @@
+{
+   "is.workflow.actions.choosefrommenu": {
+      "doc": "从菜单中选择：弹出一个菜单，根据用户选择的菜单项，分别执行不同的后续动作分支。由三部分组成：起点(0)、（可以有多个）分支(1)、结束(2)。",
+      "paras": {
+         "WFMenuPrompt": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "optional",
+            "菜单提示语，显示在菜单上方，可以是固定文本、变量/输出引用，或运行时输入"
+         ],
+         "WFControlFlowMode": [
+            [
+               0,
+               1,
+               2
+            ],
+            "required",
+            "（枚举类型）分支标记：0=菜单入口，1=菜单项，2=菜单结束"
+         ],
+         "WFMenuItems": [
+            [
+               "raw_list"
+            ],
+            "optional",
+            "菜单项文字数组，仅在菜单入口(ControlFlowMode=0)时使用，每个元素对应一个分支"
+         ],
+         "WFMenuItemTitle": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "分支对应的菜单项标题（纯字符串使用）（和菜单入口的某一个WFMenuItems对应），在菜单分支(ControlFlowMode=1)时使用"
+         ],
+         "WFMenuItemAttributedTitle": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "富文本菜单项标题（非纯字符串时用这个），可与变量或输出拼接，作用与WFMenuItemTitle类似"
+         ],
+         "WFMenuLegacyCancelBehavior": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否使用旧版取消逻辑（在较早版本的「快捷指令」（Workflow 早期，甚至更早的 Workflow app）里，菜单动作默认会提供一个「取消」按钮。），默认false，布尔值"
+         ],
+         "GroupingIdentifier": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "用于标记该菜单所属的分组ID，保证入口、分支和结束对应同一菜单"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义该菜单输出的变量名"
+         ]
+      },
+      "default_output_name": "Menu Result"
+   },
+   "is.workflow.actions.conditional": {
+      "doc": "条件判断：判断给定条件是否成立。如果成立，执行 if 分支，否则执行 otherwise 分支，并在结束处继续统一流程。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_var_for_multi_input"
+            ],
+            "optional",
+            "要判断的输入值，可以是变量、动作输出或运行时输入（选择Variable下第二种形式的某一种：ask/外部输入/剪贴板），支持附加强制类型或字典键选择"
+         ],
+         "WFControlFlowMode": [
+            [
+               0,
+               1,
+               2
+            ],
+            "required",
+            "（枚举类型）条件结构位置：0=If 开始，1=Otherwise 分支，2=If 结束"
+         ],
+         "WFCondition": [
+            [
+               0,
+               1,
+               2,
+               3,
+               4,
+               5,
+               8,
+               9,
+               99,
+               100,
+               101,
+               999,
+               1000,
+               1001,
+               1002,
+               1003,
+               "Contains",
+               "Equals",
+               "Is Less Than",
+               "Is Greater Than"
+            ],
+            "required",
+            "（枚举类型）条件比较符号，常见为等于、不等于、大于、小于等。常见映射如下：0 = less/earlier than (小于/早于)，1 = less than or equal (小于等于)，2 = greater/later than (大于/晚于)，3 = greater than or equal (大于等于)，4 = is (等于)，5 = is not (不等于)，8 = begin with (开头是)，9 = end with (结尾是)，99 = contain (包含)，100 = have value (有值)，101 = do not have any value (无值)，999 = do not contain (不包含)，1000 = is after (晚于…)，1001 = is the most recent (是最近的)，1002 = is today (是今天)，1003 = is between (在两者之间)， * 以下为旧版字符串形式，仅用于兼容解析，不建议生成时主动使用：，'Contains' = contains (包含)，'Equals' = equals (等价于)，'Is Less Than' = is less than (少于)，'Is Greater Than' = is greater than (多于)"
+         ],
+         "WFConditionalActionString": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "optional",
+            "字符串比较时使用的目标值，可以是文本、变量引用或运行时输入"
+         ],
+         "WFNumberValue": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "数值比较时使用的目标值，JSON 中通常以字符串形式表示"
+         ],
+         "WFAnotherNumber": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "数值区间比较时的第二个边界值"
+         ],
+         "WFBoundedNumber": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "范围比较的下限值"
+         ],
+         "WFAnotherBoundedNumber": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "范围比较的上限值"
+         ],
+         "WFDate": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "optional",
+            "日期比较的目标值，可以是固定日期、变量或运行时输入"
+         ],
+         "WFAnotherDate": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "optional",
+            "日期区间比较时的第二个日期"
+         ],
+         "WFMeasurement": [
+            [
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "带单位的数值比较时的目标值"
+         ],
+         "WFAnotherMeasurement": [
+            [
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "带单位数值区间比较时的第二个目标值"
+         ],
+         "WFDuration": [
+            [
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "时长比较的目标值"
+         ],
+         "WFAnotherDuration": [
+            [
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "时长区间比较时的第二个目标值"
+         ],
+         "WFEnumeration": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "枚举型选择比较的目标值"
+         ],
+         "WFNumericEnumeration": [
+            [
+               "raw_int",
+               "raw_float"
+            ],
+            "optional",
+            "数字枚举比较的目标值"
+         ],
+         "WFLinkEnumeration": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "链接型枚举比较的目标值"
+         ],
+         "WFConditionalLegacyComparisonBehavior": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否使用旧版条件比较逻辑，为兼容 Workflow 旧行为"
+         ],
+         "GroupingIdentifier": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "条件块的分组ID，自动生成的UUID，保证If/Otherwise/EndIf配对"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "在结束节点指定输出变量名"
+         ]
+      },
+      "default_output_name": "If Result"
+   },
+   "is.workflow.actions.comment": {
+      "doc": "注释: 这个动作允许你解释快捷指令中的某些部分是如何工作的。在运行时，这个动作不会产生任何效果。",
+      "paras": {
+         "WFCommentActionText": [
+            [
+               "raw_text",
+               "description",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "要写在注释动作里的文本内容，字符串（String），但也支持带引用的富文本结构"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.gettext": {
+      "doc": "文本: 生成一段文本（可以是静态的，也可以动态引用变量），然后把它作为输出传到后续动作",
+      "paras": {
+         "WFTextActionText": [
+            [
+               "default",
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "required",
+            "要传递到下一个动作的文本，可以是直接输入的字符串，也可以是引用其他动作的文本输出"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "如果需要，可以为这个文本输出指定一个自定义名称"
+         ]
+      },
+      "default_output_name": "Text"
+   },
+   "is.workflow.actions.setvariable": {
+      "doc": "设置变量: 将本动作的输入值赋值给指定的变量",
+      "paras": {
+         "WFInput": [
+            [
+               "default",
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "指定要保存的值"
+         ],
+         "WFVariableName": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "指定变量的名字，后续步骤可以直接引用"
+         ]
+      },
+      "default_output_name": "<WFVariableName>"
+   },
+   "is.workflow.actions.openurl": {
+      "doc": "打开 URL: 将在此动作中传入的 URL 用 Safari 打开",
+      "paras": {
+         "WFInput": [
+            [
+               "raw_text",
+               "default",
+               "cite_output",
+               "cite_var",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "指定要打开的 URL，可以只传入一个，或者用list包裹传入多个链接打开多个"
+         ]
+      },
+      "default_output_name": "Open URLs"
+   },
+   "is.workflow.actions.url": {
+      "doc": "编码URL: 此动作会生成一个 URL 对象，并将你指定的 URL 传递到下一个动作使用",
+      "paras": {
+         "WFURLActionURL": [
+            [
+               "raw_text",
+               "default",
+               "cite_output",
+               "cite_var",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "要传递到下一个动作的 URL"
+         ]
+      },
+      "default_output_name": "URL"
+   },
+   "is.workflow.actions.ask": {
+      "doc": "请求输入：显示一个对话框，提示用户输入一条信息",
+      "paras": {
+         "WFAskActionPrompt": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "请求输入对话框中显示的提示信息"
+         ],
+         "WFInputType": [
+            [
+               "Text",
+               "Number",
+               "URL",
+               "Date",
+               "Time",
+               "Date and Time"
+            ],
+            "required",
+            "（枚举类型）指定用户输入的内容类型"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "如果需要，可以为这个文本输出指定一个自定义名称"
+         ],
+         "WFAskActionDefaultAnswer": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "WFInputType选择\"Text\"时，对话框中输入框的默认值"
+         ],
+         "WFAllowsMultilineText": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "WFInputType选择\"Text\"时，是否允许多行文本输入"
+         ],
+         "WFAskActionDefaultAnswerNumber": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "WFInputType选择\"Number\"时，对话框中输入框的默认数值, string格式的数字"
+         ],
+         "WFAskActionAllowsDecimalNumbers": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "WFInputType选择\"Number\"时，是否允许小数输入"
+         ],
+         "WFAskActionAllowsNegativeNumbers": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "WFInputType选择\"Number\"时，是否允许负数输入"
+         ],
+         "WFAskActionDefaultAnswerURL": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "WFInputType选择\"URL\"时，对话框中输入框的默认值"
+         ],
+         "WFAskActionDefaultAnswerDate": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "WFInputType选择\"Date\"时，对话框中日期选择器的默认值, string格式的日期"
+         ],
+         "WFAskActionDefaultAnswerTime": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "WFInputType选择\"Time\"时，对话框中时间选择器的默认值, string格式的时间"
+         ],
+         "WFAskActionDefaultAnswerDateAndTime": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "WFInputType选择\"Date and Time\"时，对话框中日期时间选择器的默认值, string格式的日期时间"
+         ]
+      },
+      "default_output_name": "Provided Input"
+   },
+   "is.workflow.actions.alert": {
+      "doc": "显示提醒：显示一个带有标题、消息和两个按钮的对话框。如果用户选择“好”按钮，快捷指令会继续执行；如果选择“取消”按钮，快捷指令会停止。",
+      "paras": {
+         "WFAlertActionMessage": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "提醒对话框中显示的消息内容"
+         ],
+         "WFAlertActionTitle": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "提醒对话框的标题"
+         ],
+         "WFAlertActionCancelButtonShown": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示取消按钮,布尔值，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.downloadurl": {
+      "doc": "获取URL内容：获取传入动作的 URL 的内容。可用于下载文件和网页内容，也可用于发起 API 请求。如果要发起 multipart（表单上传）请求，可以将请求体类型选择为“Form”，并把文件作为表单字段值传入。",
+      "paras": {
+         "WFURL": [
+            [
+               "default",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "raw_text"
+            ],
+            "required",
+            "要下载内容的 URL，可以是单个 URL，也可以是包含多个 URL 的列表"
+         ],
+         "WFHTTPMethod": [
+            [
+               "GET",
+               "POST",
+               "PUT",
+               "PATCH",
+               "DELETE"
+            ],
+            "optional",
+            "（枚举类型）HTTP 请求方法，默认为 GET"
+         ],
+         "ShowHeaders": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示请求头，布尔值，默认 false，True 时可以配置 WFHTTPHeaders"
+         ],
+         "WFHTTPHeaders": [
+            [
+               "dict_item"
+            ],
+            "optional",
+            "HTTP 请求头，字典类型，只有在 ShowHeaders 为 true 时才有效"
+         ],
+         "WFHTTPBodyType": [
+            [
+               "JSON",
+               "Form",
+               "File"
+            ],
+            "optional",
+            "（枚举类型）HTTP 请求体类型，默认为 JSON，只有在方法不是GET时有效"
+         ],
+         "WFJSONValues": [
+            [
+               "dict_item"
+            ],
+            "optional",
+            "请求体内容，字典类型，只有在 WFHTTPBodyType 为 JSON 时才有效"
+         ],
+         "WFFormValues": [
+            [
+               "dict_item"
+            ],
+            "optional",
+            "请求体内容，字典类型，只有在 WFHTTPBodyType 为 Form 时才有效"
+         ],
+         "WFRequestVariable": [
+            [
+               "default",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "要作为请求体上传的文件，只有在 WFHTTPBodyType 为 File 时才有效"
+         ]
+      },
+      "default_output_name": "Contents of URL"
+   },
+   "is.workflow.actions.getvalueforkey": {
+      "doc": "从传入的字典中获取指定键的值。你可以通过“点号路径”获取深层嵌套的值。例如，对字典 {\"beverages\": [{\"favorite\": \"soup\"}]}，如果键路径写作 \"beverages.1.favorite\"，则返回 \"soup\"。",
+      "paras": {
+         "WFInput": [
+            [
+               "default",
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "要从哪个字典获取值?"
+         ],
+         "WFDictionaryKey": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "要获取值的键名，可以是简单的键名，也可以是点号路径（仅当 WFGetDictionaryValueType=\"Value\" 时有效）"
+         ],
+         "WFGetDictionaryValueType": [
+            [
+               "Value",
+               "All Keys",
+               "All Values"
+            ],
+            "optional",
+            "（枚举类型）指定获取的是键对应的值，还是字典中的所有键，还是字典中的所有值，默认为 Value"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "如果需要，可以为这个文本输出指定一个自定义名称"
+         ]
+      },
+      "default_output_name": "Dictionary Value"
+   },
+   "is.workflow.actions.choosefromlist": {
+      "doc": "从列表中选取：将传入的列表内容以菜单形式展示给用户，用户选择后返回所选项。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "要从中选择的列表，可以是单个列表项，也可以是包含多个列表项的列表"
+         ],
+         "WFChooseFromListActionPrompt": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "选择菜单上方显示的提示信息"
+         ],
+         "WFChooseFromListActionSelectMultiple": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否允许多选，布尔值，默认 false"
+         ],
+         "WFChooseFromListActionSelectAll": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示“全选”按钮，布尔值，默认 false，仅当 WFChooseFromListActionSelectMultiple 为 true 时有效"
+         ]
+      },
+      "default_output_name": "Chosen Item"
+   },
+   "is.workflow.actions.showresult": {
+      "doc": "显示结果：显示提供内容的预览。如果是通过 Siri 运行，则会朗读所提供的文本。",
+      "paras": {
+         "Text": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_and_output"
+            ],
+            "required",
+            "要显示的内容，可以是文本、图像、文件等"
+         ]
+      },
+      "default_output_name": "Show Result"
+   },
+   "is.workflow.actions.repeat.each": {
+      "doc": "重复每一项：对输入列表中的每一个项目依次执行动作，循环完成后在“结束重复”处合并所有结果并输出。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "循环的输入集合，在循环体入口(ControlFlowMode=0)定义，可以来自上一步的输出、变量或运行时输入（外部输入、ask、剪贴板），支持类型强制或字典key选择"
+         ],
+         "WFControlFlowMode": [
+            [
+               0,
+               2
+            ],
+            "required",
+            "（枚举类型）循环控制模式：0=循环入口(Repeat Each)，2=循环结束(End Repeat)，Repeat Each 没有1（否则分支）"
+         ],
+         "GroupingIdentifier": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "循环的组ID，自动生成UUID，用于将入口和结束对应起来"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义循环结果输出的变量名（仅在结束节点 ControlFlowMode=2 时使用）"
+         ]
+      },
+      "default_output_name": "Repeat Results"
+   },
+   "is.workflow.actions.notification": {
+      "doc": "显示通知：显示一条本地通知。",
+      "paras": {
+         "WFNotificationActionTitle": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "通知的标题，可以是固定文本，也可以引用变量/上一步输出，支持插值拼接"
+         ],
+         "WFNotificationActionBody": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "通知的正文，必填，可以为纯文本、变量、上一步输出，或拼接多源文本"
+         ],
+         "WFNotificationActionSound": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否播放提示音，布尔值 true/false，默认 true"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "通知附带的附件（图片或视频），通常来自上一步输出或变量，可附加类型转换"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.repeat.count": {
+      "doc": "重复：将包含的动作按照指定次数重复执行。次数可以是固定数值、变量、上一步输出或运行时输入。循环完成后在“结束重复”处合并所有结果并输出。",
+      "paras": {
+         "WFRepeatCount": [
+            [
+               "raw_int",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "循环次数，只在循环入口(ControlFlowMode=0)时定义，可以是数字、变量、上一步输出或运行时输入（ask）"
+         ],
+         "WFControlFlowMode": [
+            [
+               0,
+               2
+            ],
+            "required",
+            "（枚举类型）循环控制模式：0=循环入口(Repeat Count)，2=循环结束(End Repeat)"
+         ],
+         "GroupingIdentifier": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "标记循环配对的组ID，系统自动生成的UUID"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义循环结果输出名，仅在结束节点(ControlFlowMode=2)时使用"
+         ]
+      },
+      "default_output_name": "Repeat Results"
+   },
+   "is.workflow.actions.math": {
+      "doc": "计算：对输入的数字执行运算并返回结果。支持加减乘除等基础运算，也支持科学运算（如乘方、开方、对数、三角函数等）。",
+      "paras": {
+         "WFInput": [
+            [
+               "raw_text",
+               "raw_float",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "要参与运算的输入数字，可以是常量数字(以str或float提供)、变量、上一步输出结果。如果省略，则配合操作数 WFMathOperand 使用。"
+         ],
+         "WFMathOperation": [
+            [
+               "+",
+               "-",
+               "×",
+               "÷",
+               "…"
+            ],
+            "required",
+            "运算符号。支持四则运算和扩展符号，其中 “…” 表示要结合 WFScientificMathOperation 使用"
+         ],
+         "WFMathOperand": [
+            [
+               "raw_text",
+               "raw_float",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "运算的第二个操作数，与 WFInput 一起参与运算。支持常量数字(以str或float提供)、变量或上一步输出。若是单自变量操作（如平方），此项可省略。"
+         ],
+         "WFScientificMathOperation": [
+            [
+               "Modulus",
+               "x^2",
+               "x^3",
+               "x^y",
+               "e^x",
+               "10^x",
+               "ln(x)",
+               "log(x)",
+               "√x",
+               "∛x",
+               "x!",
+               "sin(x)",
+               "cos(x)",
+               "tan(x)",
+               "abs(x)"
+            ],
+            "optional",
+            "科学运算函数。只有当 WFMathOperation 为 “…” 时才生效，用于指定具体的函数类型。"
+         ],
+         "WFScientificMathOperand": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "科学运算的操作数，仅在 WFScientificMathOperation 为 Modulus 或 x^y 时使用。支持常量数字、变量、上一步输出。"
+         ]
+      },
+      "default_output_name": "Calculation Result"
+   },
+   "is.workflow.actions.getvariable": {
+      "doc": "获取变量：获取指定变量的值并传递给下一个动作。",
+      "paras": {
+         "WFVariable": [
+            [
+               "cite_var",
+               "cite_output",
+               "default"
+            ],
+            "required",
+            "要获取的变量，可以是用户定义变量、动作输出或内建变量。支持附加转换Aggrandizements（如类型转换、取属性、取字典key）。"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.setclipboard": {
+      "doc": "复制到剪贴板：将输入内容复制到系统剪贴板，可选是否仅限本机以及是否设置到期时间。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要复制到剪贴板的内容，可以是上一步输出、已定义变量、内置变量。"
+         ],
+         "WFLocalOnly": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否仅限本机，布尔值。默认为 false（可通过 Handoff 同步到其他设备）。"
+         ],
+         "WFExpirationDate": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "内容过期时间，字符串形式，如 'Today at 3 PM'，也可为空字符串表示不生效。"
+         ]
+      },
+      "default_output_name": "Copy to Clipboard"
+   },
+   "is.workflow.actions.getitemfromlist": {
+      "doc": "从列表获取项目：返回输入列表中的一个或多个项目。可以获取第一个、最后一个、随机一个、特定索引的项目或一个索引范围内的项目。列表使用从 1 开始的索引，即第一个元素的索引是 1，第二个是 2，以此类推。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "输入的列表，通常是上一步骤的输出，也可以是变量或内建变量。若省略则使用快捷指令上下文的隐式输入。"
+         ],
+         "WFItemSpecifier": [
+            [
+               "First Item",
+               "Last Item",
+               "Random Item",
+               "Item At Index",
+               "Items in Range"
+            ],
+            "required",
+            "（枚举类型）指定获取哪一个或哪几个元素。"
+         ],
+         "WFItemIndex": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "索引号，仅在 ItemSpecifier=Item At Index 时有效。支持数字常量（必须是整数，格式如3.0，必须保留一位小数0）、字符串（如\"3\"，不需要保留小数)、变量或上一步输出。"
+         ],
+         "WFItemRangeStart": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "范围的起始索引，仅在 ItemSpecifier=Items in Range 时有效。支持数字常量（必须是整数，格式如3.0，必须保留一位小数0）、字符串（如\"3\"，不需要保留小数)、变量或上一步输出。"
+         ],
+         "WFItemRangeEnd": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "范围的结束索引，仅在 ItemSpecifier=Items in Range 时有效。支持数字常量（必须是整数，格式如3.0，必须保留一位小数0）、字符串（如\"3\"，不需要保留小数)、变量或上一步输出。"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义动作输出名称。"
+         ]
+      },
+      "default_output_name": "Item from List"
+   },
+   "is.workflow.actions.base64encode": {
+      "doc": "Base64 编码/解码：使用 Base64 算法对文本或文件进行编码或解码。",
+      "paras": {
+         "WFEncodeMode": [
+            [
+               "Encode",
+               "Decode"
+            ],
+            "required",
+            "（枚举类型）操作模式，编码或解码。"
+         ],
+         "WFBase64LineBreakMode": [
+            [
+               "None",
+               "Every 64 Characters",
+               "Every 76 Characters"
+            ],
+            "optional",
+            "（枚举类型）换行方式，仅在编码（Encode）模式下有效，默认 Every 76 Characters。"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "要编码或解码的内容，可以是文本、文件，上一步输出、变量或内置输入。省略时默认使用快捷指令上下文的输入。"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "动作结果的自定义输出名称。"
+         ]
+      },
+      "default_output_name": "Base64 Encoded"
+   },
+   "is.workflow.actions.exit": {
+      "doc": "停止此快捷指令：停止运行当前的快捷指令，并关闭快捷指令界面。后续动作不会再继续执行。",
+      "paras": {},
+      "default_output_name": ""
+   },
+   "is.workflow.actions.speaktext": {
+      "doc": "朗读文本：将输入的文本转化为语音朗读出来。",
+      "paras": {
+         "WFText": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "要朗读的文本，可以是纯文本、变量引用、动作输出或拼接文本。"
+         ],
+         "WFSpeakTextWait": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否等待朗读结束后再继续执行，布尔值，默认 true。"
+         ],
+         "WFSpeakTextRate": [
+            [
+               "raw_float"
+            ],
+            "optional",
+            "语速，数值型，范围 0.0–1.0，默认 0.5。"
+         ],
+         "WFSpeakTextPitch": [
+            [
+               "raw_float"
+            ],
+            "optional",
+            "音高，数值型，范围大约 0.5–2.0，默认 1.0。"
+         ],
+         "WFSpeakTextLanguage": [
+            [
+               "language_list"
+            ],
+            "optional",
+            "（枚举类型）朗读语言，可选择系统支持的语言代码或区域名称（language_list的某一项），默认使用系统语言。"
+         ],
+         "WFSpeakTextVoice": [
+            [
+               "com.apple.speech.synthesis.voice.Bells",
+               "com.apple.ttsbundle.Daniel-compact",
+               "com.apple.ttsbundle.Maged-compact",
+               "com.apple.ttsbundle.Maged-premium",
+               "com.apple.ttsbundle.Samantha-compact",
+               "com.apple.ttsbundle.Thomas-compact",
+               "com.apple.ttsbundle.Ting-Ting-compact",
+               "com.apple.ttsbundle.gryphon-neural_arthur_en-GB_premium",
+               "com.apple.ttsbundle.gryphon-neural_damon_en-US_premium",
+               "com.apple.ttsbundle.gryphon-neural_daniel_fr-FR_premium",
+               "com.apple.ttsbundle.gryphon-neural_female_en-US_premium",
+               "com.apple.ttsbundle.gryphon-neural_nora_en-US_premium",
+               "com.apple.ttsbundle.gryphon-neural_simone_en-US_premium",
+               "com.apple.ttsbundle.gryphon_female_en-GB_premium",
+               "com.apple.ttsbundle.gryphon_female_en-US_premium",
+               "com.apple.ttsbundle.gryphon_female_en-ZA_premium",
+               "com.apple.ttsbundle.gryphon_female_zh-CN_premium",
+               "com.apple.ttsbundle.gryphon_female_zh-TW_premium",
+               "com.apple.ttsbundle.gryphon_francesca_it-IT_premium",
+               "com.apple.ttsbundle.gryphon_martha_en-GB_premium",
+               "com.apple.ttsbundle.gryphon_nando_pt-BR_premium",
+               "com.apple.ttsbundle.siri_Aaron_en-US_compact",
+               "com.apple.ttsbundle.siri_female_en-GB_compact",
+               "com.apple.ttsbundle.siri_female_ja-JP_compact",
+               "com.apple.ttsbundle.siri_male_en-AU_compact",
+               "com.apple.ttsbundle.siri_male_en-US_compact",
+               "com.apple.ttsbundle.siri_male_zh-CN_compact"
+            ],
+            "optional",
+            "（枚举类型）朗读人声音，可选择不同发音人的 voice ID，默认使用系统默认声音。"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.text.replace": {
+      "doc": "替换文本：将传入的文本中符合条件的片段替换为指定的其他文本。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_var_and_output_in_str",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "raw_text"
+            ],
+            "required",
+            "要进行替换的输入文本，支持动作输出或变量输入。"
+         ],
+         "WFReplaceTextFind": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "required",
+            "查找的目标字符串，可以是普通文本，也可以是变量或引用。当正则启用时，作为正则表达式处理。"
+         ],
+         "WFReplaceTextReplace": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "替换为的文本，若缺省则表示替换为空字符串。"
+         ],
+         "WFReplaceTextCaseSensitive": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否区分大小写，布尔值，默认 true。"
+         ],
+         "WFReplaceTextRegularExpression": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否将查找文本作为正则表达式处理，布尔值，默认 false。"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义该动作输出的名称。"
+         ]
+      },
+      "default_output_name": "Updated Text"
+   },
+   "is.workflow.actions.dictionary": {
+      "doc": "词典：将指定的键值对列表作为字典传递给下一个动作。当被强制转换为文本时，字典会以 JSON 形式表示。",
+      "paras": {
+         "WFItems": [
+            [
+               "dict_item"
+            ],
+            "required",
+            "字典条目集合，每个条目包含键和值。键（WFKey）一般是 raw_text，也可以是变量/输出引用；值（WFValue）可以是 raw_text、变量/动作输出引用、内置变量等。"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义该动作输出的名称。"
+         ]
+      },
+      "default_output_name": "Dictionary"
+   },
+   "is.workflow.actions.previewdocument": {
+      "doc": "快速查看：使用系统的「快速查看」显示输入内容的预览。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "预览的输入内容，可以来自上一步动作输出、变量或扩展输入。若省略则使用快捷指令上下文输入。"
+         ],
+         "WFQuickLookActionFullScreen": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否全屏显示快速查看，默认为 false。手机端任务一般不用加这个。"
+         ]
+      },
+      "default_output_name": "Quick Look"
+   },
+   "is.workflow.actions.openapp": {
+      "doc": "打开 App：打开指定的应用程序。",
+      "paras": {
+         "WFSelectedApp": [
+            [
+               "app_dict",
+               "default",
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "要打开的 App。可以指定应用的 BundleIdentifier/Name/TeamIdentifier，或使用变量/输出引用，或使用 Ask 来在运行时选择。"
+         ]
+      },
+      "default_output_name": "App"
+   },
+   "is.workflow.actions.text.split": {
+      "doc": "拆分文本：按照指定的分隔符将输入的文本拆分为多个部分。",
+      "paras": {
+         "text": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "要被分割的输入文本，可以是字符串、变量、上一步的输出或扩展输入。"
+         ],
+         "WFTextSeparator": [
+            [
+               "New Lines",
+               "Spaces",
+               "Custom",
+               "Every Character"
+            ],
+            "optional",
+            "（枚举类型）指定按什么方式分割文本：换行、空格、自定义或逐字符分割。"
+         ],
+         "WFTextCustomSeparator": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "自定义分隔符字符串，引用的情况比较少，仅当 WFTextSeparator=Custom 时有效。"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义该动作输出的名称。"
+         ]
+      },
+      "default_output_name": "Split Text"
+   },
+   "is.workflow.actions.delay": {
+      "doc": "等待：在继续执行下一个动作之前，等待指定的秒数。",
+      "paras": {
+         "WFDelayTime": [
+            [
+               "raw_int",
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "等待的时间（秒），必须为整数（格式如2.0），支持变量或上一步输出。缺省为1秒。"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.documentpicker.save": {
+      "doc": "存储文件：将输入的文件保存到指定文件夹。可以选择目标路径、是否覆盖已存在文件，也可以让用户在运行时选择保存位置。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "要保存的文件输入"
+         ],
+         "WFAskWhereToSave": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否要求用户在运行时选择保存位置，布尔值，默认 true"
+         ],
+         "WFFolder": [
+            [
+               "cite_output",
+               "file_location_dict"
+            ],
+            "optional",
+            "保存目标文件夹，仅在 WFAskWhereToSave 为 false 时有效"
+         ],
+         "WFFileDestinationPath": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "文件保存子路径（如 /folder/file.txt），仅在 WFAskWhereToSave 为 false 时有效"
+         ],
+         "WFSaveFileOverwrite": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否覆盖已存在文件，布尔值，默认 false"
+         ]
+      },
+      "default_output_name": "Saved File"
+   },
+   "is.workflow.actions.list": {
+      "doc": "列表：允许你指定一组项目传递给下一个动作。如果你指定了一个变量，则该变量的内容会被包含在列表中。",
+      "paras": {
+         "WFItems": [
+            [
+               "raw_list",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str"
+            ],
+            "required",
+            "要包含在列表中的一组项目，可以是raw_list（直接传入一个list，代表一组列表选项，如['aaa', 'bbb']）、变量引用或字符串拼接内容"
+         ]
+      },
+      "default_output_name": "List"
+   },
+   "is.workflow.actions.savetocameraroll": {
+      "doc": "保存到相簿：将输入的照片、视频或音频添加到指定相簿中。如果照片已存在相簿里，则会生成重复副本。",
+      "paras": {
+         "WFCameraRollSelectedGroup": [
+            [
+               "raw_text",
+               "cite_output",
+               "default"
+            ],
+            "optional",
+            "要保存到的相簿，可以是相簿名称（raw_text类型）、变量引用或在运行时询问用户，默认保存到“最近项目”"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要保存的媒体输入，可以是前一步的输出、已定义变量或来自扩展输入的内容"
+         ]
+      },
+      "default_output_name": "Saved Photo Media"
+   },
+   "is.workflow.actions.showwebpage": {
+      "doc": "显示网页视图：在 Safari Web View Controller 中打开指定 URL，你可以在不切换应用的情况下查看网页。如果可用，还可以进入“Safari 阅读器”模式。",
+      "paras": {
+         "WFEnterSafariReader": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否以 Safari 阅读器模式打开网页，默认为 false，仅在网页支持时可用"
+         ],
+         "WFURL": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str"
+            ],
+            "required",
+            "要显示的网页 URL，可以是直接字符串、引用变量或带有 URL 类型强制转换的输出"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.appendvariable": {
+      "doc": "添加到变量：将此动作的输入追加到指定变量。如果变量不存在，会自动创建该变量。这样你可以让一个变量保存多个项目。",
+      "paras": {
+         "WFVariableName": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "要追加数据的目标变量名str。如果不存在，会新建一个变量"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要追加到变量的输入，可以是上一步的结果、已有变量、系统默认变量（包括外部输入和日期），也可以带有字典 Key 提取或类型强制转换"
+         ]
+      },
+      "default_output_name": "<WFVariableName>"
+   },
+   "is.workflow.actions.nothing": {
+      "doc": "无动作：这个动作不会执行任何操作，也不会产生输出。它常用于在快捷指令中分隔动作区块，或者显式传递一个空输入给其他动作。",
+      "paras": {},
+      "default_output_name": ""
+   },
+   "is.workflow.actions.setitemname": {
+      "doc": "设定名称：修改输入项目的名称。如果未指定文件扩展名，快捷指令会自动补全扩展名；若开启“不包含文件扩展名”，则会创建无后缀的文件。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要被改名的输入项目，通常是前面步骤输出的文件或内容"
+         ],
+         "WFName": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_and_output_in_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "要设置的新名称，可以是字符串、变量、上一步输出，也可以在运行时询问(默认类别下的)，还支持强制类型转换或属性提取"
+         ],
+         "WFDontIncludeFileExtension": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "布尔值，是否不自动包含文件扩展名，默认 false"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.playsound": {
+      "doc": "播放声音：播放传入的音频文件作为声音。如果没有传入音频文件，则播放默认的通知音。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "要播放的音频输入，可以是前一步的输出、已有变量、剪贴板，若选择不写这个参数则播放系统默认提示音；可通过强制类型转换保证其作为文件使用"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.detect.dictionary": {
+      "doc": "从输入获取字典：根据传入的文本生成字典。支持 JSON、键值对和 XML 格式的 plist。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要被解析为字典的输入，可以是前一步动作输出、已有变量、（来自默认几种形式下）扩展输入。如果未提供，将使用快捷指令上下文输入。可通过强制类型转换确保输入按字典解析"
+         ]
+      },
+      "default_output_name": "Dictionary"
+   },
+   "is.workflow.actions.detect.text": {
+      "doc": "从输入获取文本：返回上一个动作输出中的文本。例如，可以获取照片或歌曲的名称，或者网页正文内容。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要被解析成文本的输入，可以是前一个动作输出、自定义变量、剪贴板或扩展输入。支持通过属性或字典键提取具体文本值"
+         ]
+      },
+      "default_output_name": "Text"
+   },
+   "is.workflow.actions.getdevicedetails": {
+      "doc": "获取设备信息：返回当前设备的相关信息。支持获取设备名称、主机名、机型、是否为手表、系统版本、系统构建号、屏幕宽高、当前音量、亮度以及界面外观。",
+      "paras": {
+         "WFDeviceDetail": [
+            [
+               "Device Name",
+               "Device Hostname",
+               "Device Model",
+               "Device Is Watch",
+               "System Version",
+               "System Build Number",
+               "Screen Width",
+               "Screen Height",
+               "Current Volume",
+               "Current Brightness",
+               "Current Appearance",
+               "default"
+            ],
+            "required",
+            "（枚举类型）要获取的设备具体信息，默认是 Device Name，除了上面几个枚举类，也可以在运行时询问用户（默认输入下的ask类）"
+         ]
+      },
+      "default_output_name": "Device Name"
+   },
+   "is.workflow.actions.number": {
+      "doc": "数字：生成一个数字，并将它传递给下一个动作。",
+      "paras": {
+         "WFNumberActionNumber": [
+            [
+               "raw_text",
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要传递的数字，可以是常量整数或浮点数、上一步的输出、已有变量，或者运行时让用户输入（default）；也支持通过字典取值和类型强制转换得到数字"
+         ]
+      },
+      "default_output_name": "Number"
+   },
+   "is.workflow.actions.count": {
+      "doc": "计数：统计输入中的数量，可以是条目数、字符数、单词数、句子数或行数。未提供输入时，会使用快捷指令的上下文输入。",
+      "paras": {
+         "WFCountType": [
+            [
+               "Items",
+               "Characters",
+               "Words",
+               "Sentences",
+               "Lines",
+               "default"
+            ],
+            "required",
+            "（枚举类型）要统计的单位，可以是项目、字符、单词、句子或行，默认 Items，也支持在运行时询问（default的ask）"
+         ],
+         "Input": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要进行计数的输入内容，可以是上一步的输出、已有变量或扩展输入（default的extension）"
+         ]
+      },
+      "default_output_name": "Count"
+   },
+   "is.workflow.actions.selectphoto": {
+      "doc": "选择照片：提示用户从相册中选择照片或视频。可以限制选择的媒体类型，还可设置是否允许多选。",
+      "paras": {
+         "WFPhotoPickerTypes": [
+            [
+               "Images",
+               "Live Photos",
+               "Videos",
+               "raw_list"
+            ],
+            "optional",
+            "（枚举类型）可选的媒体类型，除此之外也可以指定由以上单个类型或多个类型组成的列表；若未指定则默认为全部"
+         ],
+         "WFSelectMultiplePhotos": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否允许多选，布尔值，默认 false"
+         ]
+      },
+      "default_output_name": "Photo"
+   },
+   "is.workflow.actions.text.match": {
+      "doc": "匹配文本：使用正则表达式在输入文本中查找匹配的部分，可设置是否区分大小写。",
+      "paras": {
+         "text": [
+            [
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "raw_text"
+            ],
+            "required",
+            "要进行匹配的输入文本，可以是上一步输出、某个变量，或经过属性/字典键提取后的值"
+         ],
+         "WFMatchTextPattern": [
+            [
+               "raw_text",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "正则表达式，用来匹配文本内容，可以是固定字符串或拼接上一步输出"
+         ],
+         "WFMatchTextCaseSensitive": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否区分大小写，布尔值，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.format.date": {
+      "doc": "格式化日期：将日期和时间转换为文本。支持多种内置格式和自定义格式，遵循 Unicode Technical Standard #35。",
+      "paras": {
+         "WFDate": [
+            [
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default.curr_date"
+            ],
+            "required",
+            "要被格式化的日期，可以是上一步的输出、变量引用或当前日期"
+         ],
+         "WFDateFormatStyle": [
+            [
+               "None",
+               "Short",
+               "Medium",
+               "Long",
+               "Relative",
+               "RFC 2822",
+               "ISO 8601",
+               "Custom"
+            ],
+            "optional",
+            "（枚举类型）日期格式，默认 Short；选择 Relative/ISO 8601/Custom 时需要搭配其他参数"
+         ],
+         "WFRelativeDateFormatStyle": [
+            [
+               "Short",
+               "Medium",
+               "Long"
+            ],
+            "optional",
+            "（枚举类型）相对日期的具体格式，仅在 WFDateFormatStyle=Relative 时有效"
+         ],
+         "WFISO8601IncludeTime": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否在 ISO 8601 格式中包含时间，仅在 WFDateFormatStyle=ISO 8601 时有效，默认 false"
+         ],
+         "WFTimeFormatStyle": [
+            [
+               "None",
+               "Short",
+               "Medium",
+               "Long",
+               "Relative"
+            ],
+            "optional",
+            "（枚举类型）时间格式，仅在 WFDateFormatStyle 为 None、Short、Medium、Long 或 Relative 时有效"
+         ],
+         "WFDateFormat": [
+            [
+               "raw_text",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "自定义日期格式字符串，仅在 WFDateFormatStyle=Custom 时有效，遵循 Unicode TR35 格式规范"
+         ]
+      },
+      "default_output_name": "Formatted Date"
+   },
+   "is.workflow.actions.text.combine": {
+      "doc": "合并文本：将一系列文本条目合并成一个整体，可以指定使用换行符、空格或自定义分隔符作为分隔。",
+      "paras": {
+         "text": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "要被合并的输入，可以是前一步的输出或变量"
+         ],
+         "WFTextSeparator": [
+            [
+               "New Lines",
+               "Spaces",
+               "Custom"
+            ],
+            "optional",
+            "（枚举类型）合并时使用的分隔符，默认为换行"
+         ],
+         "WFTextCustomSeparator": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义分隔符，仅在 WFTextSeparator=Custom 时有效，可以为空字符串表示无分隔符"
+         ]
+      },
+      "default_output_name": "Combined Text"
+   },
+   "is.workflow.actions.sendmessage": {
+      "doc": "发送信息：使用「信息」或其他支持的消息 App 发送一条信息，可以附加输入内容作为附件。",
+      "paras": {
+         "IntentAppDefinition": [
+            [
+               {
+                  "BundleIdentifier": "com.apple.MobileSMS",
+                  "Name": "Messages",
+                  "TeamIdentifier": "0000000000"
+               }
+            ],
+            "optional",
+            "指定使用的消息应用，默认 Messages (直接按照我给出的写法即可)"
+         ],
+         "ShowWhenRun": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否在运行时显示发送界面，默认为 true；关闭可静默发送"
+         ],
+         "WFSendMessageActionRecipients": [
+            [
+               "cite_var",
+               "cite_output",
+               "contact_dict"
+            ],
+            "required",
+            "消息的收件人，可以是变量、动作输出或直接指定联系人/电话号码"
+         ],
+         "WFSendMessageContent": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "消息正文，可以是固定文本、变量或嵌入其他动作的动态输出"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getclipboard": {
+      "doc": "获取剪贴板：返回系统剪贴板里的内容并传递给下一个操作。",
+      "paras": {},
+      "default_output_name": "Clipboard"
+   },
+   "is.workflow.actions.setvolume": {
+      "is.workflow.actions.setvolume": {
+         "doc": "设定音量：调整设备的音量，可以选择修改“媒体音量”或“电话铃声”音量。",
+         "paras": {
+            "WFVolumeSetting": [
+               [
+                  "Media",
+                  "Ringtone",
+                  "cite_output"
+               ],
+               "optional",
+               "（枚举类型）要调整的音量类型，默认 Media"
+            ],
+            "WFVolume": [
+               [
+                  "raw_float",
+                  "raw_int",
+                  "cite_output",
+                  "cite_var",
+                  "default"
+               ],
+               "required",
+               "目标音量值，范围 0~1，可以是固定数值、变量引用或运行时输入（default的ask）"
+            ]
+         },
+         "default_output_name": ""
+      }
+   },
+   "is.workflow.actions.detect.link": {
+      "doc": "从输入中获取URL：检测并返回输入文本或内容中包含的所有网址。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "optional",
+            "要分析的输入数据，可以是文本、变量、动作输出或 default（如剪贴板clipboard类、扩展输入extension类）；也支持附带属性选择或强制类型转换"
+         ]
+      },
+      "default_output_name": "URL"
+   },
+   "is.workflow.actions.date": {
+      "doc": "日期：输出指定的日期和时间，可以是“当前时间”或用户指定的日期。结果会传递给下一个动作。",
+      "paras": {
+         "WFDateActionMode": [
+            [
+               "Current Date",
+               "Specified Date"
+            ],
+            "required",
+            "（枚举类型）决定输出当前时间还是指定日期"
+         ],
+         "WFDateActionDate": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "optional",
+            "指定的日期字符串（以ISO 8601 标准提供的纯字符串如1970-01-01T00:00:00Z）或变量，仅在模式为 Specified Date 时使用；支持 default（如 ask）、变量引用、输出引用和日期格式化（Aggrandizements实现）"
+         ]
+      },
+      "default_output_name": "Date"
+   },
+   "is.workflow.actions.documentpicker.open": {
+      "doc": "获取文件夹中的文件：从指定的相对路径获取文件或文件夹",
+      "paras": {
+         "WFFileErrorIfNotFound": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "若文件未找到时是否报错，默认 true"
+         ],
+         "WFFile": [
+            [
+               "file_location_dict"
+            ],
+            "optional",
+            "指定的相对路径位置，未设置时默认文件源为Shortcuts目录"
+         ],
+         "WFGetFilePath": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "目标文件或子目录的相对路径，可以是固定字符串、变量引用或拼接表达式"
+         ]
+      },
+      "default_output_name": "File"
+   },
+   "is.workflow.actions.share": {
+      "doc": "共享：弹出系统分享面板，用于分享输入的内容。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要分享的输入，可以是前一步输出(cite_output)、变量(cite_var)，或默认输入default（如来自外部输入 extension 类）；若不填，则使用上一步输出"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.adjustdate": {
+      "doc": "调整日期：对传入的日期进行加减操作，或者获取其起始时间（分钟/小时/天/周/月/年）。在加减秒、分钟、小时、天时支持小数；其余单位只支持整数。",
+      "paras": {
+         "WFDate": [
+            [
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "要调整的日期，可以是当前时间（default 的 curr_date）、变量或前一步输出"
+         ],
+         "WFAdjustOperation": [
+            [
+               "Add",
+               "Subtract",
+               "Get Start of Minute",
+               "Get Start of Hour",
+               "Get Start of Day",
+               "Get Start of Week",
+               "Get Start of Month",
+               "Get Start of Year"
+            ],
+            "required",
+            "（枚举类型）日期运算方式，默认为 Add。Add 和 Subtract 时需要 WFDuration"
+         ],
+         "WFDuration": [
+            {
+               "Value": {
+                  "Magnitude": [
+                     "raw_int",
+                     "raw_float",
+                     "raw_text",
+                     "cite_output",
+                     "default"
+                  ],
+                  "Unit": [
+                     "sec",
+                     "min",
+                     "hr",
+                     "days",
+                     "weeks",
+                     "months",
+                     "years"
+                  ]
+               },
+               "WFSerializationType": "WFQuantityFieldValue"
+            },
+            "optional",
+            "仅在 Add/Subtract 操作时使用；表示要加减的时间量和单位，在给出的字典格式框架下,\"Magnitude\"和\"Unit\"可选内部的几种表达方式，Magnitude 支持固定数值或引用输出，Unit 为（枚举类型）"
+         ]
+      },
+      "default_output_name": "Adjusted Date"
+   },
+   "is.workflow.actions.urlencode": {
+      "doc": "编码URL：对输入文本进行 URL 编码或解码，使其可以安全地包含在 URL 中（通过增加或移除百分号转义符）。",
+      "paras": {
+         "WFEncodeMode": [
+            [
+               "Encode",
+               "Decode"
+            ],
+            "optional",
+            "（枚举类型）选择执行 URL 编码还是解码，默认 Encode"
+         ],
+         "WFInput": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "要进行 URL 编码/解码的文本，可以是固定字符串、引用前一步输出、变量、拼接表达式或默认输入（如外部输入 extension 类）"
+         ]
+      },
+      "default_output_name": "URL Encoded Text"
+   },
+   "is.workflow.actions.vibrate": {
+      "doc": "使设备振动：让设备短暂震动。在 Apple Watch 上会根据选择的触感模式在手腕上进行轻点反馈。",
+      "paras": {},
+      "default_output_name": ""
+   },
+   "is.workflow.actions.number.random": {
+      "doc": "随机数：在给定的最小值和最大值之间生成一个随机数（包含边界值），并传递给下一个动作。",
+      "paras": {
+         "WFRandomNumberMinimum": [
+            [
+               "raw_int",
+               "raw_float",
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "随机数下界，可以是固定数字、文本、变量引用、上一步输出来决定，也支持 default（ask）交互输入；空字符串时通常表示默认 0"
+         ],
+         "WFRandomNumberMaximum": [
+            [
+               "raw_int",
+               "raw_float",
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "随机数上界，可以是固定数字、文本、变量引用、上一步输出来决定，也支持 default（ask）交互输入"
+         ]
+      },
+      "default_output_name": "Random Number"
+   },
+   "is.workflow.actions.output": {
+      "doc": "停止并输出：停止快捷指令的执行，并将内容作为输出返回。此动作之后不再执行其他操作。",
+      "paras": {
+         "WFOutput": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "要输出的结果，可以是文本、上一步输出、变量，也支持 default 使用上一步的输出；支持 Aggrandizements 做格式化"
+         ],
+         "WFNoOutputSurfaceBehavior": [
+            [
+               "Respond",
+               "Do Nothing",
+               "Copy to Clipboard"
+            ],
+            "optional",
+            "（枚举类型）在没有地方接收输出时的处理方式，默认 Do Nothing"
+         ],
+         "WFResponse": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "仅当 WFNoOutputSurfaceBehavior=Respond 时有效，作为响应体输出"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.detect.images": {
+      "doc": "从输入中获取图像：从上一步操作的结果中提取图片。例如：可以获取歌曲的封面图，或网页上的所有图片。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要提取图像的输入，可以是前一步输出(cite_output)、变量(cite_var)，或默认输入default（如外部输入 extension 类）；支持 Aggrandizements 属性提取（Artwork）或类型转换（WFImageContentItem）"
+         ]
+      },
+      "default_output_name": "Images"
+   },
+   "is.workflow.actions.round": {
+      "doc": "数字取整：对传入的数字进行取整操作。可选择取整位置（整数、小数或 10 的幂），以及取整的方式（常规四舍五入、向上取整或向下取整）。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要被取整的数值，可以是前一步输出、变量，或 default（如 ask 请求用户输入）；支持属性提取或类型转换"
+         ],
+         "WFRoundTo": [
+            [
+               "Millions",
+               "Hundred Thousands",
+               "Ten Thousands",
+               "Thousands",
+               "Hundreds Place",
+               "Tens Place",
+               "Ones Place",
+               "Tenths",
+               "Hundredths",
+               "Thousandths",
+               "Ten Thousandths",
+               "Hundred Thousandths",
+               "Millionths",
+               "Ten Millionths",
+               "Hundred Millionths",
+               "Billionths",
+               "10 ^"
+            ],
+            "optional",
+            "（枚举类型）取整位置，默认 Ones Place。当选择 10 ^ 时需额外指定 TenToThePowerOf"
+         ],
+         "WFRoundMode": [
+            [
+               "Normal",
+               "Always Round Up",
+               "Always Round Down"
+            ],
+            "optional",
+            "（枚举类型）取整方式，默认 Normal"
+         ],
+         "TenToThePowerOf": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "default"
+            ],
+            "optional",
+            "当 WFRoundTo=10 ^ 时有效，指定以 10 的多少次幂为基准进行取整，支持固定数值、引用输出或 ask"
+         ]
+      },
+      "default_output_name": "Rounded Number"
+   },
+   "is.workflow.actions.format.number": {
+      "doc": "格式化数字：将数值转换为文本，可以指定小数位数。",
+      "paras": {
+         "WFNumber": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要被格式化的数值，可以来自上一步结果、变量或 default（如 ask 输入）"
+         ],
+         "WFNumberFormatDecimalPlaces": [
+            [
+               "raw_int",
+               "default"
+            ],
+            "optional",
+            "保留的小数位数，默认 2；可以是固定值或运行时输入（ask），0 表示不保留小数"
+         ]
+      },
+      "default_output_name": "Formatted Number"
+   },
+   "is.workflow.actions.dnd.set": {
+      "doc": "设置专注模式：打开或关闭指定的专注模式。可以选择直接开关，或者设置持续时间、直到事件结束或离开某地。",
+      "paras": {
+         "Operation": [
+            [
+               "Turn",
+               "Toggle"
+            ],
+            "optional",
+            "（枚举类型）指定操作模式（切换 或者 开/关），默认 Turn（切换）"
+         ],
+         "Enabled": [
+            [
+               1,
+               0
+            ],
+            "required",
+            "当 Operation=Turn 时有效；true/1=打开，false/0=关闭"
+         ],
+         "AssertionType": [
+            [
+               "Turned Off",
+               "Time",
+               "I Leave",
+               "Event Ends"
+            ],
+            "optional",
+            "（枚举类型）保持开启直到的条件，仅当 Enabled=true 时有效"
+         ],
+         "Event": [
+            [
+               "cite_output"
+            ],
+            "optional",
+            "当 AssertionType=Event Ends 时指定日程，事件结束后自动关闭"
+         ],
+         "Time": [
+            [
+               "cite_output_as_str"
+            ],
+            "optional",
+            "当 AssertionType=Time 时指定关闭时间，可以是固定时间字符串或引用输出"
+         ],
+         "FocusModes": [
+            [
+               "focusmode_dict",
+               "default"
+            ],
+            "optional",
+            "目标专注模式，可以是具体模式（Identifier+名称）或运行时 ask 选择"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.sendemail": {
+      "doc": "发送电子邮件：显示电子邮件编写器。将文本传入操作以设定电子邮件正文。其他类型的输入会作为附件添加。",
+      "paras": {
+         "WFSendEmailActionSubject": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "邮件主题，可以是固定文本、变量引用或运行时输入（default的ask）"
+         ],
+         "WFSendEmailActionInputAttachments": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "邮件正文，传入非文本数据时会作为附件附加"
+         ],
+         "WFSendEmailActionToRecipients": [
+            [
+               "contact_dict",
+               "cite_output"
+            ],
+            "required",
+            "收件人，可以是联系人邮箱或引用输出"
+         ],
+         "WFSendEmailActionShowComposeSheet": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示邮件撰写窗口，布尔值，默认 true"
+         ],
+         "WFEmailAccountActionSelectedAccount": [
+            [
+               "raw_text",
+               "cite_output",
+               "default"
+            ],
+            "optional",
+            "发件账户，当 ShowComposeSheet=false 时必填，可以是邮箱地址、引用输出或运行时选择"
+         ],
+         "WFSendEmailActionFrom": [
+            [
+               "raw_text",
+               "cite_output_as_str"
+            ],
+            "optional",
+            "发件人显示名称，仅 ShowComposeSheet=true 时有效"
+         ],
+         "WFSendEmailActionCcRecipients": [
+            [
+               "contact_dict"
+            ],
+            "optional",
+            "抄送收件人，联系人邮箱"
+         ],
+         "WFSendEmailActionBccRecipients": [
+            [
+               "contact_dict"
+            ],
+            "optional",
+            "密送收件人，联系人邮箱"
+         ],
+         "WFSendEmailActionSaveAsDraft": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否保存为草稿，仅当 ShowComposeSheet=false 时有效"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.openin": {
+      "doc": "打开文件：将输入作为文件在指定的应用中打开。",
+      "paras": {
+         "WFSelectedApp": [
+            [
+               "app_dict",
+               "cite_output",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）指定要打开的应用，仅在 WFOpenInAskWhenRun=false 时有效，可以直接指定应用(app_dict)，运行时选择(ask)，或引用输出"
+         ],
+         "WFInput": [
+            [
+               "file_location_dict",
+               "cite_output",
+               "default"
+            ],
+            "required",
+            "要打开的文件，可以是系统文件路径(file_location_dict)、变量引用(cite_output)，或运行时输入(default，extension类表示外部输入)"
+         ],
+         "WFOpenInAskWhenRun": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示“在...中打开”菜单，布尔值，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.setbrightness": {
+      "doc": "设定亮度：调整设备的屏幕亮度到指定的数值。",
+      "paras": {
+         "WFBrightness": [
+            [
+               "raw_float",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "屏幕亮度值，范围 0~1，可以是固定数值、引用动作输出或变量；未提供时默认为 0.5"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.wifi.set": {
+      "doc": "设定无线局域网：根据参数来开启、关闭或切换 Wi‑Fi 功能。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）操作方式，set=指定开关状态，toggle=切换 Wi‑Fi 状态，默认为 set"
+         ],
+         "OnValue": [
+            [
+               true,
+               false,
+               "raw_int"
+            ],
+            "optional",
+            "当 operation=set 时有效；true/1=打开 Wi‑Fi，false/0=关闭 Wi‑Fi；缺省时默认打开"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getipaddress": {
+      "doc": "获取当前 IP 地址：返回设备的本地 IP 地址或外部 IP 地址。",
+      "paras": {
+         "WFIPAddressSourceOption": [
+            [
+               "External",
+               "Local",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）IP 地址来源，可选 External=外网出口IP，Local=局域网IP，默认为 External；也可运行时询问(default.ask)"
+         ],
+         "WFIPAddressTypeOption": [
+            [
+               "IPv4",
+               "IPv6",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）指定返回 IPv4 还是 IPv6 地址，默认为 IPv4；也可运行时询问(default.ask)"
+         ]
+      },
+      "default_output_name": "<根据是外网触控还是局域网，以及 IPv4 还是 IPv6，输出对应名：oIPv4, oIPv6, iIPv4, iIPv6>"
+   },
+   "is.workflow.actions.generatebarcode": {
+      "doc": "生成二维码：从输入的文本生成一张二维码图像。",
+      "paras": {
+         "WFText": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "要生成二维码的文本内容，可以是固定字符串、变量引用或上一步的输出"
+         ],
+         "WFQRErrorCorrectionLevel": [
+            [
+               "Low",
+               "Medium",
+               "Quartile",
+               "High"
+            ],
+            "optional",
+            "（枚举类型）二维码容错级别，Low=低纠错，High=最高纠错，默认 Medium"
+         ]
+      },
+      "default_output_name": "QR Code"
+   },
+   "is.workflow.actions.runjavascriptonwebpage": {
+      "doc": "在 Safari 网页上运行指定的 JavaScript 脚本。输入必须是 Safari 网页，输出根据脚本的 completion 返回，可能是字符串、数字、布尔值或字典。",
+      "paras": {
+         "WFJavaScript": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "要运行的 JavaScript 脚本字符串，可以包含固定代码，也可以动态拼接变量或前一步输出"
+         ],
+         "WFInput": [
+            [
+               "default",
+               "cite_output",
+               "raw_text"
+            ],
+            "required",
+            "指定要运行脚本的网页输入，通常是 Safari 扩展输入(default.extension)，也可引用前一步的网页输出，明确网页时可以直接写文本"
+         ]
+      },
+      "default_output_name": "JavaScript Result"
+   },
+   "com.apple.TVRemoteUIService.WakeAppleTVIntent": {
+      "doc": "唤醒 Apple TV：唤醒指定的 Apple TV 设备，使其从睡眠模式恢复。",
+      "paras": {
+         "device": [
+            [
+               "home_dict"
+            ],
+            "required",
+            "要唤醒的 Apple TV 设备，使用字典表示，含 displayString(显示名)、identifier(唯一标识)、pronunciationHint(语音提示)。如留空则运行时选择设备"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getwifi": {
+      "doc": "获取网络的详细信息：返回设备当前连接的 Wi‑Fi 或蜂窝网络的详细信息（如网络名称、信号、运营商名称等）。",
+      "paras": {
+         "WFNetworkDetailsNetwork": [
+            [
+               "Wi‑Fi",
+               "Cellular",
+               "cite_output"
+            ],
+            "optional",
+            "（枚举类型）要查询的网络类型，可选 Wi‑Fi 或 Cellular，决定使用的详情参数"
+         ],
+         "WFWiFiDetail": [
+            [
+               "Network Name",
+               "BSSID",
+               "Wi‑Fi Standard",
+               "RX Rate",
+               "TX Rate",
+               "RSSI",
+               "Noise",
+               "Channel Number",
+               "Hardware MAC Address"
+            ],
+            "optional",
+            "（枚举类型）指定要获取的 Wi‑Fi 信息详情，仅在 Network=Wi‑Fi 时有效"
+         ],
+         "WFCellularDetail": [
+            [
+               "Carrier Name",
+               "Radio Technology",
+               "Country Code",
+               "Is Roaming Abroad",
+               "Number of Signal Bars"
+            ],
+            "optional",
+            "（枚举类型）指定要获取的蜂窝网络信息详情，仅在 Network=Cellular 时有效"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义输出名称，可以是固定文本、变量引用或拼接表达式"
+         ]
+      },
+      "default_output_name": "Network Details"
+   },
+   "is.workflow.actions.text.changecase": {
+      "doc": "更改大小写：将输入的文本转换为指定的大小写格式（如大写、小写、标题大小写等）。",
+      "paras": {
+         "text": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "需要更改大小写的文本；可以是输入的字符串、上一步的输出(可含强制转换格式)、变量引用，或外部输入(default.extension)"
+         ],
+         "WFCaseType": [
+            [
+               "UPPERCASE",
+               "lowercase",
+               "Capitalize Every Word",
+               "Capitalize with Title Case",
+               "Capitalize with sentence case",
+               "cApItAlIzE wItH aLtErNaTiNg cAsE"
+            ],
+            "required",
+            "（枚举类型）指定要转换成的大小写格式"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义输出名称，可以是固定文本、变量引用或拼接表达式"
+         ]
+      },
+      "default_output_name": "<WFCaseType>"
+   },
+   "is.workflow.actions.gethtmlfromrichtext": {
+      "doc": "从多信息文本生成 HTML：将输入的富文本转换为 HTML 文本。可选择返回完整的 HTML 文档或仅返回部分 HTML。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要转换的富文本输入，可以来自上一步输出、变量，或外部输入(default.extension)"
+         ],
+         "WFMakeFullDocument": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否生成完整的 HTML 文档，true=完整文档（带<html>）、false=仅返回片段，默认 true"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义输出名称，可以是固定文本、变量引用或拼接表达式"
+         ]
+      },
+      "default_output_name": "HTML from Rich Text"
+   },
+   "is.workflow.actions.file.createfolder": {
+      "doc": "创建文件夹：在指定路径下新建一个文件夹。",
+      "paras": {
+         "WFFilePath": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "新建文件夹的路径，可以是固定字符串、变量/上一步输出拼接，或运行时输入(default.ask)"
+         ],
+         "WFFolder": [
+            [
+               "cite_output",
+               "file_location_dict"
+            ],
+            "optional",
+            "在哪个根位置下创建文件夹，可以引用前一步输出，或显式指定文件位置字典（如 iCloud、本地、快捷指令文件夹）"
+         ]
+      },
+      "default_output_name": "Created Folder"
+   },
+   "is.workflow.actions.setplaybackdestination": {
+      "doc": "更改播放位置：更改当前播放的音频输出设备。可以将音频路由到 AirPods、蓝牙音箱、HomePod 或 AirPlay 设备。可选择替换、添加或移除播放目标。",
+      "paras": {
+         "WFMediaRouteOperation": [
+            [
+               "Set",
+               "Add",
+               "Remove"
+            ],
+            "required",
+            "（枚举类型）播放目标操作方式：Set=替换，Add=添加，Remove=移除"
+         ],
+         "WFMediaRoute": [
+            [
+               "media_dict",
+               "default"
+            ],
+            "required",
+            "要设置的播放目标设备，可以直接提供设备路由字典media_dict，或使用运行时选择(default.ask)。"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.gettimebetweendates": {
+      "doc": "获取日期之间的时长：计算起始日期和结束日期之间的间隔。如果结束日期早于起始日期，则输出负数。输出单位可选择总时长、秒、分钟、小时、天、周、月、年。",
+      "paras": {
+         "WFTimeUntilFromDate": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "起始日期，可以是固定文本（日期字符串）、变量/上一步输出、运行时输入(default.ask)，也可自动填入当前日期(default.curr_date)"
+         ],
+         "WFInput": [
+            [
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "结束日期，可以引用变量、上一步输出或外部输入(default.extension/ask)"
+         ],
+         "WFTimeUntilUnit": [
+            [
+               "Total Time",
+               "Seconds",
+               "Minutes",
+               "Hours",
+               "Days",
+               "Weeks",
+               "Months",
+               "Years"
+            ],
+            "required",
+            "（枚举类型）指定输出时间差的单位，默认为 Minutes"
+         ]
+      },
+      "default_output_name": "Time Between Dates"
+   },
+   "is.workflow.actions.rss": {
+      "doc": "从RSS提要中获取项目：下载 RSS 源中的最新条目，可以指定 RSS 地址和条目数量。",
+      "paras": {
+         "WFRSSFeedURL": [
+            [
+               "raw_text",
+               "cite_var_as_str",
+               "cite_output_as_str"
+            ],
+            "required",
+            "RSS 源的地址，可以是固定字符串 URL、变量拼接或来自上一步的输出，默认为 https://www.apple.com/newsroom/rss-feed.rss"
+         ],
+         "WFRSSItemQuantity": [
+            [
+               "raw_int"
+            ],
+            "required",
+            "要获取的条目数量，默认为 10，填整数"
+         ]
+      },
+      "default_output_name": "RSS Items"
+   },
+   "is.workflow.actions.flashlight": {
+      "doc": "设定手电筒：可以开关或切换手电筒，并可调节亮度。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）操作方式：set=设置开关状态，toggle=切换状态，默认 set"
+         ],
+         "state": [
+            [
+               true,
+               false,
+               "raw_int"
+            ],
+            "optional",
+            "在 set 模式下有效，指定手电筒开关状态：true/1=开，false/0=关"
+         ],
+         "WFFlashlightLevel": [
+            [
+               "raw_float"
+            ],
+            "optional",
+            "手电筒亮度，范围 0.0~1.0，默认 0.5"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.runsshscript": {
+      "doc": "通过 SSH 运行脚本：在远程电脑上执行指定的 Shell 脚本，支持密码或密钥认证，并且可通过输入传递数据给脚本。",
+      "paras": {
+         "WFSSHScript": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "required",
+            "要在远程机器上执行的 Shell 脚本，可以是固定命令或包含变量插值的字符串"
+         ],
+         "WFSSHHost": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "远程主机地址，可以直接写入 IP/域名，或变量/运行时输入(default.ask)"
+         ],
+         "WFSSHPort": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "optional",
+            "SSH 连接端口号，默认为 22，可以固定值、变量或运行时输入(default.ask)"
+         ],
+         "WFSSHUser": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "required",
+            "SSH 登录用户名，可以是固定字符串、变量或运行时输入(default.ask)"
+         ],
+         "WFSSHAuthenticationType": [
+            [
+               "Password",
+               "SSH Key"
+            ],
+            "optional",
+            "（枚举类型）指定认证方式，默认为 Password"
+         ],
+         "WFSSHPassword": [
+            [
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "default"
+            ],
+            "optional",
+            "登录密码，当认证方式为 Password 时有效，可从变量中获取或运行时输入(default.ask)"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "传递给远程脚本的输入作为标准输入(stdin)，只可以引用变量"
+         ]
+      },
+      "default_output_name": "Shell Script Result"
+   },
+   "com.apple.TVRemoteUIService.LaunchRemoteIntent": {
+      "doc": "显示遥控器：在设备上调出指定电视设备的遥控界面，用于控制 Apple TV 或其他兼容设备。",
+      "paras": {
+         "device": [
+            [
+               "home_dict"
+            ],
+            "required",
+            "要显示遥控器的目标设备，通常为 Apple TV 或智能电视，使用 home_dict 格式包含显示名、标识符和发音提示"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "com.apple.TVRemoteUIService.LaunchApplicationIntent": {
+      "doc": "在 Apple TV 上打开应用：指定目标应用和目标设备，可选择是否在运行快捷指令时显示操作界面。",
+      "paras": {
+         "application": [
+            [
+               "home_dict"
+            ],
+            "required",
+            "要在 Apple TV 上打开的应用，使用 home_dict 格式，包含显示名(displayString)、应用 Bundle ID(identifier) 和语音提示(pronunciationHint)。常见示例：{'displayString': 'YouTube', 'identifier': 'com.google.ios.youtube', 'pronunciationHint': 'YouTube'}，{'displayString': 'Regal Cinemas', 'identifier': 'com.regalcinemas.regalmovietheatersapp', 'pronunciationHint': 'Regal Cinemas'}，{'displayString': 'TV', 'identifier': 'com.apple.TVWatchList'}，{'displayString': 'Fireplace', 'identifier': 'com.HAG.fireplace', 'pronunciationHint': 'Fireplace'}"
+         ],
+         "device": [
+            [
+               "home_dict"
+            ],
+            "required",
+            "目标 Apple TV 或兼容设备，使用 home_dict 格式，包含显示名、标识符和语音提示。常见示例：{'displayString': 'Family Room TV', 'identifier': 'ebbd24874a17', 'pronunciationHint': 'Family Room TV'}，{'displayString': 'Living Room TV', 'identifier': 'af50d3fa05e6', 'pronunciationHint': 'Living Room TV'}，{'displayString': 'Upstairs TV', 'identifier': 'ebbd24874a17', 'pronunciationHint': 'Upstairs TV'}"
+         ],
+         "ShowWhenRun": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "运行快捷指令时是否显示操作界面，布尔值，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.airplanemode.set": {
+      "doc": "设定飞行模式：可以打开、关闭或切换设备的飞行模式。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）操作方式：set=设置开关状态，toggle=切换飞行模式，默认 set"
+         ],
+         "OnValue": [
+            [
+               true,
+               false,
+               "raw_int"
+            ],
+            "optional",
+            "当 operation=set 时有效，指定飞行模式开关状态：true/1=开，false/0=关"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getcurrentlocation": {
+      "doc": "获取当前位置：获取设备的地理位置信息。",
+      "paras": {
+         "Accuracy": [
+            [
+               "Best",
+               "10m",
+               "100m",
+               "1km",
+               "3km",
+               "cite_output"
+            ],
+            "optional",
+            "（枚举类型）定位精度，可选值包括 Best（最佳）、10m、100m、1km、3km，也可以用变量引用，默认使用 Best"
+         ]
+      },
+      "default_output_name": "Current Location"
+   },
+   "is.workflow.actions.addnewreminder": {
+      "doc": "添加新提醒事项：创建一个新的提醒并将其添加到指定的提醒列表中，可以设定时间、地点、人物触发条件，添加标记、优先级、备注、图片、父任务和标签等。",
+      "paras": {
+         "WFCalendarItemTitle": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "提醒事项的标题，必填，可为固定文本、变量/上一步输出或运行时输入(default.ask)"
+         ],
+         "WFCalendarDescriptor": [
+            [
+               "raw_text",
+               "calendar_list_dict",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "提醒列表，可以是列表名、包含标识符和标题的字典，或者变量引用"
+         ],
+         "WFAlertEnabled": [
+            [
+               "No Alert",
+               "Alert"
+            ],
+            "optional",
+            "（枚举类型）是否启用提醒"
+         ],
+         "WFAlertCondition": [
+            [
+               "At Time",
+               "When I Arrive",
+               "When I Leave",
+               "When Messaging"
+            ],
+            "optional",
+            "（枚举类型）提醒触发条件：指定时间、到达/离开地点或与人聊天"
+         ],
+         "WFAlertCustomTime": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str"
+            ],
+            "optional",
+            "指定提醒时间，在 At Time 条件下有效，可以输入时间字符串、Ask 或当前时间"
+         ],
+         "WFAlertLocation": [
+            [
+               "raw_dict"
+            ],
+            "optional",
+            "指定提醒地点，在 When I Arrive/When I Leave 条件下有效"
+         ],
+         "WFAlertLocationRadius": [
+            [
+               {
+                  "Value": {
+                     "Magnitude": "str, 数值部分，例如 '250'",
+                     "Unit": "str, 单位字符串，例如 'ft', 'm', 'km', 'mi'"
+                  },
+                  "WFSerializationType": "WFQuantityFieldValue"
+               }
+            ],
+            "optional",
+            "地点提醒触发的半径，默认 1000 米，也能自定义单位和数值，按照以上格式字典输入"
+         ],
+         "WFAlertPerson": [
+            [
+               "contact_dict"
+            ],
+            "optional",
+            "指定联系人，在 When Messaging 条件下有效"
+         ],
+         "WFPriority": [
+            [
+               "None",
+               "Low",
+               "Medium",
+               "High"
+            ],
+            "optional",
+            "（枚举类型）提醒优先级"
+         ],
+         "WFFlag": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "提醒旗标"
+         ],
+         "WFURL": [
+            [
+               "raw_text",
+               "default",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "附加的链接，可以是固定文本或动态引用"
+         ],
+         "WFImages": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "附加的图片，一般来自变量或上一步动作"
+         ],
+         "WFParentTask": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "上层提醒事项，可将本提醒附加到已有提醒之下"
+         ],
+         "WFTags": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str"
+            ],
+            "optional",
+            "提醒标签，可以为文字或变量"
+         ],
+         "WFCalendarItemNotes": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str"
+            ],
+            "optional",
+            "附加描述信息，备注文本"
+         ]
+      },
+      "default_output_name": "New Reminder"
+   },
+   "is.workflow.actions.filter.photos": {
+      "doc": "查找照片：从相册或输入变量中筛选符合条件的照片，可以按属性排序，并限制数量，将选取的结果传递给后续操作。",
+      "paras": {
+         "WFContentItemInputParameter": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "照片来源，可以是固定的“Library”或来自变量/上一步输出"
+         ],
+         "WFContentItemFilter": [
+            [
+               "filter_dict"
+            ],
+            "required",
+            "筛选条件，使用 WFContentPredicateTableTemplate 配置，按照上面字典格式写，可以按专辑、时间、类型等属性筛选照片"
+         ],
+         "WFContentItemSortProperty": [
+            [
+               "None",
+               "Width",
+               "Height",
+               "Date Taken",
+               "Time Taken",
+               "Media Type",
+               "Duration",
+               "Frame Rate",
+               "File Extension",
+               "Creation Date",
+               "File Path",
+               "Last Modified Date",
+               "Name",
+               "Random"
+            ],
+            "optional",
+            "排序基准属性，可以按宽高、拍摄时间、文件名等属性排序，默认 None（不排序）"
+         ],
+         "WFContentItemSortEnabled": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否启用排序，布尔值"
+         ],
+         "WFContentItemSortOrder": [
+            [
+               "Latest First",
+               "Oldest First"
+            ],
+            "optional",
+            "（枚举类型）排序方式，最新优先或最旧优先，WFContentItemSortProperty 有效时可用"
+         ],
+         "WFContentItemLimitEnabled": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否限制结果数量，布尔值，默认 true"
+         ],
+         "WFContentItemLimitNumber": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "限制结果数量，可以是固定数值或变量引用"
+         ]
+      },
+      "default_output_name": "Photos"
+   },
+   "is.workflow.actions.getwebpagecontents": {
+      "doc": "获取网页内容：提取传入网址的网页内容，可以是固定 URL，也可以是变量或外部输入动态生成，返回结果是带格式的网页富文本。",
+      "paras": {
+         "WFInput": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "目标网页的 URL，可以是固定字符串、变量引用、输出引用，或运行时输入(default 的 extension 类作为外部输入)"
+         ]
+      },
+      "default_output_name": "Contents of Web Page"
+   },
+   "is.workflow.actions.dictatetext": {
+      "doc": "听写文本：将你说的话转录为文字，并将结果传递给下一个操作。",
+      "paras": {
+         "WFSpeechLanguage": [
+            [
+               "default",
+               "language_list"
+            ],
+            "optional",
+            "（枚举类型）指定听写语言，常用 BCP-47 语言代码（language_list的某一项），可使用运行时输入(default 的 ask 类)选择，或者\"Default\"表示本机默认语言"
+         ],
+         "WFDictateTextStopListening": [
+            [
+               "After Pause",
+               "After Short Pause",
+               "On Tap"
+            ],
+            "optional",
+            "（枚举类型）指定听写停止的方式：暂停后、短暂停后，或用户点击时停止，默认 After Pause"
+         ]
+      },
+      "default_output_name": "Dictated Text"
+   },
+   "is.workflow.actions.image.resize": {
+      "doc": "调整图像大小：将图像缩放到指定的宽高、百分比或最长边。若宽度或高度未设定，则系统会自动计算保持原始长宽比。",
+      "paras": {
+         "WFImageResizeKey": [
+            [
+               "Size",
+               "Percentage",
+               "Longest Edge"
+            ],
+            "optional",
+            "（枚举类型）缩放方式：指定使用宽高、百分比或最长边，默认 Size"
+         ],
+         "WFImageResizeWidth": [
+            [
+               "raw_int",
+               "raw_float",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "目标宽度，仅在 Size 模式下有效，默认640，可以固定数值或引用变量，留空则自动适配比例"
+         ],
+         "WFImageResizeHeight": [
+            [
+               "raw_int",
+               "raw_float",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "目标高度，仅在 Size 模式下有效，可以固定数值或引用变量，留空则自动适配比例"
+         ],
+         "WFImageResizePercentage": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "缩放百分比（单位%），仅在 Percentage 模式下有效"
+         ],
+         "WFImageResizeLength": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "最长边长度，仅在 Longest Edge 模式下有效"
+         ],
+         "WFImage": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要缩放的图像，可以来自上一步动作、变量或外部输入(default 的 extension 类)"
+         ]
+      },
+      "default_output_name": "Resized Image"
+   },
+   "is.workflow.actions.makepdf": {
+      "doc": "制作PDF：从输入对象生成一个 PDF 文档。生成的 PDF 可按页范围导出、合并方式不同选择，并可选添加边距以便打印。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要转换为 PDF 的输入，可以来自上一步、变量或外部输入(default 的 extension 类)"
+         ],
+         "WFPDFIncludeMargin": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否在 PDF 中包含四分之一英寸边距（页边空白），布尔值，默认 false"
+         ],
+         "WFPDFIncludedPages": [
+            [
+               "All Pages",
+               "Single Page",
+               "Page Range"
+            ],
+            "optional",
+            "（枚举类型）导出的页范围：全部、单页或指定区间，默认 All Pages"
+         ],
+         "WFPDFSinglePage": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "单页模式下指定的页码，仅在 WFPDFIncludedPages=Single Page 时有效"
+         ],
+         "WFPDFPageRangeStart": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "页区间起始页码，仅在 WFPDFIncludedPages=Page Range 时有效"
+         ],
+         "WFPDFPageRangeEnd": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "页区间结束页码，仅在 WFPDFIncludedPages=Page Range 时有效"
+         ],
+         "WFPDFDocumentMergeBehavior": [
+            [
+               "Append",
+               "Shuffle"
+            ],
+            "optional",
+            "（枚举类型）合并文档方式：追加拼接或交错合并，默认 Append"
+         ]
+      },
+      "default_output_name": "PDF"
+   },
+   "is.workflow.actions.text.match.getgroup": {
+      "doc": "获取匹配文本的组：可以获取指定匹配结果中的某个捕获组，或者获取所有捕获组的内容。",
+      "paras": {
+         "matches": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "required",
+            "正则匹配结果，通常来自上一动作 Match Text 的输出或变量"
+         ],
+         "WFGetGroupType": [
+            [
+               "Group At Index",
+               "All Groups"
+            ],
+            "optional",
+            "（枚举类型）提取模式：获取指定索引的捕获组，或获取所有捕获组"
+         ],
+         "WFGroupIndex": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "要提取的捕获组索引，仅在 WFGetGroupType=Group At Index 时有效，起始索引为 1"
+         ]
+      },
+      "default_output_name": "Text"
+   },
+   "is.workflow.actions.cellulardata.set": {
+      "doc": "设定蜂窝数据：允许在快捷指令中切换蜂窝数据开关，可以选择直接打开/关闭，或切换当前状态。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）指定蜂窝数据操作方式：set 根据 OnValue 开关，toggle 切换当前状态，默认 set"
+         ],
+         "OnValue": [
+            [
+               true,
+               false,
+               "raw_int"
+            ],
+            "optional",
+            "目标开关状态，仅在 operation=set 时有效，可以布尔值 true/false 或数字 0/1，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getdirections": {
+      "doc": "打开路线：在默认Apple 地图中为目标地点打开导航，可以指定出发地、目的地以及出行方式。",
+      "paras": {
+         "WFLocation": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "出发地地址，默认是当前位置，可以是固定字符串、变量或外部输入"
+         ],
+         "WFDestination": [
+            [
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "目的地地址，可以是文本、变量或动作输出"
+         ],
+         "WFGetDirectionsActionMode": [
+            [
+               "Driving",
+               "Walking",
+               "Transit",
+               "Biking"
+            ],
+            "optional",
+            "（枚举类型）出行方式，默认 Driving。"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.selectcontacts": {
+      "doc": "选择联系人：打开通讯录，提示用户选择一个或多个联系人，并将选择结果传递给后续动作。",
+      "paras": {
+         "WFSelectMultiple": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否允许多选联系人，布尔值，默认为 false（单选）"
+         ]
+      },
+      "default_output_name": "Contacts"
+   },
+   "is.workflow.actions.filter.files": {
+      "doc": "过滤文件：根据条件过滤输入文件，可以设定排序方式和数量限制。",
+      "paras": {
+         "WFContentItemFilter": [
+            [
+               "filter_dict"
+            ],
+            "optional",
+            "筛选条件，包含属性(Property)、比较符(Operator)、值(Values) 等，可以支持文本、变量或运行时输入"
+         ],
+         "WFContentItemInputParameter": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "输入文件，可来自前一动作、变量或外部输入(default 的 extension类)"
+         ],
+         "WFContentItemSortProperty": [
+            [
+               "File Size",
+               "File Extension",
+               "Creation Date",
+               "File Path",
+               "Last Modified Date",
+               "Name",
+               "Random"
+            ],
+            "required",
+            "（枚举类型）排序依据，决定按文件大小、扩展名、创建/修改时间、路径、名称或随机排序"
+         ],
+         "WFContentItemSortOrder": [
+            [
+               "A to Z",
+               "Z to A",
+               "Newest First",
+               "Oldest First",
+               "Smallest First",
+               "Biggest First"
+            ],
+            "optional",
+            "（枚举类型）排序方向，依赖排序属性不同而取不同值，如按照名称/路径的话就是 A to Z 或 Z to A，如果按照时间则是 Newest First 或 Oldest First，按照文件大小则是 Smallest First 或 Biggest First"
+         ],
+         "WFContentItemLimitEnabled": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否启用数量限制，布尔值，默认 false"
+         ],
+         "WFContentItemLimitNumber": [
+            [
+               "raw_int",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "返回的最大文件数，仅在 LimitEnabled=true 时有效，默认 5"
+         ]
+      },
+      "default_output_name": "Files"
+   },
+   "is.workflow.actions.searchappstore": {
+      "doc": "查找 App Store APP：在 App Store 中搜索指定的应用程序，返回符合条件的结果。可通过“获取 App Store 应用详情”动作来查看更多信息。",
+      "paras": {
+         "WFSearchTerm": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "搜索关键词，可以是固定文本、变量、动作输出或运行时输入（default 的 ask）"
+         ],
+         "WFAttribute": [
+            [
+               "All",
+               "Product ID",
+               "Developer",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）搜索条件，如按产品ID或开发者，默认 All，可用 Ask 运行时决定"
+         ],
+         "WFEntity": [
+            [
+               "iPhone",
+               "iPad",
+               "Mac App",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）返回的应用类别，如 iPhone、iPad、Mac App，默认 iPhone，可用 Ask 决定"
+         ],
+         "WFCountry": [
+            [
+               "China",
+               "Deutschland",
+               "raw_str",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）指定搜索区域（App Store 国家或地区），默认当前 Apple ID 的区域，可用 Ask 决定"
+         ],
+         "WFItemLimit": [
+            [
+               "raw_int",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "返回结果数量上限，默认 25"
+         ]
+      },
+      "default_output_name": "App Store Apps"
+   },
+   "is.workflow.actions.searchlocalbusinesses": {
+      "doc": "查找地点：使用地图搜索附近的地点，根据输入的位置和关键词返回符合条件的商家或兴趣点。",
+      "paras": {
+         "WFInput": [
+            [
+               "location_dict",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "搜索附近的位置，可以是当前位置(location_dict下isCurrentLocation=true，且其余值为0.0)、具体经纬度坐标、变量引用或外部输入(default 的 extension 类/设备位置)"
+         ],
+         "WFSearchQuery": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "搜索关键词，比如 Pharmacy、Gas Station，可以是固定文本、变量、动作输出或运行时输入(default 的 ask)"
+         ],
+         "WFSearchRadius": [
+            {
+               "Value": {
+                  "Magnitude": [
+                     "raw_str"
+                  ],
+                  "Unit": [
+                     "m",
+                     "km",
+                     "mi"
+                  ]
+               },
+               "WFSerializationType": "WFQuantityFieldValue"
+            },
+            "optional",
+            "搜索半径，带枚举类型单位（米/公里/英里），默认 1 公里，按照上面的字典格式框架下给出"
+         ]
+      },
+      "default_output_name": "Local Businesses"
+   },
+   "is.workflow.actions.file.select": {
+      "doc": "选择文件：提示用户从“文件”应用里选择文件或文件夹。",
+      "paras": {
+         "WFPickingMode": [
+            [
+               "Files",
+               "Folders"
+            ],
+            "optional",
+            "（枚举类型）选择器类型，可以选择文件(Files)或文件夹(Folders)，默认 Files"
+         ],
+         "SelectMultiple": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否允许多选，布尔值，默认 false"
+         ]
+      },
+      "default_output_name": "File"
+   },
+   "is.workflow.actions.bluetooth.set": {
+      "doc": "设定蓝牙：将蓝牙打开、关闭或切换状态。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）操作方式，set 表示根据 OnValue 设定，toggle 表示切换当前状态，默认 set"
+         ],
+         "OnValue": [
+            [
+               true,
+               false,
+               0,
+               1
+            ],
+            "optional",
+            "指定蓝牙状态，true/1 表示打开，false/0 表示关闭，仅在 operation=set 时有效，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getbatterylevel": {
+      "doc": "获取电池状态：返回设备当前的电池状态信息，可以获取电量百分比，或判定设备是否正在充电、是否连接到充电器。",
+      "paras": {
+         "Subject": [
+            [
+               "Battery Level",
+               "Is Charging",
+               "Is Connected to Charger"
+            ],
+            "optional",
+            "（枚举类型）要获取的电池信息类别，Battery Level 返回数值百分比，Is Charging/Is Connected to Charger 返回布尔值，默认 Battery Level"
+         ]
+      },
+      "default_output_name": "Battery State"
+   },
+   "is.workflow.actions.playmusic": {
+      "doc": "播放音乐：使用 Apple 音乐 App 播放指定的音乐，可以设定随机模式和循环方式。",
+      "paras": {
+         "WFMediaItems": [
+            [
+               "music_item_dict",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要播放的音乐，可以是歌曲、播放列表、专辑。字典中包含 itemName、persistentIdentifier 或 playbackArchiveData 等"
+         ],
+         "WFPlayMusicActionShuffle": [
+            [
+               "Off",
+               "Songs"
+            ],
+            "optional",
+            "（枚举类型）随机播放模式，Off 表示关闭随机，Songs 表示随机播放歌曲，默认 Off"
+         ],
+         "WFPlayMusicActionRepeat": [
+            [
+               "None",
+               "One",
+               "All"
+            ],
+            "optional",
+            "（枚举类型）循环播放模式，None 表示不循环，One 表示单曲循环，All 表示列表循环，默认 None"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.wallpaper.set": {
+      "doc": "设定墙纸照片：将指定的图片设定为设备的墙纸，可选择锁定屏幕或主屏幕，可控制预览、透视缩放、智能裁剪和可读性模糊等。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要设定为墙纸的图片，可以是前一步输出、变量或外部输入(default 的 extension)"
+         ],
+         "WFWallpaperLocation": [
+            [
+               "Lock Screen",
+               "Home Screen",
+               "raw_list",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）设定墙纸的位置，可选锁定屏幕、主屏幕，或同时作用于两者[\"Lock Screen\", \"Home Screen\"]，默认 Lock Screen"
+         ],
+         "WFWallpaperShowPreview": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示预览，仅当位置是主屏幕时有效，默认 true"
+         ],
+         "WFWallpaperPerspectiveZoom": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "启用透视缩放效果，仅在不显示预览时有效"
+         ],
+         "WFSelectedPoster": [
+            [
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "用于锁屏的海报对象 (Poster)(一般是用户预设的一些墙纸设定配置)，可直接引用或由系统生成。若用户指定则使用字典形式{'name':'显示名','providerBundleIdentifier':'标识符,由系统自动生成', 'UUID': '由系统自动生成'}，否则可引用变量或上一步输出"
+         ],
+         "WFWallpaperSmartCrop": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否启用智能裁剪主体，默认 true"
+         ],
+         "WFWallpaperLegibilityBlur": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否应用可读性模糊，仅锁屏时有效，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.makegif": {
+      "doc": "制作GIF：从图像或视频创建一个动画 GIF，可以设定帧间隔、循环模式和输出尺寸。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "输入的图像或视频，可以来自前一步输出、变量或外部输入(default 的 extension)"
+         ],
+         "WFMakeGIFActionDelayTime": [
+            [
+               "raw_float",
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "每帧的间隔时间（秒），默认 0.2"
+         ],
+         "WFMakeGIFActionLoopEnabled": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否无限循环播放，布尔值，默认 true"
+         ],
+         "WFMakeGIFActionLoopCount": [
+            [
+               "raw_int",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "循环次数，仅当 LoopEnabled 为 false 时生效"
+         ],
+         "WFMakeGIFActionAutoSize": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否自动调整大小，布尔值，默认 true"
+         ],
+         "WFMakeGIFActionManualSizeWidth": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "输出 GIF 的宽度（像素），仅当 AutoSize 为 false 时有效，默认 500"
+         ],
+         "WFMakeGIFActionManualSizeHeight": [
+            [
+               "raw_int",
+               "raw_text",
+               "cite_output",
+               "cite_var"
+            ],
+            "optional",
+            "输出 GIF 的高度（像素），仅当 AutoSize 为 false 时有效，默认 500"
+         ]
+      },
+      "default_output_name": "GIF"
+   },
+   "is.workflow.actions.calculateexpression": {
+      "doc": "计算表达式：解析输入的数学表达式并输出结果数值。",
+      "paras": {
+         "Input": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "要计算的数学表达式，可以是固定数字/字符串，或者嵌入变量、动作输出，支持加减乘除与括号运算"
+         ],
+         "CustomOutputName": [
+            [
+               "raw_text"
+            ],
+            "optional",
+            "自定义动作输出名称。"
+         ]
+      },
+      "default_output_name": "Calculation Result"
+   },
+   "is.workflow.actions.runapplescript": {
+      "doc": "运行 AppleScript：执行一段 AppleScript 脚本。输入会作为 on run {input, parameters} 的第一个参数传递到脚本中，返回值作为输出。",
+      "paras": {
+         "Input": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "传递给脚本的输入，可以是前一步输出、变量或外部输入(default 的 extension)"
+         ],
+         "Script": [
+            [
+               "raw_text"
+            ],
+            "required",
+            "AppleScript 代码文本，默认包含 on run {input, parameters}…end run 框架"
+         ]
+      },
+      "default_output_name": "AppleScript Result"
+   },
+   "is.workflow.actions.getrichtextfromhtml": {
+      "doc": "从HTML生成多信息文本：将输入的HTML转换为多信息文本（富文本），可以进一步转换为其他格式或在后续动作中使用。",
+      "paras": {
+         "WFHTML": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要转换的 HTML 输入，可以是前一步输出、变量或运行时输入(default 的 extension/clipboard)"
+         ]
+      },
+      "default_output_name": "Rich Text from HTML"
+   },
+   "is.workflow.actions.searchweb": {
+      "doc": "搜索网页：用指定的搜索服务搜索输入的文字。",
+      "paras": {
+         "WFSearchWebDestination": [
+            [
+               "Amazon",
+               "Bing",
+               "DuckDuckGo",
+               "eBay",
+               "Google",
+               "Reddit",
+               "Twitter",
+               "Yahoo!",
+               "YouTube",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）搜索目标服务，默认 Google，可选 Ask 运行时选择"
+         ],
+         "WFInputText": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "搜索的输入文本，可以是固定字符串、变量、上一步输出或运行时输入"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.getmyworkflows": {
+      "doc": "获取我的快捷指令：获取此设备上存储的快捷指令。导出为文件时会使用“认识我的人”设置。",
+      "paras": {
+         "Folder": [
+            [
+               {
+                  "DisplayString": "文件夹名称",
+                  "Identifier": "文件夹标识符（不用填）"
+               },
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "指定要获取的快捷指令所在文件夹，可以是固定文件夹(dict 包含 DisplayString 和 Identifier)、变量引用或运行时选择(Ask)。为空时获取所有快捷指令"
+         ]
+      },
+      "default_output_name": "My Shortcuts"
+   },
+   "is.workflow.actions.lowpowermode.set": {
+      "doc": "设定低电量模式：启用、关闭或切换低电量模式。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）操作方式，set 表示设定开/关，toggle 表示切换当前状态，默认 set"
+         ],
+         "OnValue": [
+            [
+               true,
+               false,
+               "raw_int"
+            ],
+            "optional",
+            "当 operation=set 时使用，表示低电量模式的目标状态，布尔值或0/1，默认 true"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.appearance": {
+      "doc": "设定外观：设定或切换系统深色/浅色模式。",
+      "paras": {
+         "operation": [
+            [
+               "set",
+               "toggle"
+            ],
+            "optional",
+            "（枚举类型）操作方式，set 表示设定指定外观，toggle 表示切换当前外观，默认 set"
+         ],
+         "style": [
+            [
+               "dark",
+               "light",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）外观模式，dark 表示深色模式，light 表示浅色模式，可选 Ask 运行时选择。当 operation=toggle 时忽略"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.timer.start": {
+      "doc": "开始计时：在“时钟”App 中启动一个指定时长的计时器。",
+      "paras": {
+         "IntentAppDefinition": [
+            [
+               {
+                  "BundleIdentifier": "com.apple.mobiletimer",
+                  "Name": "Clock",
+                  "TeamIdentifier": "0000000000"
+               }
+            ],
+            "optional",
+            "指定执行计时器的 App，通常默认是系统“时钟”应用"
+         ],
+         "WFDuration": [
+            [
+               {
+                  "Value": {
+                     "Magnitude": [
+                        "raw_int",
+                        "raw_float",
+                        "cite_output",
+                        "cite_var",
+                        "default"
+                     ],
+                     "Unit": [
+                        "sec",
+                        "min",
+                        "hr"
+                     ]
+                  },
+                  "WFSerializationType": "WFQuantityFieldValue"
+               }
+            ],
+            "required",
+            "计时器时长，包含数值(Magnitude)和单位(Unit)，单位为（枚举类型）sec/min/hr，可使用固定数值、上一步输出、变量或运行时输入（Ask，可带提示语）"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.pausemusic": {
+      "doc": "播放/暂停：播放或暂停当前播放的媒体。",
+      "paras": {
+         "WFPlayPauseBehavior": [
+            [
+               "Play/Pause",
+               "Play",
+               "Pause"
+            ],
+            "optional",
+            "（枚举类型）控制播放行为，Play/Pause 根据状态切换，Play 强制播放，Pause 强制暂停，默认 Play/Pause"
+         ],
+         "WFMediaRoute": [
+            [
+               "media_dict",
+               "default"
+            ],
+            "optional",
+            "指定在哪个设备上播放/暂停，可以是本机、外部扬声器或运行时选择(Ask)。默认 Local（本iPhone）"
+         ]
+      },
+      "default_output_name": ""
+   },
+   "is.workflow.actions.image.convert": {
+      "doc": "转换图像：将输入的图像转换为指定的图像格式，可以选择压缩质量和是否保留元数据。",
+      "paras": {
+         "WFImageFormat": [
+            [
+               "JPEG",
+               "PNG",
+               "TIFF",
+               "GIF",
+               "BMP",
+               "PDF",
+               "HEIF",
+               "default"
+            ],
+            "required",
+            "（枚举类型）目标图像格式，可以固定选择或 Ask 运行时选择"
+         ],
+         "WFImageCompressionQuality": [
+            [
+               "raw_float",
+               "raw_int",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "压缩图像的质量，仅在 JPEG 格式时有效，范围 0~1，默认 0.75"
+         ],
+         "WFImagePreserveMetadata": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否保留图像元数据（如EXIF/GPS），仅在 JPEG、PNG、TIFF、HEIF 时有效，默认 true"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "输入的图像，可以来自前一步输出、变量或运行时输入（extension、ask、clipboard）"
+         ]
+      },
+      "default_output_name": "Converted Image"
+   },
+   "is.workflow.actions.properties.images": {
+      "doc": "获取图像详细信息：从输入图像中提取指定的属性值，如尺寸、时间、媒体类型、位置或元数据。",
+      "paras": {
+         "WFContentItemPropertyName": [
+            [
+               "Album",
+               "Width",
+               "Height",
+               "Date Taken",
+               "Media Type",
+               "Photo Type",
+               "Is a Screenshot",
+               "Is a Screen Recording",
+               "Location",
+               "Duration",
+               "Frame Rate",
+               "Orientation",
+               "Camera Make",
+               "Camera Model",
+               "Metadata Dictionary",
+               "Is Favorite",
+               "File Size",
+               "File Extension",
+               "Creation Date",
+               "File Path",
+               "Last Modified Date",
+               "Name"
+            ],
+            "required",
+            "（枚举类型）要获取的图像属性"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "输入的图像，可以是前一步的输出、变量或运行时输入（extension/ask/clipboard）"
+         ]
+      },
+      "default_output_name": "<WFContentItemPropertyName>"
+   },
+   "is.workflow.actions.file": {
+      "doc": "文件：将指定的文件或文件夹作为输出。",
+      "paras": {
+         "WFFile": [
+            [
+               "file_location_dict",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要选择的文件或文件夹，可以是固定路径(file_location_dict)、前一步输出、变量或运行时输入（ask、extension）"
+         ]
+      },
+      "default_output_name": "Folder"
+   },
+   "is.workflow.actions.properties.locations": {
+      "doc": "获取位置的详细信息：从输入的位置对象中提取指定的属性，例如经纬度、城市、国家、邮编、名称、电话、URL 等。",
+      "paras": {
+         "WFContentItemPropertyName": [
+            [
+               "Latitude",
+               "Longitude",
+               "Altitude",
+               "Street",
+               "City",
+               "State",
+               "ZIP Code",
+               "Region",
+               "Country",
+               "Phone Numbers",
+               "Label",
+               "URL",
+               "Name"
+            ],
+            "required",
+            "（枚举类型）要获取的位置信息属性"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "位置对象，可以来自前一步输出、变量或运行时输入（extension/ask/clipboard）"
+         ]
+      },
+      "default_output_name": "<WFContentItemPropertyName>"
+   },
+   "is.workflow.actions.text.translate": {
+      "doc": "翻译文本：将输入的文本翻译为指定的语言，可以自动检测源语言或指定源语言。",
+      "paras": {
+         "WFSelectedFromLanguage": [
+            [
+               "language_list_for_translate",
+               "default"
+            ],
+            "optional",
+            "（枚举类型）源语言，可以固定为某种语言，也可以选择自动检测，默认 Detect Language，也可以 Ask 在运行时选择，若有指定语言，选择用language_list_for_translate中的形式输入"
+         ],
+         "WFSelectedLanguage": [
+            [
+               "language_list_for_translate",
+               "default"
+            ],
+            "required",
+            "（枚举类型）目标语言，可以固定为某种语言，也可以 Ask 在运行时选择，支持自定义提示"
+         ],
+         "WFInputText": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "required",
+            "要翻译的文本，可以是固定字符串、上一步输出、变量、混合文本或运行时输入（ask/extension/clipboard）"
+         ]
+      },
+      "default_output_name": "Translated Text"
+   },
+   "is.workflow.actions.getitemtype": {
+      "doc": "获取类型：返回输入项目的类型。例如，如果输入的是 URL，本动作会返回“URL”。",
+      "paras": {
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "要检测类型的输入，可以引用前一步输出、变量，或运行时的默认输入（ask / 剪贴板 / 外部输入 / 当前日期等）"
+         ]
+      },
+      "default_output_name": "Type"
+   },
+   "is.workflow.actions.properties.articles": {
+      "doc": "获取文章的详细信息：从输入的文章对象中提取指定的属性，例如标题、作者、发布日期、正文、摘要、字数、主图 URL、文章 URL 或名称。",
+      "paras": {
+         "WFContentItemPropertyName": [
+            [
+               "Title",
+               "Author",
+               "Published Date",
+               "Body",
+               "Excerpt",
+               "Number of Words",
+               "Main Image URL",
+               "URL",
+               "Name"
+            ],
+            "required",
+            "（枚举类型）要提取的文章属性，例如标题、作者、正文、发布日期等"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "输入的文章对象，可以来自上一步输出、变量或运行时的输入（外部输入/剪贴板等）"
+         ]
+      },
+      "default_output_name": "<WFContentItemPropertyName>"
+   },
+   "is.workflow.actions.measurement.create": {
+      "doc": "创建度量值：输出一个包含数值和单位的度量，可以在后续动作中用于单位转换或其他计算。",
+      "paras": {
+         "WFMeasurementUnitType": [
+            [
+               "Length",
+               "Mass",
+               "Duration",
+               "Speed",
+               "Temperature",
+               "Angle",
+               "Area",
+               "Volume",
+               "Energy",
+               "Power",
+               "Pressure",
+               "Frequency",
+               "Information Storage",
+               "Illuminance",
+               "Fuel Efficiency",
+               "Electric Current",
+               "Electric Potential Difference",
+               "Electric Resistance",
+               "Electric Charge",
+               "Concentration Mass",
+               "Dispersion"
+            ],
+            "optional",
+            "（枚举类型）度量的大类，默认“长度”，从提供的list中选择"
+         ],
+         "WFMeasurementUnit": [
+            [
+               {
+                  "Value": {
+                     "Magnitude": [
+                        "raw_int",
+                        "raw_float",
+                        "cite_output",
+                        "cite_var",
+                        "default"
+                     ],
+                     "Unit": [
+                        "raw_str"
+                     ]
+                  },
+                  "WFSerializationType": "WFQuantityFieldValue"
+               }
+            ],
+            "required",
+            "度量值，由数值和单位组合而成，数值部分可以是固定值、变量或运行时输入（ask 等），单位部分为固定字符串（例如：Length → [m, km, cm, mm, in, ft, yd, mi]; Mass → [g, kg, mg, lb, oz, st]; Duration → [s, min, h, d]; Speed → [m/s, km/h, mph, kn]; Temperature → [C, F, K]; Angle → [deg, rad, grad]; Area → [m², km², cm², mm², ft², yd², acre, ha]; Volume → [L, mL, m³, cm³, gal, qt, pt, cup, floz]; Energy → [J, kJ, cal, kcal, Wh, kWh]; Power → [W, kW, MW, hp]; Pressure → [Pa, kPa, bar, atm, mmHg]; Frequency → [Hz, kHz, MHz, GHz]; Information Storage → [B, kB, MB, GB, TB]; Illuminance → [lx, clx, mlx]; Fuel Efficiency → [km/L, L/100km, mpg, mpg(Imp)]; Electric Current → [A, mA, kA]; Electric Potential Difference → [V, mV, kV]; Electric Resistance → [Ω, kΩ, MΩ]; Electric Charge → [C, mC, kC, Ah, mAh]; Concentration Mass → [g/L, mg/mL, mg/L, µg/m³]; Dispersion → [ppm, ppb, ppt]）"
+         ]
+      },
+      "default_output_name": "WFMeasurementUnitType"
+   },
+   "is.workflow.actions.image.combine": {
+      "doc": "拼接图像：将输入的多张图像按照指定方式（横向、纵向或网格）合并到一起，可以设定图像间的透明间距像素。",
+      "paras": {
+         "WFImageCombineMode": [
+            [
+               "Horizontally",
+               "Vertically",
+               "In a Grid"
+            ],
+            "optional",
+            "（枚举类型）拼接图像的方式，默认为 Horizontally"
+         ],
+         "WFImageCombineSpacing": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_var",
+               "cite_output"
+            ],
+            "optional",
+            "两张图像之间的透明间距，单位为像素，默认 0"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要拼接的图像，可以来自前一步输出、变量，或运行时的输入（外部输入/剪贴板/ask 等）"
+         ]
+      },
+      "default_output_name": "Combined Image"
+   },
+   "is.workflow.actions.filter.reminders": {
+      "doc": "查找提醒事项：根据指定的筛选条件，从提醒事项列表中查找匹配的提醒，可以排序，并可限制返回数量。",
+      "paras": {
+         "WFContentItemFilter": [
+            [
+               "filter_dict"
+            ],
+            "required",
+            "筛选条件，可组合多个条件，支持文本、日期、布尔、枚举等值"
+         ],
+         "WFContentItemInputParameter": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "输入的提醒来源，如果省略默认从提醒库中查找（一般省略）"
+         ],
+         "WFContentItemSortProperty": [
+            [
+               "Title",
+               "Due Date",
+               "Creation Date",
+               "Modification Date",
+               "Completion Date",
+               "List",
+               "Priority",
+               "Random",
+               "File Extension",
+               "File Path",
+               "Last Modified Date",
+               "Name"
+            ],
+            "optional",
+            "（枚举类型）排序字段"
+         ],
+         "WFContentItemSortOrder": [
+            [
+               "Oldest First",
+               "Latest First",
+               "A to Z",
+               "Z to A",
+               "Ascending",
+               "Descending"
+            ],
+            "optional",
+            "（枚举类型）排序方向"
+         ],
+         "WFContentItemLimitEnabled": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否启用结果数量限制，默认 false"
+         ],
+         "WFContentItemLimitNumber": [
+            [
+               "raw_int",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "返回的最大提醒数，仅在启用限制时有效"
+         ]
+      },
+      "default_output_name": "Reminders"
+   },
+   "is.workflow.actions.overlayimageonimage": {
+      "doc": "叠放图像：将一张图像覆盖在另一张背景图像上。可通过图像编辑器手动调整，也可以关闭编辑器手动指定位置、大小、旋转和透明度。",
+      "paras": {
+         "WFImage": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "叠加到背景上的图像，可以是上一步结果、变量或者运行时输入（外部输入/剪贴板/ask 等）"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "背景图像，可以是上一步输出、变量或运行时输入"
+         ],
+         "WFShouldShowImageEditor": [
+            [
+               true,
+               false
+            ],
+            "optional",
+            "是否显示图像编辑器，true 表示手动操作，false 表示由以下参数控制，默认 true"
+         ],
+         "WFImagePosition": [
+            [
+               "Center",
+               "Top Left",
+               "Top Right",
+               "Bottom Left",
+               "Bottom Right",
+               "Custom"
+            ],
+            "optional",
+            "（枚举类型）叠加图像的位置，仅在不显示编辑器时生效，Custom 时需指定坐标"
+         ],
+         "WFImageX": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "叠加图像的自定义 X 坐标（像素），仅在不显示编辑器且位置为 Custom 时有效"
+         ],
+         "WFImageY": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "叠加图像的自定义 Y 坐标（像素），仅在不显示编辑器且位置为 Custom 时有效"
+         ],
+         "WFImageWidth": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "叠加图像的宽度（像素），仅在不显示编辑器时有效"
+         ],
+         "WFImageHeight": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "叠加图像的高度（像素），仅在不显示编辑器时有效"
+         ],
+         "WFRotation": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "叠加图像的旋转角度（度），仅在不显示编辑器时有效，默认 0"
+         ],
+         "WFOverlayImageOpacity": [
+            [
+               "raw_int",
+               "raw_float",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "叠加图像的不透明度，0~100%，仅在不显示编辑器时有效，默认 100"
+         ]
+      },
+      "default_output_name": "Overlaid Image"
+   },
+   "is.workflow.actions.weather.currentconditions": {
+      "doc": "获取当前天气：在指定位置获取实时天气情况，可以使用当前位置，也可以提供自定义经纬度位置。",
+      "paras": {
+         "WFWeatherCustomLocation": [
+            [
+               "location_dict",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "获取天气的位置，可使用当前位置（isCurrentLocation=true）、提供具体坐标，或引用输出/变量/运行时输入"
+         ]
+      },
+      "default_output_name": "Weather Conditions"
+   },
+   "is.workflow.actions.properties.contacts": {
+      "doc": "获取联系人详细信息：从联系人对象中提取指定的属性，例如电话号码、邮箱、住址、生日、公司等。",
+      "paras": {
+         "WFContentItemPropertyName": [
+            [
+               "First Name",
+               "Middle Name",
+               "Last Name",
+               "Phone Numbers",
+               "Email Addresses",
+               "Street Addresses",
+               "URLs",
+               "Birthday",
+               "Contact Photo",
+               "Prefix",
+               "Suffix",
+               "Nickname",
+               "Phonetic First Name",
+               "Phonetic Middle Name",
+               "Phonetic Last Name",
+               "Company",
+               "Job Title",
+               "Department",
+               "Notes",
+               "File Size",
+               "File Extension",
+               "Creation Date",
+               "File Path",
+               "Last Modified Date",
+               "Name"
+            ],
+            "required",
+            "（枚举类型）要提取的联系人属性，例如电话号码、邮箱、生日等"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "联系人对象，可以来自上一步输出、变量，或运行时输入（外部输入/ask/剪贴板）"
+         ]
+      },
+      "default_output_name": "Details of Contacts"
+   },
+   "is.workflow.actions.makezip": {
+      "doc": "制作归档：将输入的文件打包成压缩归档，支持 zip、tar.gz、tar.bz2、tar.xz、tar、gzip、cpio、iso 等格式，可选自定义归档文件名。",
+      "paras": {
+         "WFZIPName": [
+            [
+               "raw_text",
+               "cite_output_as_str",
+               "cite_var_as_str",
+               "cite_var_and_output_in_str",
+               "default"
+            ],
+            "optional",
+            "归档文件名，可以是固定文本、变量/输出引用，或运行时输入（ask），不填时系统会自动生成"
+         ],
+         "WFArchiveFormat": [
+            [
+               "zip",
+               "tar.gz",
+               "tar.bz2",
+               "tar.xz",
+               "tar",
+               "gz",
+               "cpio",
+               "iso"
+            ],
+            "required",
+            "（枚举类型）归档压缩格式"
+         ],
+         "WFInput": [
+            [
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "required",
+            "要压缩的文件，可以来自上一步的输出、变量或运行时输入（外部输入/剪贴板/ask）"
+         ]
+      },
+      "default_output_name": "Archive"
+   },
+   "is.workflow.actions.contacts": {
+      "doc": "联系人：将指定的联系人对象传递到后续动作中，可以选择联系人，或在运行时询问/引用变量。",
+      "paras": {
+         "WFContact": [
+            [
+               "contact_dict",
+               "cite_output",
+               "cite_var",
+               "default"
+            ],
+            "optional",
+            "要传递的联系人，可以直接提供电话号码/邮箱/联系人信息，也可以使用变量、上一步输出或运行时输入（ask/外部输入）"
+         ]
+      },
+      "default_output_name": "Contacts"
+   }
+}

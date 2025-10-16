@@ -35,7 +35,23 @@ def set_last_workflow(filename):
 
 @app.route('/')  
 def index():  
-    return render_template('index.html')  
+    return render_template('index.html')
+
+# 添加actions文件夹的静态文件路由
+@app.route('/actions/<path:filename>')
+def serve_actions(filename):
+    """提供actions文件夹下的JSON配置文件"""
+    try:
+        filepath = os.path.join('actions', filename)
+        if not os.path.exists(filepath):
+            return jsonify({"error": f"文件未找到: {filename}"}), 404
+        
+        with open(filepath, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return jsonify(data)
+    except Exception as e:
+        logging.error(f"读取actions文件出错: {e}")
+        return jsonify({"error": str(e)}), 500
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)

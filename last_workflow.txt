@@ -1,1 +1,1 @@
-blank_workflow.json
+photo_exif.json

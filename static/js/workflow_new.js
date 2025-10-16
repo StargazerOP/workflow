@@ -234,6 +234,20 @@ async function initializeEditor() {
         }
         // --- 新增结束 ---
 
+        // --- 初始化属性渲染器 ---
+        try {
+            if (window.PropertyRenderer) {
+                console.log("开始初始化属性渲染器...");
+                await window.PropertyRenderer.init();
+                console.log("属性渲染器初始化完成");
+            } else {
+                console.warn('PropertyRenderer未加载');
+            }
+        } catch (error) {
+            console.error('初始化属性渲染器时出错:', error);
+        }
+        // --- 初始化属性渲染器结束 ---
+
         // 获取下拉框元素
         const selector = document.getElementById('workflow-selector');
         selector.innerHTML = ''; // 清空旧选项
@@ -526,6 +540,10 @@ function buildNodeMap() {
             }
         }
     });
+
+    // 同步到全局，供PropertyRenderer使用
+    window.nodeMap = nodeMap;
+    window.workflowData = workflowData;
 
     console.log("节点映射构建完成，节点总数:", Object.keys(nodeMap).length);
 }
@@ -1926,7 +1944,34 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             
             // 为每个输出变量添加徽章
             outputVars.forEach(outputVar => {
-                badges.push('输出: ' + outputVar);
+                // 尝试从action定义获取default_output_name
+                let displayName = outputVar;
+                const actionId = d.tool?.name;
+                if (actionId && window.PropertyRenderer) {
+                    const actionDef = window.PropertyRenderer.getActionDefinition(actionId);
+                    if (actionDef && actionDef.default_output_name) {
+                        let defaultName = actionDef.default_output_name;
+                        
+                        // 如果包含变量占位符（如 <WFVariableName>），替换为实际参数值
+                        if (defaultName.includes('<') && defaultName.includes('>')) {
+                            const placeholderMatch = defaultName.match(/<(.+?)>/);
+                            if (placeholderMatch) {
+                                const paramName = placeholderMatch[1];
+                                const paramValue = d.tool.params?.[paramName];
+                                if (paramValue) {
+                                    defaultName = paramValue;
+                                }
+                            }
+                        }
+                        
+                        // 只有当default_output_name不为空时才替换
+                        if (defaultName && defaultName.trim() !== '') {
+                            displayName = defaultName;
+                        }
+                    }
+                }
+                
+                badges.push('输出: ' + displayName);
             });
         }
 
@@ -2921,8 +2966,24 @@ function showNodeDetails(nodeId) {
             uuidElement.textContent = uuidValue || node.uuid || node.id || nodeId;
         }
         
-        // 添加过滤后的参数
-        if (Object.keys(filteredParams).length > 0) {
+        // --- 尝试使用PropertyRenderer渲染增强的属性视图 ---
+        let useEnhancedView = false;
+        if (window.PropertyRenderer && typeof window.PropertyRenderer.renderEnhancedProperties === 'function') {
+            try {
+                console.log('[WorkflowEditor] 尝试使用增强属性渲染器...');
+                useEnhancedView = window.PropertyRenderer.renderEnhancedProperties(nodeId, node, paramsElement);
+                if (useEnhancedView) {
+                    console.log('[WorkflowEditor] 使用增强属性渲染成功');
+                }
+            } catch (error) {
+                console.error('[WorkflowEditor] 增强属性渲染失败，回退到默认渲染:', error);
+                useEnhancedView = false;
+            }
+        }
+        
+        // --- 如果增强渲染失败或未启用，使用原来的渲染方式 ---
+        if (!useEnhancedView && Object.keys(filteredParams).length > 0) {
+            console.log('[WorkflowEditor] 使用默认属性渲染');
             addParamGroup(paramsElement, '工具参数', filteredParams, nodeId);
         }
     }
@@ -2954,7 +3015,35 @@ function showNodeDetails(nodeId) {
             
             const value = document.createElement('div');
             value.className = 'detail-output-value';
-            value.textContent = varName;
+            
+            // 尝试从action定义获取default_output_name
+            let displayName = varName;
+            const actionId = node.tool?.name;
+            if (actionId && window.PropertyRenderer) {
+                const actionDef = window.PropertyRenderer.getActionDefinition(actionId);
+                if (actionDef && actionDef.default_output_name) {
+                    let defaultName = actionDef.default_output_name;
+                    
+                    // 如果包含变量占位符（如 <WFVariableName>），替换为实际参数值
+                    if (defaultName.includes('<') && defaultName.includes('>')) {
+                        const placeholderMatch = defaultName.match(/<(.+?)>/);
+                        if (placeholderMatch) {
+                            const paramName = placeholderMatch[1];
+                            const paramValue = node.tool.params?.[paramName];
+                            if (paramValue) {
+                                defaultName = paramValue;
+                            }
+                        }
+                    }
+                    
+                    // 只有当default_output_name不为空时才替换
+                    if (defaultName && defaultName.trim() !== '') {
+                        displayName = defaultName;
+                    }
+                }
+            }
+            
+            value.textContent = displayName;
             
             outputItem.appendChild(label);
             outputItem.appendChild(value);
@@ -2968,6 +3057,12 @@ function showNodeDetails(nodeId) {
     
     // 显示详情面板
     detailPanel.classList.remove('hidden');
+    
+    // 滚动到顶部
+    const detailScroll = detailPanel.querySelector('.detail-scroll');
+    if (detailScroll) {
+        detailScroll.scrollTop = 0;
+    }
     
     // 突出显示当前节点
     highlightNode(nodeId);
