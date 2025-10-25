@@ -149,23 +149,34 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
     node_id_counter = 2
     output_uuid_to_var = {}
 
-    # --- 第一遍：创建所有节点，包括控制流的开始、Else和结束节点 ---
+    # --- 第一遍：创建所有节点，并处理控制流 ---
     for i, action in enumerate(actions):
         params = action.get("WFWorkflowActionParameters", {})
         action_id = action.get("WFWorkflowActionIdentifier", "unknown")
+        mode = params.get("WFControlFlowMode")
+        group_id = params.get("GroupingIdentifier")
+
+        # 优化：如果遇到 'Else' (mode=1)，不创建独立节点，而是将其信息附加到对应的 'If' (mode=0) 节点上
+        if action_id == "is.workflow.actions.conditional" and mode == 1:
+            if group_id and group_id in group_id_context:
+                start_node_id = group_id_context[group_id].get('start_node_id')
+                if start_node_id and start_node_id in nodes:
+                    # 将 else 的参数保存到 condition 节点中，用于后续保存操作
+                    nodes[start_node_id]['tool']['else_params'] = params.copy()
+                # 记录 else 动作的索引，用于连接逻辑
+                group_id_context[group_id]['else_action_index'] = i
+            continue  # 跳过为此 'Else' 操作创建节点
+
         node_id = f"node_{node_id_counter}"
         action_index_to_node_id[i] = node_id
         node_id_counter += 1
 
         node_type = 'task'
         name = params.get("WFComment", action_id.split('.')[-1])
-        
-        mode = params.get("WFControlFlowMode")
-        group_id = params.get("GroupingIdentifier")
 
         if action_id == "is.workflow.actions.conditional":
             if mode == 0: node_type = 'condition'
-            elif mode == 1: node_type = 'condition_else'; name = '否则'
+            # mode == 1 已在上面处理
             elif mode == 2: node_type = 'condition_end'; name = '如果结束'
         elif action_id.startswith("is.workflow.actions.repeat"):
             if mode == 0: node_type = 'loop'
@@ -193,8 +204,7 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
             if mode == 0:
                 group_id_context[group_id]['start_node_id'] = node_id
                 group_id_context[group_id]['start_index'] = i
-            elif mode == 1:
-                group_id_context[group_id]['else_node_id'] = node_id
+            # mode == 1 的 'else_node_id' 不再需要
             elif mode == 2:
                 group_id_context[group_id]['end_node_id'] = node_id
 
@@ -247,8 +257,8 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
 
     for gid, context in group_id_context.items():
         start_node_id = context.get('start_node_id')
-        else_node_id = context.get('else_node_id')
         end_node_id = context.get('end_node_id')
+        else_action_index = context.get('else_action_index') # 新增：获取 else 的索引
 
         if not start_node_id or not end_node_id:
             continue
@@ -268,48 +278,47 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
             end_node_index_in_actions = list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(end_node_id)]
             end_index_pos = sorted_indices.index(end_node_index_in_actions)
 
-            # --- True Branch Logic ---
+            # --- True Branch Logic (Optimized) ---
             true_branch_start_pos = start_index_pos + 1
             
-            # The end of the true branch is either the else node or the end node
+            # true 分支的结束边界是 else 动作的位置，或者 end 节点的位置
             true_branch_end_boundary_pos = end_index_pos
-            if else_node_id:
-                else_index_in_actions = list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(else_node_id)]
-                true_branch_end_boundary_pos = sorted_indices.index(else_index_in_actions)
-            
+            if else_action_index:
+                # 找到第一个在 else_action_index 之后的节点位置，作为 true 分支的结束边界
+                pos = end_index_pos
+                for i, action_idx in enumerate(sorted_indices):
+                    if action_idx > else_action_index:
+                        pos = i
+                        break
+                true_branch_end_boundary_pos = pos
+
             if true_branch_start_pos < true_branch_end_boundary_pos:
-                # If there are actions in the true branch
                 start_node['true_branch'] = action_index_to_node_id[sorted_indices[true_branch_start_pos]]
-                # Find the last node in the true branch
                 true_leaf_node_id = action_index_to_node_id[sorted_indices[true_branch_end_boundary_pos - 1]]
-                # The last node of the true branch must jump to the end node
                 nodes[true_leaf_node_id]['next'] = end_node_id
             else:
-                # If the true branch is empty, it goes directly to the end node
                 start_node['true_branch'] = end_node_id
 
-            # --- False Branch Logic ---
-            if else_node_id:
-                # The condition's false path goes to the "else" block
-                start_node['false_branch'] = else_node_id
+            # --- False Branch Logic (Optimized) ---
+            if else_action_index:
+                # false 分支从 else 动作之后开始
+                false_branch_start_pos = -1
+                for i, action_idx in enumerate(sorted_indices):
+                    if action_idx > else_action_index:
+                        false_branch_start_pos = i
+                        break
                 
-                else_index_in_actions = list(action_index_to_node_id.keys())[list(action_index_to_node_id.values()).index(else_node_id)]
-                else_index_pos = sorted_indices.index(else_index_in_actions)
-                
-                false_branch_start_pos = else_index_pos + 1
-                
-                if false_branch_start_pos < end_index_pos:
-                    # If there are actions in the false branch
-                    # The "else" node goes to the first action of the false branch
-                    nodes[else_node_id]['next'] = action_index_to_node_id[sorted_indices[false_branch_start_pos]]
-                    # The last node of the false branch goes to the end node
+                if false_branch_start_pos != -1 and false_branch_start_pos < end_index_pos:
+                    # 如果 false 分支有内容，连接到第一个动作
+                    start_node['false_branch'] = action_index_to_node_id[sorted_indices[false_branch_start_pos]]
+                    # false 分支的最后一个节点连接到 end 节点
                     false_leaf_node_id = action_index_to_node_id[sorted_indices[end_index_pos - 1]]
                     nodes[false_leaf_node_id]['next'] = end_node_id
                 else:
-                    # If the false branch is empty, the "else" node goes directly to the end node
-                    nodes[else_node_id]['next'] = end_node_id
+                    # 如果 false 分支为空，直接连接到 end 节点
+                    start_node['false_branch'] = end_node_id
             else:
-                # No "else" block, so the false path goes directly to the end node
+                # 没有 else 块，false 分支直接到 end 节点
                 start_node['false_branch'] = end_node_id
 
         elif start_node['type'] == 'loop':
@@ -430,15 +439,21 @@ def _build_actions_recursive(current_node_id, nodes, node_id_to_uuid, output_var
         actions.append({"WFWorkflowActionIdentifier": node.get('tool', {}).get('name'), "WFWorkflowActionParameters": start_params})
 
         if node_type == 'condition':
-            actions.extend(_build_actions_recursive(node.get('true_branch'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=else_node_id or end_node_id))
-            if else_node_id:
-                visited.add(else_node_id)
-                else_node = nodes[else_node_id]
-                else_params = else_node.get('tool', {}).get('params', {})
+            # 递归构建 true 分支的 actions
+            actions.extend(_build_actions_recursive(node.get('true_branch'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
+            
+            # 检查是否存在 else 分支（通过检查 false_branch 是否直接指向 end_node）
+            false_branch_start_node_id = node.get('false_branch')
+            if false_branch_start_node_id and false_branch_start_node_id != end_node_id:
+                # 如果存在 else 分支，则创建并添加 Else action
+                else_params = node.get('tool', {}).get('else_params', {}) # 从 condition 节点获取保存的 else 参数
                 else_params['GroupingIdentifier'] = group_id
                 else_params['WFControlFlowMode'] = 1
-                actions.append({"WFWorkflowActionIdentifier": else_node.get('tool', {}).get('name'), "WFWorkflowActionParameters": else_params})
-                actions.extend(_build_actions_recursive(node.get('false_branch'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
+                # 'is.workflow.actions.conditional' 是固定的
+                actions.append({"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": else_params})
+                
+                # 递归构建 false 分支的 actions
+                actions.extend(_build_actions_recursive(false_branch_start_node_id, nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
         
         elif node_type == 'loop':
             actions.extend(_build_actions_recursive(node.get('next_in_loop'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
