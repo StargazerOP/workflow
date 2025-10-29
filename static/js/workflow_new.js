@@ -856,6 +856,12 @@ function drawWorkflow() {
     try {
         console.log("开始绘制工作流");
         
+        // 检查d3是否已加载
+        if (typeof d3 === 'undefined') {
+            console.error("d3未加载，请刷新页面");
+            return;
+        }
+        
         // 获取SVG元素
         svg = d3.select('#workflow-canvas');
         if (svg.empty()) {
@@ -1423,14 +1429,12 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                 // 获取其他动态参数
                 const otherParams = priorityParams.filter(p => p.key !== 'WFInput');
                 
-                // INPUT行显示逻辑：有内容时显示，或没有其他动态参数时也显示
-                const shouldShowInputRow = hasWFInputContent || otherParams.length === 0;
+                // INPUT行显示逻辑：只要存在WFInput就显示
+                const shouldShowInputRow = !!wfInputParam;
                 
                 priorityParams.forEach((param, index) => {
-                    // 如果是WFInput且不应该显示，则跳过
-                    if (param.key === 'WFInput' && !shouldShowInputRow) {
-                        return;
-                    }
+                    // 如果是WFInput且不应该显示，则跳过（但现在只要有WFInput就显示）
+                    if (param.key === 'WFInput' && !shouldShowInputRow) return;
                     
                     const paramsRow = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
                     paramsRow.setAttribute('class', 'node-params-row');
@@ -1583,17 +1587,19 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         const params = d.tool.params;
         const result = [];
 
-        // 始终显示INPUT框，无论是否有WFInput
-        result.push({
-            key: 'WFInput',
-            value: params.WFInput || null,
-            type: 'wfinput'
-        });
+        // 只有当WFInput存在时才显示INPUT框
+        if (params.WFInput) {
+            result.push({
+                key: 'WFInput',
+                value: params.WFInput,
+                type: 'wfinput'
+            });
+        }
 
         // 查找其他优先级参数（支持更多键，且可嵌套）
         const otherPriorityKeys = [
             'WFControlFlowMode', 'WFCondition', 'url', 'WFURL', 'condition', 'max_threads', 'format',
-            'WFMatchTextPattern', 'WFVariableName', 'WFSerializationType', 'process_type', 'description', 'data'
+            'WFMatchTextPattern', 'WFVariableName', 'process_type', 'description', 'data'
         ];
         const otherParam = findNestedParam(params, otherPriorityKeys);
         
@@ -1639,6 +1645,139 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         }
 
         return null;
+    }
+
+    /**
+     * 检测 WFInput 参数的类型
+     * @param {any} paramValue - 参数值
+     * @returns {string} 参数类型
+     */
+    function detectWFInputType(paramValue) {
+        console.log('[detectWFInputType] 输入值:', paramValue);
+        
+        if (!paramValue || typeof paramValue !== 'object') {
+            console.log('[detectWFInputType] 返回: default (非对象)');
+            return 'default';
+        }
+        
+        // 检测是否有Value对象且包含引用特征
+        if (paramValue.Value && typeof paramValue.Value === 'object') {
+            console.log('[detectWFInputType] 检查Value对象:', paramValue.Value);
+            // ActionOutput引用
+            if (paramValue.Value.Type === 'ActionOutput' && paramValue.Value.OutputUUID) {
+                console.log('[detectWFInputType] 返回: cite_output (ActionOutput)');
+                return 'cite_output';
+            }
+            // Variable引用
+            if (paramValue.Value.Type === 'Variable' && paramValue.Value.VariableName) {
+                console.log('[detectWFInputType] 返回: cite_var (Variable)');
+                return 'cite_var';
+            }
+            // 如果Value对象存在但不包含引用特征，说明是default类型
+            console.log('[detectWFInputType] 返回: default (Value对象无引用特征)');
+            return 'default';
+        }
+        
+        // 检测是否有WFSerializationType字段（只有在没有Value对象时才检查）
+        if (paramValue.WFSerializationType) {
+            console.log('[detectWFInputType] 检查WFSerializationType:', paramValue.WFSerializationType);
+            if (paramValue.WFSerializationType === 'WFTextTokenAttachment') {
+                console.log('[detectWFInputType] 返回: cite_output (WFTextTokenAttachment)');
+                return 'cite_output';
+            }
+            console.log('[detectWFInputType] 返回: cite_var (其他WFSerializationType)');
+            return 'cite_var';
+        }
+        
+        console.log('[detectWFInputType] 返回: default (默认)');
+        return 'default';
+    }
+
+    /**
+     * 获取 WFInput 卡片显示的值（保持原始格式）
+     * @param {any} paramValue - 参数值
+     * @param {string} type - 参数类型
+     * @returns {string} 显示的值
+     */
+    function getWFInputCardValue(paramValue, type) {
+        console.log('[getWFInputCardValue] 输入:', {paramValue, type});
+        
+        if (type === 'cite_output') {
+            // 输出引用：只显示 OutputName，不显示节点名称
+            if (paramValue && paramValue.Value && paramValue.Value.OutputName) {
+                console.log('[getWFInputCardValue] cite_output 返回:', paramValue.Value.OutputName);
+                return paramValue.Value.OutputName;
+            }
+            console.log('[getWFInputCardValue] cite_output 返回: select output...');
+            return 'select output...';
+        } else if (type === 'cite_var') {
+            // 变量引用：显示 VariableName
+            if (paramValue && paramValue.Value && paramValue.Value.VariableName) {
+                console.log('[getWFInputCardValue] cite_var 返回:', paramValue.Value.VariableName);
+                return paramValue.Value.VariableName;
+            }
+            console.log('[getWFInputCardValue] cite_var 返回: variable name');
+            return 'variable name';
+        } else {
+            // 默认值：显示原始值
+            console.log('[getWFInputCardValue] 处理 default 类型');
+            if (typeof paramValue === 'string' || typeof paramValue === 'number') {
+                console.log('[getWFInputCardValue] default 返回 (原始值):', String(paramValue));
+                return String(paramValue);
+            }
+            // 处理对象类型的默认值
+            if (paramValue && typeof paramValue === 'object') {
+                console.log('[getWFInputCardValue] 检查 Value 对象:', paramValue.Value);
+                // 尝试从常见字段提取值
+                if (paramValue.Value && typeof paramValue.Value === 'string') {
+                    console.log('[getWFInputCardValue] default 返回 (Value.string):', paramValue.Value);
+                    return paramValue.Value;
+                }
+                // 检查 Value 对象中的其他字段
+                if (paramValue.Value && typeof paramValue.Value === 'object') {
+                    console.log('[getWFInputCardValue] 检查 Value 对象的所有字段:', Object.keys(paramValue.Value));
+                    
+                    // 优先检查是否有 attachmentsByRange 字段（剪切板类型）
+                    if (paramValue.Value.attachmentsByRange) {
+                        console.log('[getWFInputCardValue] 检测到 attachmentsByRange:', paramValue.Value.attachmentsByRange);
+                        // 尝试从 attachmentsByRange 中提取 Type
+                        const attachments = paramValue.Value.attachmentsByRange;
+                        for (const key in attachments) {
+                            console.log('[getWFInputCardValue] 检查 attachmentsByRange[' + key + ']:', attachments[key]);
+                            if (attachments[key] && attachments[key].Type) {
+                                console.log('[getWFInputCardValue] 剪切板类型:', attachments[key].Type);
+                                return attachments[key].Type;
+                            }
+                        }
+                        return '剪切板';
+                    }
+                    
+                    // 检查其他可能的字段（排除特殊字符）
+                    for (const key in paramValue.Value) {
+                        if (typeof paramValue.Value[key] === 'string' && paramValue.Value[key].length > 0 && paramValue.Value[key] !== '￼') {
+                            console.log('[getWFInputCardValue] default 返回 (Value.' + key + '):', paramValue.Value[key]);
+                            return paramValue.Value[key];
+                        }
+                    }
+                }
+                
+                // 检查其他常见字段
+                if (paramValue.string && typeof paramValue.string === 'string') {
+                    console.log('[getWFInputCardValue] default 返回 (string):', paramValue.string);
+                    return paramValue.string;
+                }
+                if (paramValue.text && typeof paramValue.text === 'string') {
+                    console.log('[getWFInputCardValue] default 返回 (text):', paramValue.text);
+                    return paramValue.text;
+                }
+                if (paramValue.WFURLString && typeof paramValue.WFURLString === 'string') {
+                    console.log('[getWFInputCardValue] default 返回 (WFURLString):', paramValue.WFURLString);
+                    return paramValue.WFURLString;
+                }
+            }
+            console.log('[getWFInputCardValue] default 返回: default value');
+            return 'default value';
+        }
     }
 
     /**
@@ -1755,130 +1894,35 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         // 处理所有参数（包括WFInput和其他优先级参数）
         const paramInfo = extractParamInfo(param.value);
         
-        if (paramInfo.type && paramInfo.value) {
+        // 对于 WFInput 参数，总是显示，不管 paramInfo 是否为空
+        if (param.key === 'WFInput') {
+            // 获取与详情面板一致的类型和值
+            const cardType = detectWFInputType(param.value);
+            const cardValue = getWFInputCardValue(param.value, cardType);
+            
+            // 显示类型徽章（保持原有的蓝色圆角背景样式）
+            const typeBadge = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+            typeBadge.setAttribute('class', 'node-param-type-badge');
+            typeBadge.textContent = cardType; // 直接显示原始类型，如 cite_output
+            pill.appendChild(typeBadge);
+            
+            // 显示值
+            const valueDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
+            valueDisplay.setAttribute('class', 'node-param-value-display');
+            valueDisplay.textContent = cardValue;
+            pill.appendChild(valueDisplay);
+        } else if (paramInfo.type && paramInfo.value) {
+            // 其他参数保持原有显示方式
             // 显示类型徽章
             const typeBadge = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
             typeBadge.setAttribute('class', 'node-param-type-badge');
             typeBadge.textContent = paramInfo.type;
             pill.appendChild(typeBadge);
 
-            // 显示值/选择器
-            if (param.key === 'WFInput') {
-                // 使用全局 uuid->OutputName 映射构建下拉选项
-                const select = document.createElementNS('http://www.w3.org/1999/xhtml', 'select');
-                select.setAttribute('class', 'node-param-select');
-                // 允许卡片直接修改 INPUT 来源
-                select.style.cursor = 'pointer';
-                
-                // 占位项（不可选）
-                const placeholder = document.createElementNS('http://www.w3.org/1999/xhtml', 'option');
-                placeholder.value = '';
-                placeholder.textContent = '选择来源(OUTPUTNAME)';
-                placeholder.disabled = true;
-                placeholder.style.color = '#999';
-                select.appendChild(placeholder);
-                
-                // 构建选项列表（优先使用 uuidOutputNameMap，若不足则从各节点的 WFInput 中补齐）
-                const optsMap = new Map();
-                if (uuidOutputNameMap) {
-                    Object.entries(uuidOutputNameMap).forEach(([uuid, name]) => {
-                        if (uuid && name && !optsMap.has(uuid)) optsMap.set(uuid, name);
-                    });
-                }
-                // 从所有节点中寻找 WFInput 的 Value.OutputUUID 与 OutputName 作为补充
-                try {
-                    Object.values(workflowData.nodes || {}).forEach(n => {
-                        const v = n && n.tool && n.tool.params && n.tool.params.WFInput && n.tool.params.WFInput.Value;
-                        const u = v && (v.OutputUUID || v.VariableUUID || v.VariableName);
-                        const name = v && v.OutputName;
-                        if (u && name && !optsMap.has(u)) optsMap.set(u, name);
-                    });
-                } catch {}
-                const opts = Array.from(optsMap.entries()).map(([uuid, name]) => ({ uuid, name }));
-                opts.forEach(opt => {
-                    const o = document.createElementNS('http://www.w3.org/1999/xhtml', 'option');
-                    o.value = opt.uuid;
-                    o.textContent = opt.name;
-                    o.setAttribute('data-output-name', opt.name);
-                    select.appendChild(o);
-                });
-                
-                // 设置当前选择（根据当前引用的 UUID）
-                const currentUuid = findReferenceValue(param.value);
-                if (currentUuid) {
-                    select.value = currentUuid;
-                } else {
-                    // 没有当前引用时，让占位项显示为当前项但不可选
-                    placeholder.selected = true;
-                }
-                
-                // 变更时联动：仅更新 WFInput.Value.OutputUUID 与 OutputName，保留 WFInput 其他属性
-                select.addEventListener('change', function() {
-                    const selectedUuid = this.value;
-                    const selectedName = this.selectedOptions && this.selectedOptions[0] 
-                        ? this.selectedOptions[0].getAttribute('data-output-name')
-                        : '';
-                    if (!selectedUuid) return;
-                    
-                    try {
-                        // 更新内存中的节点与源数据（仅局部字段）
-                        const updateWFInputValue = (wfinputObj) => {
-                            if (!wfinputObj || typeof wfinputObj !== 'object') return;
-                            if (!wfinputObj.Value || typeof wfinputObj.Value !== 'object') wfinputObj.Value = {};
-                            if (!wfinputObj.Value.Type) wfinputObj.Value.Type = 'ActionOutput';
-                            wfinputObj.Value.OutputUUID = selectedUuid;
-                            wfinputObj.Value.OutputName = selectedName;
-                        };
-                        if (nodeData && nodeData.tool && nodeData.tool.params) {
-                            nodeData.tool.params.WFInput = nodeData.tool.params.WFInput || {};
-                            updateWFInputValue(nodeData.tool.params.WFInput);
-                        }
-                        if (workflowData && workflowData.nodes && workflowData.nodes[nodeData.id]) {
-                            const wfNode = workflowData.nodes[nodeData.id];
-                            if (wfNode.tool && wfNode.tool.params) {
-                                wfNode.tool.params.WFInput = wfNode.tool.params.WFInput || {};
-                                updateWFInputValue(wfNode.tool.params.WFInput);
-                            }
-                        }
-                        
-                        // 推入历史并局部重绘
-                        if (window.HistoryManager) {
-                            window.HistoryManager.push();
-                        }
-                        try { redrawNode(nodeData.id); } catch(e) {
-                            let savedTransform = null;
-                            if (svg && !svg.empty()) { try { savedTransform = d3.zoomTransform(svg.node()); } catch {}
-                            }
-                            calculateLayout();
-                            drawWorkflow();
-                            if (savedTransform && svg && !svg.empty()) {
-                                try {
-                                    const zoom = d3.zoom()
-                                        .scaleExtent([0.1, 3])
-                                        .on('zoom', function(event) { zoomGroup.attr('transform', event.transform); })
-                                        .filter(event => { return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'); });
-                                    svg.call(zoom);
-                                    svg.call(zoom.transform, savedTransform);
-                                } catch {}
-                            }
-                        }
-                    } catch (e) {
-                        console.error('更新WFInput失败:', e);
-                    }
-                });
-                pill.appendChild(select);
-            } else {
             const valueDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
             valueDisplay.setAttribute('class', 'node-param-value-display');
             valueDisplay.textContent = paramInfo.value;
             pill.appendChild(valueDisplay);
-            }
-        } else {
-            // 如果没有找到类型和值，显示空状态
-            const emptyDisplay = document.createElementNS('http://www.w3.org/1999/xhtml', 'span');
-            emptyDisplay.setAttribute('class', 'node-param-empty-display');
-            emptyDisplay.textContent = '';
-            pill.appendChild(emptyDisplay);
         }
 
         return pill;
@@ -3126,6 +3170,7 @@ function getNodeTypeDescription(type) {
 
 // 参数渲染函数 - 按照参考示例实现
 function renderParams(containerEl, paramsObj, nodeId) {
+    console.log('[renderParams] 被调用，paramsObj:', paramsObj, 'nodeId:', nodeId);
     const PLAIN_TOKENS_DEFAULT = ['WFInput', 'Value'];
     const plainTokens = new Set(PLAIN_TOKENS_DEFAULT);
     const topBlocks = new Set(Object.keys(paramsObj || {}));
@@ -3134,6 +3179,63 @@ function renderParams(containerEl, paramsObj, nodeId) {
 
     // 小工具函数
     const isPrim = v => v === null || ['string', 'number', 'boolean'].includes(typeof v);
+    
+    // 检测是否是引用对象（不应展开的对象）
+    const isReferenceObject = (v) => {
+        if (!v || typeof v !== 'object') return false;
+        
+        console.log('[isReferenceObject] 检查对象:', v);
+        
+        // 检测是否有WFSerializationType字段（最明确的标志）
+        if (v.WFSerializationType) {
+            console.log('[isReferenceObject] 检测到WFSerializationType:', v.WFSerializationType);
+            return true;
+        }
+        
+        // 检测是否有Value对象且包含引用特征
+        if (v.Value && typeof v.Value === 'object') {
+            // ActionOutput引用
+            if (v.Value.Type === 'ActionOutput' && v.Value.OutputUUID) return true;
+            // Variable引用
+            if (v.Value.Type === 'Variable' && v.Value.VariableName) return true;
+            // attachmentsByRange引用（字符串引用）
+            if (v.Value.attachmentsByRange) return true;
+            // 默认值类型引用
+            if (v.Value.string === "￼" && v.Value.attachmentsByRange) return true;
+        }
+        
+        // 检测直接的ActionOutput或Variable引用（没有Value包装）
+        if (v.Type === 'ActionOutput' && v.OutputUUID) return true;
+        if (v.Type === 'Variable' && v.VariableName) return true;
+        
+        // 检测WFInput引用（特殊处理）
+        if (v.WFInput && typeof v.WFInput === 'object') {
+            console.log('[isReferenceObject] 检测到WFInput参数:', v.WFInput);
+            // 如果WFInput有WFSerializationType，说明这是一个引用对象
+            if (v.WFInput.WFSerializationType) {
+                console.log('[isReferenceObject] WFInput有WFSerializationType:', v.WFInput.WFSerializationType);
+                return true;
+            }
+            // 如果WFInput有Value且Value有Type，说明这是一个引用对象
+            if (v.WFInput.Value && v.WFInput.Value.Type) {
+                console.log('[isReferenceObject] WFInput有Value.Type:', v.WFInput.Value.Type);
+                return true;
+            }
+        }
+        
+        // 检测其他引用类型（WFURL, text等）
+        if (v.WFURL && typeof v.WFURL === 'object' && v.WFURL.WFSerializationType) return true;
+        if (v.text && typeof v.text === 'object' && v.text.WFSerializationType) return true;
+        if (v.WFVariable && typeof v.WFVariable === 'object' && v.WFVariable.WFSerializationType) return true;
+        
+        // 检测完整的WFInput对象（包含WFSerializationType和Value）
+        if (v.WFSerializationType && v.Value && typeof v.Value === 'object') {
+            console.log('[isReferenceObject] 检测到完整WFInput对象:', v);
+            return true;
+        }
+        
+        return false;
+    };
     
     const parsePath = (path) => {
         const t = [];
@@ -3170,21 +3272,49 @@ function renderParams(containerEl, paramsObj, nodeId) {
     
     const flatten = (val, base) => {
         const rows = [];
+        
         const walk = (v, p) => {
             if (isPrim(v)) {
                 const ps = p.split('.').filter(Boolean);
                 rows.push({ path: p, parent: ps.slice(0, -1).join('.'), name: ps.at(-1) || p });
-            return;
-        }
+                return;
+            }
             if (Array.isArray(v)) {
                 for (let i = 0; i < v.length; i++) walk(v[i], p ? `${p}[${i}]` : `[${i}]`);
                 return;
             }
             if (v && typeof v === 'object') {
+                console.log('[renderParams] walk检查对象:', p, v);
+                // 如果是引用对象，作为整体处理，不展开
+                if (isReferenceObject(v)) {
+                    const ps = p.split('.').filter(Boolean);
+                    rows.push({ path: p, parent: ps.slice(0, -1).join('.'), name: ps.at(-1) || p });
+                    console.log('[renderParams] 检测到引用对象，不展开:', p, v);
+                    return;
+                }
+                
+                // 特殊处理：如果路径是WFInput或路径以.WFInput结尾，直接不展开
+                if (p === 'WFInput' || p.endsWith('.WFInput')) {
+                    const ps = p.split('.').filter(Boolean);
+                    rows.push({ path: p, parent: ps.slice(0, -1).join('.'), name: ps.at(-1) || p });
+                    console.log('[renderParams] 特殊处理WFInput，不展开:', p, v);
+                    return;
+                }
+                
+                // 普通对象，继续展开
                 for (const k in v) walk(v[k], p ? `${p}.${k}` : k);
             }
         };
+        console.log('[flatten] 调用walk，val:', val, 'base:', base);
+        
+        // 测试 isReferenceObject 函数
+        if (base && base.includes('WFInput')) {
+            console.log('[flatten] 测试WFInput对象:', val);
+            console.log('[flatten] isReferenceObject结果:', isReferenceObject(val));
+        }
+        
         walk(val, base || '');
+        console.log('[flatten] walk完成，rows:', rows);
         return rows;
     };
 
@@ -3326,7 +3456,17 @@ function renderParams(containerEl, paramsObj, nodeId) {
             const input = document.createElement('input');
             input.type = isNumeric ? 'number' : 'text';
             input.className = 'input';
-            input.value = (v == null ? '' : (isNumeric ? String(v) : v));
+            
+            // 如果值是对象，显示友好的占位符，等待property_renderer替换
+            if (v != null && typeof v === 'object') {
+                input.value = '';
+                input.placeholder = '(引用类型参数，等待增强...)';
+                input.readOnly = true;
+                input.style.cursor = 'wait';
+            } else {
+                input.value = (v == null ? '' : (isNumeric ? String(v) : v));
+            }
+            
             // 持久保存数据路径，便于保存按钮统一收集
             input.dataset.nodeId = nodeId;
             input.dataset.paramPath = r.path;
@@ -3370,6 +3510,20 @@ function renderParams(containerEl, paramsObj, nodeId) {
 
     // 构建第一跳父组（例如 WFInput）
     function buildParentGroup(rootObj, parentKey, parentVal, parentPath, topBlocks, plainTokens) {
+        // 首先检查整个parentVal是否是引用对象
+        if (isReferenceObject(parentVal)) {
+            console.log('[buildParentGroup] 整个对象是引用对象，不展开:', parentKey, parentVal);
+            // 为引用对象创建与其他参数相同的容器结构
+            const body = document.createElement('div');
+            body.className = 'group-body';
+            const rail = document.createElement('div');
+            rail.className = 'sibling-rail';
+            body.appendChild(rail);
+            // 直接附加标准行，由row()负责类名与样式
+            rail.appendChild(row(rootObj, { path: parentPath, parent: '', name: parentKey }, { nameOnly: false }, topBlocks));
+            return body;
+        }
+        
         const keys = Object.keys(parentVal || {});
         const { box, rail } = groupHeader([parentKey], keys.length, plainTokens);
         let total = 0;
@@ -3388,7 +3542,18 @@ function renderParams(containerEl, paramsObj, nodeId) {
             const v = parentVal[k];
             if (!isPrim(v)) {
                 const base = `${parentPath}.${k}`;
+                console.log('[buildParentGroup] 处理对象:', k, v, 'base:', base);
+                
+                // 检查是否是引用对象，如果是则不展开
+                if (isReferenceObject(v)) {
+                    console.log('[buildParentGroup] 检测到引用对象，不展开:', k, v);
+                    rail.appendChild(row(rootObj, { path: base, parent: parentPath, name: k }, { nameOnly: false }, topBlocks));
+                    total++;
+                    return;
+                }
+                
                 const rows = flatten(v, base);
+                console.log('[buildParentGroup] flatten返回rows:', rows);
                 if (rows.length >= 2) {
                     const { box: sub, rail: subRail } = groupHeader([k], rows.length, plainTokens);
                     // 移除双列显示，始终使用单列
@@ -3475,10 +3640,7 @@ function handleParameterChange(event) {
     
     // 更新节点数据
     updateNodeWithoutRedraw(nodeId, paramPath, newValue);
-    //等待0.01秒，以便更新节点数据
-    setTimeout(() => {
-        saveWorkflow(); // 保存工作流
-    }, 100);
+    // 移除自动保存逻辑
 }
 // 
 // 更新节点参数而不重绘
@@ -3985,6 +4147,17 @@ function setupLinkContextMenu() {
 
 // 绑定事件
 function bindEvents() {
+    // 检查d3和svg是否已加载
+    if (typeof d3 === 'undefined') {
+        console.error("d3未加载，请刷新页面");
+        return;
+    }
+    
+    if (!svg || svg.empty()) {
+        console.error("svg未初始化");
+        return;
+    }
+    
     // 保存按钮点击事件
     const saveBtn = document.getElementById('save-btn');
     if (saveBtn) {
@@ -4286,25 +4459,7 @@ function convertExternalToInternal(externalData) {
 
         let parentNodeId = null;
 
-        const input = params.WFInput;
-        if (input) {
-            let attachment = null;
-            if (input.Value?.attachmentsByRange) attachment = Object.values(input.Value.attachmentsByRange)[0];
-            else if (input.Value?.Type === 'ActionOutput') attachment = input.Value;
-            else if (input.Type === 'Variable' && input.Variable?.Value?.Type === 'ActionOutput') attachment = input.Variable.Value;
-            else if (input.Type === 'Variable') attachment = input.Variable;
-            else if (input.Value?.VariableName) attachment = input.Value;
-
-            if (attachment) {
-                if (attachment.Type === 'ActionOutput' && attachment.OutputUUID) {
-                    parentNodeId = uuidToNodeId[attachment.OutputUUID];
-                    console.log(`DEBUG: ${nodeId} 的父节点通过 UUID ${attachment.OutputUUID} 找到: ${parentNodeId}`);
-                } else if (attachment.Type === 'Variable' && attachment.VariableName) {
-                    parentNodeId = varNameToNodeId[attachment.VariableName];
-                    console.log(`DEBUG: ${nodeId} 的父节点通过变量名 ${attachment.VariableName} 找到: ${parentNodeId}`);
-                }
-            }
-        }
+        // 移除隐式引用转换逻辑
 
         if (!parentNodeId) {
             if (controlFlowStack.length > 0) {
@@ -4477,21 +4632,7 @@ function convertInternalToExternal(internalData) {
             }
         }
 
-        if (sourceNodeId && nodeIdToUuid[sourceNodeId]) {
-            action.WFWorkflowActionParameters.WFInput = {
-                "Value": {
-                    "string": "￼",
-                    "attachmentsByRange": {
-                        "{0, 1}": {
-                            "OutputUUID": nodeIdToUuid[sourceNodeId],
-                            "Type": "ActionOutput",
-                            "OutputName": "Action Output" // 简化处理
-                        }
-                    }
-                },
-                "WFSerializationType": "WFTextTokenString"
-            };
-        }
+        // 移除自动WFInput生成逻辑
 
         externalData.WFWorkflowActions.push(action);
     });

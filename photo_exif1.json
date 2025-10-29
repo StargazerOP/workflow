@@ -27,23 +27,42 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.selectphoto",
             "WFWorkflowActionParameters": {
-                "WFSelectMultiplePhotos": true,
-                "UUID": "9F781691-4A74-46B5-9AFD-7B95CE005204"
+                "UUID": "9F781691-4A74-46B5-9AFD-7B95CE005204",
+                "WFSelectMultiplePhotos": true
             }
         },
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.image.convert",
             "WFWorkflowActionParameters": {
+                "UUID": "A4EAD689-ADA0-40A4-B85F-5790A68E2D45",
                 "WFImageCompressionQuality": 0.6413333415985107,
                 "WFImageFormat": "Match Input",
                 "WFImagePreserveMetadata": false,
-                "UUID": "A4EAD689-ADA0-40A4-B85F-5790A68E2D45"
+                "WFInput": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "Type": "CurrentDate"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                }
             }
         },
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.share",
             "WFWorkflowActionParameters": {
-                "UUID": "28932DF0-01E2-4B9B-AB5F-46047F8BB018"
+                "UUID": "28932DF0-01E2-4B9B-AB5F-46047F8BB018",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "convert",
+                        "OutputUUID": "A4EAD689-ADA0-40A4-B85F-5790A68E2D45",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                }
             }
         }
     ]

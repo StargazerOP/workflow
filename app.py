@@ -152,6 +152,25 @@ def _is_duplicate_action(action, seen_actions, index, actions):
     seen_actions.add(action_uuid)
     return action_key in seen_actions
 
+def get_default_output_name(action_id):
+    """
+    获取action的默认输出名称
+    """
+    # 从action_126.json中获取默认输出名称
+    try:
+        with open('actions/action_126.json', 'r', encoding='utf-8') as f:
+            action_definitions = json.load(f)
+        
+        if action_id in action_definitions:
+            output_name = action_definitions[action_id].get('default_output_name', 'Output')
+            # 如果输出名称为空，使用通用名称
+            return output_name if output_name else 'Output'
+    except:
+        pass
+    
+    # 如果找不到定义，返回通用名称
+    return 'Output'
+
 def convert_shortcut_to_workflow(shortcut_data, filename):
     """
     将快捷指令格式转换为内部工作流格式，并将所有控制流块（包括结束块）具象化为节点。
@@ -198,7 +217,15 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
             }
         }
         
-        if params.get("UUID"):
+        # 如果没有UUID，为其分配一个UUID
+        if not params.get("UUID"):
+            import uuid as uuid_module
+            new_uuid = str(uuid_module.uuid4()).upper()
+            params["UUID"] = new_uuid
+            nodes[node_id]["tool"]["params"]["UUID"] = new_uuid
+            uuid_to_node_id[new_uuid] = node_id
+            output_uuid_to_var[new_uuid] = output_var
+        else:
             uuid_to_node_id[params.get("UUID")] = node_id
             output_uuid_to_var[params.get("UUID")] = output_var
 
@@ -212,33 +239,6 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
                 group_id_context[group_id]['else_node_id'] = node_id
             elif mode == 2:
                 group_id_context[group_id]['end_node_id'] = node_id
-
-        # # [已禁用] 处理输入引用 - 此逻辑已移至前端
-        # # 新的前端逻辑 (buildUuidToNameMap) 被设计为直接处理原始的、复杂的引用结构。
-        # # 因此，我们不再需要在后端将它们简化为变量名。
-        # # 这保留了前端UI所需的关键 'OutputName' 字段。
-        # for key in ["WFInput", "WFURL", "text"]:
-        #     if key in params and isinstance(params[key], dict):
-        #         value = params[key].get("Value", {})
-        #         # 处理直接引用
-        #         output_uuid = value.get("OutputUUID")
-        #         if output_uuid and output_uuid in uuid_to_node_id:
-        #             ref_node_id = uuid_to_node_id[output_uuid]
-        #             ref_output_var = output_uuid_to_var.get(output_uuid, f"{ref_node_id}_output")
-        #             nodes[node_id]["tool"]["params"][key] = ref_output_var
-        #         # 处理附件中的引用
-        #         if "attachmentsByRange" in value:
-        #             for k, v in value["attachmentsByRange"].items():
-        #                 output_uuid = v.get("OutputUUID")
-        #                 if output_uuid and output_uuid in uuid_to_node_id:
-        #                      ref_node_id = uuid_to_node_id[output_uuid]
-        #                      ref_output_var = output_uuid_to_var.get(output_uuid, f"{ref_node_id}_output")
-        #                      # 简化表示，直接用变量名替换
-        #                      v['Type'] = 'Variable'
-        #                      v['VariableName'] = ref_output_var
-        #                      del v['OutputUUID']
-        #                      del v['OutputName']
-
 
     # --- 第二遍：链接节点 ---
     sorted_indices = sorted(action_index_to_node_id.keys())
@@ -323,6 +323,41 @@ def convert_shortcut_to_workflow(shortcut_data, filename):
             else:
                 start_node['next_in_loop'] = end_node_id
 
+    # --- 第四遍：为隐式引用的节点添加WFInput参数 ---
+    for i in range(len(sorted_indices)):
+        current_index = sorted_indices[i]
+        current_node_id = action_index_to_node_id[current_index]
+        current_node = nodes[current_node_id]
+        
+        # 跳过第一个节点和控制流节点
+        if i == 0 or current_node['type'] in ['condition', 'condition_else', 'condition_end', 'loop', 'loop_end']:
+            continue
+        
+        # 如果没有WFInput参数，添加隐式引用
+        if "WFInput" not in current_node["tool"]["params"]:
+            # 找到前一个有效节点
+            prev_node_id = None
+            for j in range(i - 1, -1, -1):
+                prev_index = sorted_indices[j]
+                prev_node_id = action_index_to_node_id[prev_index]
+                prev_node = nodes[prev_node_id]
+                
+                # 跳过控制流节点
+                if prev_node['type'] in ['condition', 'condition_else', 'condition_end', 'loop', 'loop_end']:
+                    continue
+                
+                # 找到有UUID的节点
+                if prev_node["tool"]["params"].get("UUID"):
+                    break
+            
+            # 如果找到了前一个节点，添加WFInput参数
+            if prev_node_id and prev_node["tool"]["params"].get("UUID"):
+                prev_uuid = prev_node["tool"]["params"]["UUID"]
+                prev_output_name = prev_node["tool"]["params"].get("CustomOutputName", prev_node["name"])
+                
+                # 添加WFInput参数
+                current_node["tool"]["params"]["WFInput"] = create_shortcut_reference(prev_uuid, prev_output_name)
+    
     workflow = {
         "metadata": {"name": os.path.splitext(os.path.basename(filename))[0]},
         "nodes": nodes,

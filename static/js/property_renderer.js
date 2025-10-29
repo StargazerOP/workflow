@@ -45,6 +45,102 @@ function getActionDefinition(actionId) {
 }
 
 /**
+ * 动态创建参数的 DOM row
+ * @param {HTMLElement} container - 容器元素
+ * @param {string} paramName - 参数名
+ * @param {*} currentValue - 当前值
+ * @param {boolean} isRequired - 是否必填
+ * @param {string} description - 参数描述
+ * @returns {HTMLElement|null} - 创建的 row 元素
+ */
+function createParamRow(container, paramName, currentValue, isRequired, description) {
+    console.log('[PropertyRenderer] 创建新的参数row:', paramName);
+    
+    // 创建 row 元素
+    const row = document.createElement('div');
+    row.className = 'row';
+    
+    // 创建 label
+    const label = document.createElement('div');
+    label.className = 'row__label';
+    label.textContent = paramName;
+    if (isRequired) {
+        const requiredMark = document.createElement('span');
+        requiredMark.className = 'required-mark';
+        requiredMark.textContent = ' *';
+        requiredMark.style.color = 'red';
+        label.appendChild(requiredMark);
+    }
+    
+    // 创建 field
+    const field = document.createElement('div');
+    field.className = 'row__field';
+    
+    // 创建一个占位的 input（会被 enhanceEditors 增强）
+    const input = document.createElement('input');
+    input.className = 'input';
+    input.type = 'text';
+    input.value = typeof currentValue === 'object' ? JSON.stringify(currentValue) : (currentValue || '');
+    input.placeholder = '(等待增强...)';
+    input.readOnly = true;
+    
+    field.appendChild(input);
+    row.appendChild(label);
+    row.appendChild(field);
+    
+    // 插入到容器中（在所有现有 row 的末尾）
+    const existingRows = container.querySelectorAll('.row');
+    if (existingRows.length > 0) {
+        const lastRow = existingRows[existingRows.length - 1];
+        lastRow.parentNode.insertBefore(row, lastRow.nextSibling);
+    } else {
+        container.appendChild(row);
+    }
+    
+    console.log('[PropertyRenderer] 新row已创建并插入');
+    return row;
+}
+
+/**
+ * 检测是否是引用类型参数
+ */
+function isReferenceParam(value) {
+    if (!value || typeof value !== 'object') return false;
+    
+    // 检测是否有WFSerializationType字段
+    if (value.WFSerializationType) return true;
+    
+    // 检测是否有Value对象且包含引用特征
+    if (value.Value && typeof value.Value === 'object') {
+        if (value.Value.Type === 'ActionOutput' && value.Value.OutputUUID) return true;
+        if (value.Value.Type === 'Variable' && value.Value.VariableName) return true;
+        if (value.Value.attachmentsByRange) return true;
+        if (value.Value.string === "￼" && value.Value.attachmentsByRange) return true;
+    }
+    
+    return false;
+}
+
+/**
+ * 获取参数的可能类型
+ */
+function getPossibleTypes(paramName, paramDef) {
+    if (!paramDef) return ['raw_text'];
+    
+    // 从参数定义中获取可能类型
+    if (paramDef.possibleTypes && Array.isArray(paramDef.possibleTypes)) {
+        return paramDef.possibleTypes;
+    }
+    
+    // 根据参数名推断类型
+    if (paramName === 'WFInput') {
+        return ['cite_output', 'cite_var', 'default'];
+    }
+    
+    return ['raw_text'];
+}
+
+/**
  * 获取当前节点可用的输出列表（前序节点的输出）
  * @param {string} currentNodeId - 当前节点ID
  * @returns {Array} - 可用输出列表 [{nodeId, nodeName, outputName, uuid, isDefault}, ...]
@@ -162,6 +258,8 @@ function isPropertyFormatType(type) {
  * 检测当前值的类型
  */
 function detectValueType(value, possibleTypes) {
+    console.log('[detectValueType] 输入值:', value, '可能类型:', possibleTypes);
+    
     if (value === null || value === undefined) {
         // 返回第一个可能的类型作为默认值
         return possibleTypes && possibleTypes.length > 0 ? possibleTypes[0] : 'raw_text';
@@ -173,19 +271,87 @@ function detectValueType(value, possibleTypes) {
     if (Array.isArray(value)) return 'raw_list';
     
     if (typeof value === 'object') {
-        if (value.WFInput?.Value?.Type === 'ActionOutput') return 'cite_output';
-        if (value.WFInput?.Value?.Type === 'Variable') return 'cite_var';
+        // 优先检测WFSerializationType字段
+        if (value.WFSerializationType) {
+            // 有WFSerializationType，继续检测具体类型
+            if (value.Value) {
+                // 检测ActionOutput或Variable直接引用
+                if (value.Value.Type === 'ActionOutput' && value.Value.OutputUUID) {
+                    console.log('[detectValueType] 检测到 cite_output (带WFSerializationType)');
+                    return 'cite_output';
+                }
+                if (value.Value.Type === 'Variable' && value.Value.VariableName) {
+                    console.log('[detectValueType] 检测到 cite_var (带WFSerializationType)');
+                    return 'cite_var';
+                }
+                // 检测attachmentsByRange
+                if (value.Value.attachmentsByRange) {
+                    const attachment = value.Value.attachmentsByRange['{0, 1}'];
+                    if (attachment?.Type === 'ActionOutput') {
+                        console.log('[detectValueType] 检测到 cite_output_as_str');
+                        return 'cite_output_as_str';
+                    }
+                    if (attachment?.Type === 'Variable') {
+                        console.log('[detectValueType] 检测到 cite_var_as_str');
+                        return 'cite_var_as_str';
+                    }
+                    if (['Ask', 'Clipboard', 'ExtensionInput', 'CurrentDate', 'DeviceDetails', 'CurrentAPP'].includes(attachment?.Type)) {
+                        console.log('[detectValueType] 检测到 default -', attachment.Type);
+                        return 'default';
+                    }
+                }
+            }
+        }
         
+        // 没有WFSerializationType的情况（旧格式或其他变体）
+        if (value.Value?.Type === 'ActionOutput' && value.Value?.OutputUUID) {
+            console.log('[detectValueType] 检测到 cite_output (无WFSerializationType)');
+            return 'cite_output';
+        }
+        if (value.Value?.Type === 'Variable' && value.Value?.VariableName) {
+            console.log('[detectValueType] 检测到 cite_var (无WFSerializationType)');
+            return 'cite_var';
+        }
+        
+        // 检测WFInput嵌套的情况
+        if (value.WFInput?.Value?.Type === 'ActionOutput') {
+            console.log('[detectValueType] 检测到 cite_output (WFInput嵌套)');
+            return 'cite_output';
+        }
+        if (value.WFInput?.Value?.Type === 'Variable') {
+            console.log('[detectValueType] 检测到 cite_var (WFInput嵌套)');
+            return 'cite_var';
+        }
+        if (value.WFInput?.Value?.attachmentsByRange) {
+            const attachment = value.WFInput.Value.attachmentsByRange['{0, 1}'];
+            if (attachment?.Type === 'ActionOutput') {
+                console.log('[detectValueType] 检测到 cite_output_as_str (WFInput嵌套)');
+                return 'cite_output_as_str';
+            }
+            if (attachment?.Type === 'Variable') {
+                console.log('[detectValueType] 检测到 cite_var_as_str (WFInput嵌套)');
+                return 'cite_var_as_str';
+            }
+            if (['Ask', 'Clipboard', 'ExtensionInput', 'CurrentDate', 'DeviceDetails', 'CurrentAPP'].includes(attachment?.Type)) {
+                console.log('[detectValueType] 检测到 default (WFInput嵌套) -', attachment.Type);
+                return 'default';
+            }
+        }
+        
+        // 检测attachmentsByRange但没有其他标记的情况
         if (value.Value?.attachmentsByRange) {
             const attachment = value.Value.attachmentsByRange['{0, 1}'];
-            if (attachment?.Type === 'ActionOutput') return 'cite_output_as_str';
-            if (attachment?.Type === 'Variable') return 'cite_var_as_str';
-            if (['Ask', 'Clipboard', 'ExtensionInput', 'CurrentDate'].includes(attachment?.Type)) {
+            if (attachment?.Type) {
+                if (attachment.Type === 'ActionOutput') return 'cite_output_as_str';
+                if (attachment.Type === 'Variable') return 'cite_var_as_str';
+                if (['Ask', 'Clipboard', 'ExtensionInput', 'CurrentDate', 'DeviceDetails', 'CurrentAPP'].includes(attachment.Type)) {
                 return 'default';
+                }
             }
         }
     }
     
+    console.log('[detectValueType] 未识别类型，默认为 raw_text');
     return 'raw_text';
 }
 
@@ -236,7 +402,7 @@ function renderEnhancedProperties(nodeId, node, paramsContainer) {
         }
     }
     
-    // 使用原有renderParams
+    // 使用原有renderParams处理所有参数
     if (typeof renderParams === 'function') {
         renderParams(paramsContainer, { '工具参数': filteredParams }, nodeId);
     } else {
@@ -380,6 +546,29 @@ function enhanceEditors(container, nodeId, parasDefinition, currentParams) {
             }
         }
         
+        // 如果还是没找到，尝试更宽松的匹配（处理可能的DOM结构变化）
+        if (!targetRow) {
+            console.log('[PropertyRenderer] 尝试宽松匹配参数:', paramName);
+            for (const row of allRows) {
+                if (row.style.display === 'none') continue;
+                
+                const label = row.querySelector('.row__label');
+                if (label) {
+                    const labelText = label.textContent.trim();
+                    // 宽松匹配：包含参数名即可
+                    if (labelText.includes(paramName) && !labelText.includes('[')) {
+                        targetRow = row;
+                        const field = row.querySelector('.row__field');
+                        if (field) {
+                            targetInput = field.querySelector('input, select, textarea');
+                        }
+                        console.log('[PropertyRenderer] 宽松匹配成功:', paramName, '->', labelText);
+                        break;
+                    }
+                }
+            }
+        }
+        
         // 如果没找到row，但有数组group或数组子行，则创建新row
         if (!targetRow && (arrayGroups.has(paramName) || arrayRows.has(paramName))) {
             let referenceElement = arrayGroups.get(paramName) || arrayRows.get(paramName)?.[0];
@@ -397,22 +586,67 @@ function enhanceEditors(container, nodeId, parasDefinition, currentParams) {
             }
         }
         
-        if (!targetRow) {
-            console.warn('[PropertyRenderer] 未找到参数对应的row:', paramName);
-            continue;
-        }
-        
-        // 添加增强（必填标记和说明icon）
-        addLabelEnhancements(targetRow, paramName, isRequired, description);
-        
         // 确定是"全部属性类型"还是"枚举值"
         const allPropertyTypes = possibleTypes.every(t => isPropertyFormatType(t));
         
+        if (!targetRow) {
+            console.warn('[PropertyRenderer] 未找到参数对应的row:', paramName);
+            console.log('[PropertyRenderer] 可用的row标签:', Array.from(allRows).map(row => {
+                const label = row.querySelector('.row__label');
+                return label ? label.textContent.trim() : '无标签';
+            }));
+            
+            // 对于关键参数（如WFInput），动态创建 row
+            if (paramName === 'WFInput' || allPropertyTypes) {
+                console.log('[PropertyRenderer] 动态创建参数row:', paramName);
+                targetRow = createParamRow(container, paramName, currentValue, isRequired, description);
+                if (targetRow) {
+                    const field = targetRow.querySelector('.row__field');
+                    if (field) {
+                        targetInput = field.querySelector('input, select, textarea');
+                    }
+                } else {
+            continue;
+                }
+            } else {
+                continue;
+            }
+        }
+        
+        // 清理任何遗留的下方说明块
+        if (targetRow && targetRow.nextElementSibling && targetRow.nextElementSibling.classList && targetRow.nextElementSibling.classList.contains('param-desc')) {
+            targetRow.nextElementSibling.remove();
+        }
+
+        // 添加增强（必填标记和说明icon）
+        addLabelEnhancements(targetRow, paramName, isRequired, description);
+        
+        console.log('[PropertyRenderer] 参数类型分析:', {
+            paramName,
+            possibleTypes,
+            allPropertyTypes,
+            possibleTypesLength: possibleTypes.length,
+            hasTargetInput: !!targetInput
+        });
+        
         if (allPropertyTypes && possibleTypes.length > 1) {
             // "全部属性类型" - 需要类型切换器
-            console.log('[PropertyRenderer] 参数支持类型切换:', paramName);
+            console.log('[PropertyRenderer] ✓ 参数支持类型切换，开始转换为堆叠布局:', paramName);
             if (targetInput) {
                 convertToStackedLayout(targetRow, targetInput, nodeId, paramName, currentValue, possibleTypes, isRequired, description);
+            }
+        } else if (allPropertyTypes && possibleTypes.length === 1) {
+            // 只有一个属性类型 - 直接创建对应的编辑器
+            console.log('[PropertyRenderer] 参数为单一属性类型:', paramName, possibleTypes[0]);
+            if (targetInput) {
+                const singleType = possibleTypes[0];
+                const paramPath = `工具参数.${paramName}`;
+                const editor = createEditorByType(nodeId, paramName, currentValue, singleType, paramPath);
+                
+                // 替换原有input
+                const field = targetInput.parentNode;
+                field.innerHTML = '';
+                field.appendChild(editor);
             }
         } else if (!allPropertyTypes && possibleTypes.length > 1) {
             // "枚举值" - 替换为下拉选择或开关或多选
@@ -422,6 +656,86 @@ function enhanceEditors(container, nodeId, parasDefinition, currentParams) {
             }
         }
     }
+}
+
+/**
+ * 将参数转换为堆叠布局（类型选择器 + 值编辑器）
+ */
+function convertToStackedLayout(targetRow, targetInput, nodeId, paramName, currentValue, possibleTypes, isRequired, description) {
+    console.log('[PropertyRenderer] convertToStackedLayout 开始:', {paramName, possibleTypes, currentValue});
+    
+    const field = targetInput.parentNode;
+    const paramPath = `工具参数.${paramName}`;
+    
+    // 检测当前值的类型
+    const currentType = detectValueType(currentValue, possibleTypes);
+    console.log('[PropertyRenderer] 检测到当前值类型:', currentType);
+    
+    // 清空field
+    field.innerHTML = '';
+    field.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
+    
+    // 创建类型选择器
+    const typeSelector = document.createElement('select');
+    typeSelector.className = 'input';
+    typeSelector.style.width = '100%';
+    
+    // 添加类型选项
+    possibleTypes.forEach(type => {
+        const option = document.createElement('option');
+        option.value = type;
+        option.textContent = getTypeDisplayName(type);
+        if (type === currentType) {
+            option.selected = true;
+        }
+        typeSelector.appendChild(option);
+    });
+    
+    // 创建值编辑器容器
+    const editorContainer = document.createElement('div');
+    editorContainer.style.width = '100%';
+    
+    // 根据当前类型创建编辑器
+    const editor = createEditorByType(nodeId, paramName, currentValue, currentType, paramPath);
+    editorContainer.appendChild(editor);
+    
+    // 类型切换事件
+    typeSelector.addEventListener('change', () => {
+        const newType = typeSelector.value;
+        console.log('[PropertyRenderer] 类型切换:', paramName, currentType, '->', newType);
+        
+        // 清空编辑器容器
+        editorContainer.innerHTML = '';
+        
+        // 创建新的编辑器
+        const newEditor = createEditorByType(nodeId, paramName, null, newType, paramPath);
+        editorContainer.appendChild(newEditor);
+    });
+    
+    // 添加到field
+    field.appendChild(typeSelector);
+    field.appendChild(editorContainer);
+    
+    console.log('[PropertyRenderer] ✓ 堆叠布局创建完成:', paramName);
+}
+
+/**
+ * 获取类型的显示名称
+ */
+function getTypeDisplayName(type) {
+    const typeNames = {
+        'raw_text': '文本',
+        'raw_int': '整数',
+        'raw_float': '小数',
+        'raw_bool': '布尔值',
+        'raw_list': '列表',
+        'cite_output': '引用输出',
+        'cite_var': '引用变量',
+        'cite_output_as_str': '引用输出（字符串）',
+        'cite_var_as_str': '引用变量（字符串）',
+        'default': '默认值'
+    };
+    return typeNames[type] || type;
 }
 
 /**
@@ -454,19 +768,40 @@ function addLabelEnhancements(row, paramName, isRequired, description) {
     
     label.appendChild(leftSide);
     
-    // 右侧：说明icon
+    // 右侧：说明icon（使用CSS样式与hover显示）
     if (description) {
         const infoIcon = document.createElement('span');
         infoIcon.className = 'param-info-icon';
         infoIcon.textContent = 'i';
-        
+
         const tooltip = document.createElement('div');
         tooltip.className = 'param-tooltip';
         tooltip.textContent = description;
-        infoIcon.appendChild(tooltip);
-        
+
+        // 让定位交给CSS（.param-info-icon:hover + .param-tooltip）
+        // tooltip 必须是 infoIcon 的紧邻兄弟元素
+        label.style.position = 'relative';
         label.appendChild(infoIcon);
+        label.appendChild(tooltip);
     }
+}
+
+/**
+ * 在参数 row 下方插入或更新说明文本
+ */
+function ensureParamDescription(row, description) {
+    if (!description) return;
+    let descEl = row.nextElementSibling;
+    const isDesc = descEl && descEl.classList && descEl.classList.contains('param-desc');
+    if (!isDesc) {
+        descEl = document.createElement('div');
+        descEl.className = 'param-desc';
+        row.parentNode.insertBefore(descEl, row.nextSibling);
+    }
+    descEl.textContent = description;
+    descEl.style.fontSize = '12px';
+    descEl.style.color = '#6b7280';
+    descEl.style.marginTop = '4px';
 }
 
 /**
@@ -476,8 +811,32 @@ function convertToStackedLayout(row, input, nodeId, paramName, currentValue, pos
     const currentType = detectValueType(currentValue, possibleTypes);
     const paramPath = `工具参数.${paramName}`;
     
-    // 已经转换过了
-    if (row.classList.contains('param-row-stacked')) return;
+    console.log('[PropertyRenderer] convertToStackedLayout 被调用');
+    console.log('  参数名:', paramName);
+    console.log('  currentValue:', JSON.stringify(currentValue));
+    console.log('  检测到的类型:', currentType);
+    console.log('  可能的类型:', possibleTypes);
+    
+    // 如果已经转换过了，需要重新创建（因为currentValue可能已变化）
+    if (row.classList.contains('param-row-stacked')) {
+        console.log('  已转换过，但需要更新值编辑器');
+        
+        // 找到值编辑器容器并更新
+        const editorContainer = row.querySelector('.param-row-controls > div:nth-child(2)');
+        const typeSelector = row.querySelector('.type-selector');
+        
+        if (editorContainer && typeSelector) {
+            // 更新类型选择器的选中值
+            typeSelector.value = currentType;
+            
+            // 重新创建值编辑器
+            editorContainer.innerHTML = '';
+            const editor = createEditorByType(nodeId, paramName, currentValue, currentType, paramPath);
+            editorContainer.appendChild(editor);
+            console.log('  值编辑器已更新');
+            return;
+        }
+    }
     
     // 清空row，重新构建
     row.innerHTML = '';
@@ -573,6 +932,10 @@ function convertToStackedLayout(row, input, nodeId, paramName, currentValue, pos
         const newEditor = createEditorByType(nodeId, paramName, null, newType, paramPath);
         editorContainer.appendChild(newEditor);
     });
+    // 清理任何遗留的下方说明块
+    if (row && row.nextElementSibling && row.nextElementSibling.classList && row.nextElementSibling.classList.contains('param-desc')) {
+        row.nextElementSibling.remove();
+    }
 }
 
 /**
@@ -670,6 +1033,10 @@ function createMultiSelect(nodeId, paramName, currentValues, options, paramPath)
     // 显示区域（标签 + 下拉箭头）
     const display = document.createElement('div');
     display.className = 'multi-select-display';
+    // 确保样式正确应用，防止重新渲染时样式丢失
+    display.style.minHeight = '32px';
+    display.style.padding = '6px 32px 6px 10px';
+    display.style.boxSizing = 'border-box';
     container.appendChild(display);
     
     // 下拉选项区域
@@ -686,6 +1053,8 @@ function createMultiSelect(nodeId, paramName, currentValues, options, paramPath)
             const placeholder = document.createElement('span');
             placeholder.style.color = '#9ca3af';
             placeholder.style.fontSize = '13px';
+            placeholder.style.lineHeight = '1.5';
+            placeholder.style.padding = '0';
             placeholder.textContent = '请选择...';
             display.appendChild(placeholder);
         } else {
@@ -866,9 +1235,28 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
         case 'cite_output': {
             const select = document.createElement('select');
             select.className = 'input';
+            select.style.width = '100%';
+            // 添加dataset以便保存按钮收集
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = paramPath;
             
             // 获取可用的输出列表
             const availableOutputs = getAvailableOutputs(nodeId);
+            
+            // 从currentValue中提取已选中的UUID
+            let selectedUUID = null;
+            if (currentValue && typeof currentValue === 'object') {
+                // 尝试多种可能的结构
+                selectedUUID = currentValue.WFInput?.Value?.OutputUUID || 
+                              currentValue.Value?.OutputUUID ||
+                              currentValue.OutputUUID;
+            }
+            
+            console.log('[PropertyRenderer] cite_output编辑器创建');
+            console.log('  参数名:', paramName);
+            console.log('  原始currentValue:', JSON.stringify(currentValue));
+            console.log('  提取的UUID:', selectedUUID);
+            console.log('  可用输出数:', availableOutputs.length);
             
             if (availableOutputs.length === 0) {
                 const emptyOption = document.createElement('option');
@@ -884,48 +1272,140 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
                 select.appendChild(emptyOption);
                 
                 // 添加可用输出
+                let hasSelected = false;
                 availableOutputs.forEach(output => {
                     const option = document.createElement('option');
-                    option.value = output.uuid;
-                    option.dataset.outputName = output.outputName;
-                    option.dataset.nodeId = output.nodeId;
+                    // 将完整的引用对象作为value，序列化为JSON字符串
+                    const referenceObject = {
+                        "Value": {
+                            "OutputUUID": output.uuid,
+                            "OutputName": output.outputName,
+                            "Type": "ActionOutput"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    };
+                    option.value = JSON.stringify(referenceObject);
                     option.textContent = `${output.outputName} (${output.nodeName})`;
                     
-                    // 检测当前值
-                    if (currentValue && typeof currentValue === 'object' && currentValue.WFInput?.Value) {
-                        const currentUUID = currentValue.WFInput.Value.OutputUUID;
-                        if (currentUUID === output.uuid) {
+                    // 检查是否应该被选中
+                    if (selectedUUID && selectedUUID === output.uuid) {
                             option.selected = true;
-                        }
-                    } else if (output.isDefault && !currentValue) {
-                        // 如果没有当前值，默认选择上一个节点
-                        option.selected = true;
+                        hasSelected = true;
+                        console.log('  ✓ 找到匹配并预选:', output.outputName, 'UUID:', output.uuid);
                     }
                     
                     select.appendChild(option);
                 });
                 
-                // 如果没有当前值，自动选择上一个节点的输出
-                if (!currentValue || currentValue === null) {
+                // 如果没有找到匹配的UUID，且没有currentValue，则自动选择上一个节点
+                if (!hasSelected && !currentValue) {
                     const prevNode = getPreviousNode(nodeId);
-                    if (prevNode) {
-                        select.value = prevNode.uuid;
-                        // 立即触发change事件以保存默认值
-                        setTimeout(() => {
-                            select.dispatchEvent(new Event('change'));
-                        }, 0);
+                    if (prevNode && prevNode.uuid) {
+                        // 找到对应的option并选中
+                        for (let i = 0; i < select.options.length; i++) {
+                            try {
+                                const optionData = JSON.parse(select.options[i].value);
+                                if (optionData.Value?.OutputUUID === prevNode.uuid) {
+                                    select.selectedIndex = i;
+                                    console.log('  ✓ 自动选择上一个节点:', prevNode.outputName);
+                                    break;
+                                }
+                            } catch (e) {}
+                        }
                     }
+                }
+                
+                if (!hasSelected && currentValue) {
+                    console.log('  ⚠ 警告：有currentValue但未找到匹配的输出');
+                    console.log('  可用的UUIDs:', availableOutputs.map(o => o.uuid));
                 }
             }
             
-            select.addEventListener('change', () => {
-                const selectedOption = select.options[select.selectedIndex];
-                if (selectedOption && selectedOption.value) {
-                    const uuid = selectedOption.value;
-                    const outputName = selectedOption.dataset.outputName;
-                    handleOutputReferenceChange(nodeId, paramName, uuid, outputName, paramPath);
+            // 不需要change事件，保存按钮会自动收集select.value并解析JSON
+            
+            container.appendChild(select);
+            break;
+        }
+        
+        case 'cite_output_as_str': {
+            // 与cite_output类似，但保存的数据结构不同
+            const select = document.createElement('select');
+            select.className = 'input';
+            select.style.width = '100%';
+            // 添加dataset以便保存按钮收集
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = paramPath;
+            
+            // 获取可用的输出列表
+            const availableOutputs = getAvailableOutputs(nodeId);
+            
+            // 从currentValue中提取已选中的UUID
+            let selectedUUID = null;
+            if (currentValue && typeof currentValue === 'object') {
+                // 对于cite_output_as_str，结构是 Value.attachmentsByRange['{0, 1}'].OutputUUID
+                const attachment = currentValue.Value?.attachmentsByRange?.['{0, 1}'];
+                selectedUUID = attachment?.OutputUUID;
+            }
+            
+            console.log('[PropertyRenderer] cite_output_as_str - 参数:', paramName, '提取的UUID:', selectedUUID);
+            
+            if (availableOutputs.length === 0) {
+                const emptyOption = document.createElement('option');
+                emptyOption.value = '';
+                emptyOption.textContent = '无可用输出';
+                select.appendChild(emptyOption);
+                select.disabled = true;
+            } else {
+                const emptyOption = document.createElement('option');
+                emptyOption.value = '';
+                emptyOption.textContent = '选择输出...';
+                select.appendChild(emptyOption);
+                
+                let hasSelected = false;
+                availableOutputs.forEach(output => {
+                    const option = document.createElement('option');
+                    // 将完整的引用对象作为value，序列化为JSON字符串
+                    const referenceObject = {
+                        "Value": {
+                            "string": "￼",
+                            "attachmentsByRange": {
+                                "{0, 1}": {
+                                    "Type": "ActionOutput",
+                                    "OutputUUID": output.uuid,
+                                    "OutputName": output.outputName
+                                }
+                            }
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    };
+                    option.value = JSON.stringify(referenceObject);
+                    option.textContent = `${output.outputName} (${output.nodeName})`;
+                    
+                    if (selectedUUID && selectedUUID === output.uuid) {
+                        option.selected = true;
+                        hasSelected = true;
+                    }
+                    
+                    select.appendChild(option);
+                });
+                
+                if (!hasSelected && !currentValue) {
+                    const prevNode = getPreviousNode(nodeId);
+                    if (prevNode && prevNode.uuid) {
+                        // 找到对应的option并选中
+                        for (let i = 0; i < select.options.length; i++) {
+                            try {
+                                const optionData = JSON.parse(select.options[i].value);
+                                const attachment = optionData.Value?.attachmentsByRange?.['{0, 1}'];
+                                if (attachment?.OutputUUID === prevNode.uuid) {
+                                    select.selectedIndex = i;
+                                    break;
+                                }
+                            } catch (e) {}
+                        }
+                    }
                 }
-            });
+            }
             
             container.appendChild(select);
             break;
@@ -934,6 +1414,10 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
         case 'cite_var': {
             const select = document.createElement('select');
             select.className = 'input';
+            select.style.width = '100%';
+            // 添加dataset以便保存按钮收集
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = paramPath;
             
             const emptyOption = document.createElement('option');
             emptyOption.value = '';
@@ -942,9 +1426,26 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
             
             // TODO: 填充可用的变量列表
             
-            select.addEventListener('change', () => {
-                handleVariableReferenceChange(nodeId, paramName, select.value, paramPath);
-            });
+            container.appendChild(select);
+            break;
+        }
+        
+        case 'cite_var_as_str': {
+            // 类似cite_var，但保存为字符串形式
+            const select = document.createElement('select');
+            select.className = 'input';
+            select.style.width = '100%';
+            // 添加dataset以便保存按钮收集
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = paramPath;
+            
+            const emptyOption = document.createElement('option');
+            emptyOption.value = '';
+            emptyOption.textContent = '选择变量...';
+            select.appendChild(emptyOption);
+            
+            // TODO: 填充可用的变量列表
+            
             container.appendChild(select);
             break;
         }
@@ -952,13 +1453,17 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
         case 'default': {
             const select = document.createElement('select');
             select.className = 'input';
+            select.style.width = '100%';
+            // 添加dataset以便保存按钮收集
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = paramPath;
             
             const defaultOptions = [
-                { value: 'curr_date', label: '当前日期' },
-                { value: 'clipboard', label: '剪贴板' },
-                { value: 'ask', label: '询问' },
-                { value: 'device_details', label: '设备详情' },
-                { value: 'extension', label: '扩展输入' }
+                { type: 'CurrentDate', label: '📅 当前日期' },
+                { type: 'Clipboard', label: '📋 剪贴板' },
+                { type: 'Ask', label: '❓ 询问输入' },
+                { type: 'DeviceDetails', label: '📱 设备详情' },
+                { type: 'ExtensionInput', label: '🔌 扩展输入' }
             ];
             
             const emptyOption = document.createElement('option');
@@ -966,34 +1471,38 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
             emptyOption.textContent = '选择默认值类型...';
             select.appendChild(emptyOption);
             
+            // 检测当前值的类型
+            let selectedType = null;
+            if (currentValue && typeof currentValue === 'object' && currentValue.Value?.attachmentsByRange) {
+                const attachment = currentValue.Value.attachmentsByRange['{0, 1}'];
+                selectedType = attachment?.Type;
+            }
+            
             defaultOptions.forEach(opt => {
                 const option = document.createElement('option');
-                option.value = opt.value;
+                // 将完整的default对象作为value，序列化为JSON字符串
+                const defaultObject = {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "Type": opt.type
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                };
+                option.value = JSON.stringify(defaultObject);
                 option.textContent = opt.label;
+                
+                // 检查是否应该被选中
+                if (selectedType && selectedType === opt.type) {
+                    option.selected = true;
+                }
+                
                 select.appendChild(option);
             });
             
-            // 检测当前值
-            if (currentValue && typeof currentValue === 'object' && currentValue.Value?.attachmentsByRange) {
-                const attachment = currentValue.Value.attachmentsByRange['{0, 1}'];
-                if (attachment) {
-                    const typeMap = {
-                        'CurrentDate': 'curr_date',
-                        'Clipboard': 'clipboard',
-                        'Ask': 'ask',
-                        'DeviceDetails': 'device_details',
-                        'ExtensionInput': 'extension'
-                    };
-                    const detectedType = typeMap[attachment.Type];
-                    if (detectedType) {
-                        select.value = detectedType;
-                    }
-                }
-            }
-            
-            select.addEventListener('change', () => {
-                handleDefaultValueChange(nodeId, paramName, select.value, paramPath);
-            });
             container.appendChild(select);
             break;
         }
@@ -1020,7 +1529,7 @@ function createEditorByType(nodeId, paramName, currentValue, type, paramPath) {
 }
 
 /**
- * 处理值变化
+ * 处理值变化（仅用于raw类型，不用于引用类型）
  */
 function handleValueChange(nodeId, paramName, newValue, paramPath) {
     console.log('[PropertyRenderer] 值变化:', paramName, '新值:', newValue);
@@ -1028,80 +1537,6 @@ function handleValueChange(nodeId, paramName, newValue, paramPath) {
     if (typeof updateNodeWithoutRedraw === 'function') {
         updateNodeWithoutRedraw(nodeId, paramPath, newValue);
     }
-}
-
-/**
- * 处理输出引用变化
- */
-function handleOutputReferenceChange(nodeId, paramName, outputUUID, outputName, paramPath) {
-    if (!outputUUID || !outputName) {
-        handleValueChange(nodeId, paramName, null, paramPath);
-        return;
-    }
-    
-    // 根据regular_format.json中cite_output的结构构建完整对象
-    const outputReference = {
-        "WFInput": {
-            "Value": {
-                "OutputUUID": outputUUID,
-                "OutputName": outputName,
-                "Type": "ActionOutput"
-            },
-            "WFSerializationType": "WFTextTokenAttachment"
-        }
-    };
-    
-    console.log('[PropertyRenderer] 构建cite_output对象:', outputReference);
-    handleValueChange(nodeId, paramName, outputReference, paramPath);
-}
-
-/**
- * 处理变量引用变化
- */
-function handleVariableReferenceChange(nodeId, paramName, variableName, paramPath) {
-    // TODO: 构建完整的变量引用对象
-    handleValueChange(nodeId, paramName, variableName, paramPath);
-}
-
-/**
- * 处理默认值类型变化
- */
-function handleDefaultValueChange(nodeId, paramName, defaultType, paramPath) {
-    if (!defaultType) {
-        handleValueChange(nodeId, paramName, null, paramPath);
-        return;
-    }
-    
-    // 根据regular_format.json中的定义构建对应的对象
-    const typeMap = {
-        'curr_date': 'CurrentDate',
-        'clipboard': 'Clipboard',
-        'ask': 'Ask',
-        'device_details': 'DeviceDetails',
-        'extension': 'ExtensionInput'
-    };
-    
-    const mappedType = typeMap[defaultType];
-    if (!mappedType) {
-        console.warn('[PropertyRenderer] 未知的default类型:', defaultType);
-        return;
-    }
-    
-    // 构建完整的default值对象
-    const defaultValue = {
-        "Value": {
-            "attachmentsByRange": {
-                "{0, 1}": {
-                    "Type": mappedType
-                }
-            },
-            "string": "￼"
-        },
-        "WFSerializationType": "WFTextTokenString"
-    };
-    
-    console.log('[PropertyRenderer] 设置default值:', defaultType, defaultValue);
-    handleValueChange(nodeId, paramName, defaultValue, paramPath);
 }
 
 // 导出

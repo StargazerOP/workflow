@@ -1657,17 +1657,20 @@ section.card {
 .param-tooltip {
     position: absolute;
     top: 100%;
-    left: 0;
+    left: auto;
+    right: 0;
+    transform: translateX(8px); /* 向右挪一点，贴近 i 图标右侧 */
     margin-top: 4px;
     padding: 8px 12px;
-    background: #1f2937;
-    color: white;
+    background: #e5e7eb; /* 与 i 图标默认背景色一致 */
+    color: #6b7280; /* 与 i 图标默认文字颜色一致 */
     font-size: 12px;
     line-height: 1.5;
     border-radius: 8px;
+    border: 1px solid #d1d5db; /* 明确的边框，避免下边缘不明显 */
     max-width: 300px;
     z-index: 1000;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: none; /* 去掉阴影，强化边框存在感 */
     display: none;
 }
 
@@ -1916,7 +1919,7 @@ select.input:focus {
 
 .multi-select-display {
     min-height: 32px;
-    padding: 4px 28px 4px 8px;
+    padding: 6px 32px 6px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     background: white;
