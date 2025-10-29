@@ -337,7 +337,7 @@ header h1 {
     filter: drop-shadow(0 0 10px rgba(41, 112, 255, 0.25)) !important;
 }
 
-/* Point & Edit 模式下的特殊选中样式 - 也移除边框 */
+/* Explain 模式下的特殊选中样式 - 也移除边框 */
 .point-edit-selected .node-shape {
     stroke: none !important; /* 移除编辑模式边框 */
     stroke-width: 0 !important;

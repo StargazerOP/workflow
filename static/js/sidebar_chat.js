@@ -1,7 +1,7 @@
 class SidebarChatPanel {
     constructor(onSubmit) {
         this.onSubmit = onSubmit; // Callback to send data to the backend
-        this.modes = ["Tool Suggestion", "Point & Edit", "Generate"];
+        this.modes = ["Tool Suggestion", "Explain", "Generate"];
         this.currentMode = "Tool Suggestion";
         this.currentSessionId = null;
         this.chatSessions = [];
@@ -164,7 +164,7 @@ class SidebarChatPanel {
         // Maybe update placeholder text based on mode
         const placeholderMap = {
             "Tool Suggestion": "描述您需要的功能...",
-            "Point & Edit": "询问关于所选节点的问题...",
+            "Explain": "询问关于所选节点的问题...",
             "Generate": "描述您想生成的工作流..."
         };
         this.dom.textarea.placeholder = placeholderMap[mode] || "请输入...";
