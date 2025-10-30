@@ -1,0 +1,67 @@
+{
+  "description": "属性渲染器配置 - 定义如何将action定义中的属性渲染为UI组件",
+  "version": "1.0.0",
+  "format_to_widget_mapping": {
+    "raw_text": {
+      "widget_type": "text",
+      "input_type": "text",
+      "placeholder": "请输入文本"
+    },
+    "raw_int": {
+      "widget_type": "number",
+      "input_type": "number",
+      "step": 1
+    },
+    "raw_float": {
+      "widget_type": "number",
+      "input_type": "number",
+      "step": 0.01
+    },
+    "raw_bool": {
+      "widget_type": "checkbox",
+      "type": "checkbox"
+    },
+    "raw_list": {
+      "widget_type": "list-editor",
+      "type": "complex"
+    },
+    "cite_output": {
+      "widget_type": "select",
+      "data_source": "available_outputs",
+      "type": "reference"
+    },
+    "cite_var": {
+      "widget_type": "select",
+      "data_source": "available_variables",
+      "type": "reference"
+    },
+    "cite_output_as_str": {
+      "widget_type": "select",
+      "data_source": "available_outputs",
+      "type": "reference_string"
+    },
+    "cite_var_as_str": {
+      "widget_type": "select",
+      "data_source": "available_variables",
+      "type": "reference_string"
+    },
+    "cite_var_and_output_in_str": {
+      "widget_type": "rich-text",
+      "type": "mixed_reference"
+    },
+    "default": {
+      "widget_type": "select",
+      "data_source": "default_values",
+      "type": "default",
+      "options": ["ask", "clipboard", "extension", "curr_date", "device_details", "app"]
+    }
+  },
+  "property_display_config": {
+    "show_required_indicator": true,
+    "show_type_switcher": true,
+    "show_description": true,
+    "show_parameter_path": false,
+    "group_by_category": false
+  }
+}
+

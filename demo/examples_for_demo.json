@@ -1,0 +1,1050 @@
+[
+    {
+        "Source": [
+            "https://matthewcassinelli.com/membership/shortcuts"
+        ],
+        "MemberOnly": [
+            true
+        ],
+        "NameINStore": [
+            "Toggle Bluetooth"
+        ],
+        "CategoryInStore": [
+            null
+        ],
+        "DescriptionInStore": [
+            "Flips Bluetooth off (or back on again)."
+        ],
+        "Downloads": [
+            null
+        ],
+        "Favorites": [
+            null
+        ],
+        "Reads": [
+            null
+        ],
+        "Rates": [
+            null
+        ],
+        "URL": "https://www.icloud.com/shortcuts/291013eef52a43b682baf0664e88902e",
+        "records": {
+            "recordType": "SharedShortcut",
+            "deleted": false,
+            "fields": {
+                "maliciousScanningContentVersion": {
+                    "value": 1,
+                    "type": "NUMBER_INT64"
+                },
+                "signingCertificateExpirationDate": {
+                    "type": "TIMESTAMP",
+                    "value": 1730119981000
+                },
+                "signedShortcut": {
+                    "type": "ASSETID",
+                    "value": {
+                        "size": 21920,
+                        "downloadURL": "https://cvws.icloud-content.com/B/AQN8Jr0ZskBDmzWsEksuhzW71-p_/${f}?o=AipK_Ka8K4S5NpTiQVcEaSBU2lp7iZPS5aLihbZMVo6146BQrPlCB_7UR86U0VhYAg&v=1&x=3&a=CAogg9HrvVPO1yxcgYuJkJLB0V1MpJAFLRMjRCCn0nbN7eQSexDqwofA6jEY6p_jweoxIgEAUgS71-p_ajAAHKF_U7sKfqAH0wdgFWxSjOjO7WpeefZcHByF928IaDjbt8klZqE0YBnc6ZFVizVyMLn9ULpTjZzTkvFXom2WsyO6o_iSvDGQeey9pUMNKYZxE-EYtZinWrvPWnVpqivIjg&e=1712219279&fl=&r=4523eca4-77f3-43b9-8a18-dceca04fd5b7-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=GUtv3gET4kbb_L4PRu6r68uA1MM",
+                        "fileChecksum": "AQN8Jr0ZskBDmzWsEksuhzW71+p/"
+                    }
+                },
+                "shortcut": {
+                    "type": "ASSETID",
+                    "value": {
+                        "size": 1288,
+                        "fileChecksum": "AdcA2WwLt48Vr7SaHdQEQ38kDAV0",
+                        "downloadURL": "https://cvws.icloud-content.com/B/AdcA2WwLt48Vr7SaHdQEQ38kDAV0/${f}?o=ArfhCqpDj9d7d_aq2uqL-b2kSs56tGqYZ_KkDIbMebwXztT2AdWKg6x1pAZJNeqgZA&v=1&x=3&a=CAogUntb3W-1NiZRGgVQ01xtzbroiXagFvC64RzMOrUZ3cYSexDqwofA6jEY6p_jweoxIgEAUgQkDAV0ajBz_NU0E_-NaBbNvkaiYvYsmN0Pp3VYvLQx5F0nynWaBRy3f6pUUt5eK5n2vr28JgxyMFKT007Rc6_jMMoZTwAXxU_RrPs-TYCs4uQevE4pF-z2SIfK0S3rZ5wouu-fLdikRA&e=1712219279&fl=&r=4523eca4-77f3-43b9-8a18-dceca04fd5b7-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=4CgpKqTx04EyFK5XpHNqO6CZW3o"
+                    }
+                },
+                "icon_glyph": {
+                    "type": "NUMBER_INT64",
+                    "value": 59821
+                },
+                "icon": {
+                    "value": {
+                        "downloadURL": "https://cvws.icloud-content.com/B/AcT33jwyT8ZCe7HBfrYzZumQ9BhZ/${f}?o=ApjGWjWeRSw020VxZoeki-1HNa2B48cMnmjQITTl2Ydar6pWHW7mklvPUIEPAIcLOw&v=1&x=3&a=CAogx5jW73mcKPg-S8ftevGUAcXkGWS1f2ttZccIApJVtJoSexDrwofA6jEY65_jweoxIgEAUgSQ9BhZajDLCilGeeq5MCBIOmzQ1cNoK4lsb3z4bi2d08eGIlB2B-oYOdP-8Rl-ws5iQ6uZ9XRyMPBno51OeC4FRn_gE78MZ6ZWwXbgAT6ggb3luC-4pcQGWquvKLHbQv-XCSheBAx4sQ&e=1712219279&fl=&r=4523eca4-77f3-43b9-8a18-dceca04fd5b7-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=cv8tc09jfCihJaaGBb2oAoSkTf0",
+                        "fileChecksum": "AcT33jwyT8ZCe7HBfrYzZumQ9BhZ",
+                        "size": 21773
+                    },
+                    "type": "ASSETID"
+                },
+                "signingStatus": {
+                    "type": "STRING",
+                    "value": "APPROVED"
+                },
+                "name": {
+                    "type": "STRING",
+                    "value": "Toggle Bluetooth"
+                },
+                "icon_color": {
+                    "value": 463140863,
+                    "type": "NUMBER_INT64"
+                }
+            },
+            "created": {
+                "deviceID": "BE8C6471-6B7F-4AF8-8B13-0318FC800C2E",
+                "timestamp": 1695962049360,
+                "userRecordName": "_bc43d2662d27d57a905202643637d01c"
+            },
+            "recordName": "291013EE-F52A-43B6-82BA-F0664E88902E",
+            "pluginFields": {},
+            "modified": {
+                "deviceID": "2",
+                "userRecordName": "_a702d02db102341342355d5ae64b8e07",
+                "timestamp": 1695992583365
+            },
+            "recordChangeTag": "ln440kel"
+        },
+        "shortcut": {
+            "WFWorkflowMinimumClientVersionString": "900",
+            "WFWorkflowMinimumClientVersion": 900,
+            "WFWorkflowIcon": {
+                "WFWorkflowIconStartColor": 463140863,
+                "WFWorkflowIconGlyphNumber": 59821
+            },
+            "WFWorkflowClientVersion": "2038.0.2.4",
+            "WFWorkflowActions": [
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "Flips Bluetooth off (or back on again)."
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.bluetooth.set",
+                    "WFWorkflowActionParameters": {
+                        "OnValue": 0,
+                        "operation": "toggle"
+                    }
+                }
+            ],
+            "WFWorkflowHasOutputFallback": false,
+            "WFWorkflowOutputContentItemClasses": [],
+            "WFWorkflowInputContentItemClasses": [
+                "WFAppStoreAppContentItem",
+                "WFArticleContentItem",
+                "WFContactContentItem",
+                "WFDateContentItem",
+                "WFEmailAddressContentItem",
+                "WFGenericFileContentItem",
+                "WFImageContentItem",
+                "WFiTunesProductContentItem",
+                "WFLocationContentItem",
+                "WFDCMapsLinkContentItem",
+                "WFAVAssetContentItem",
+                "WFPDFContentItem",
+                "WFPhoneNumberContentItem",
+                "WFRichTextContentItem",
+                "WFSafariWebPageContentItem",
+                "WFStringContentItem",
+                "WFURLContentItem"
+            ],
+            "WFWorkflowImportQuestions": [],
+            "WFWorkflowTypes": [],
+            "WFQuickActionSurfaces": [],
+            "WFWorkflowHasShortcutInputVariables": false
+        }
+    },
+    {
+        "Source": [
+            "https://shortcuts.sspai.com"
+        ],
+        "MemberOnly": [
+            "false"
+        ],
+        "NameINStore": [
+            "移除照片 EXIF 信息"
+        ],
+        "CategoryInStore": [
+            "图片"
+        ],
+        "DescriptionInStore": [
+            "功能介绍：去除照片里的exif信息后再分享，以保护个人隐私。 运行方式：\n从手机图库中选取一张或多张照片。\n利用Workflow里转换图片格式的功能进行格式转换，但会保留原有格式。转换同时，不包留metadata，这样exif等信息就没有了。\n通过workflow的share组件来进行分享或者保存到本地。 "
+        ],
+        "Downloads": [
+            19400
+        ],
+        "Favorites": [
+            null
+        ],
+        "Reads": [
+            null
+        ],
+        "Rates": [
+            null
+        ],
+        "URL": "https://www.icloud.com/shortcuts/058eeac8fc684fe8a204039e3b3c033c",
+        "records": {
+            "deleted": false,
+            "created": {
+                "deviceID": "3465D7330D3BD45D5C235CA58CC013212BDD4CB093E28CEC95837E64430DCF44",
+                "userRecordName": "_546973463847fda8873da0a3615b9c37",
+                "timestamp": 1537326620345
+            },
+            "recordChangeTag": "jm8kkrzm",
+            "recordName": "058EEAC8-FC68-4FE8-A204-039E3B3C033C",
+            "recordType": "SharedShortcut",
+            "modified": {
+                "deviceID": "2",
+                "userRecordName": "_a702d02db102341342355d5ae64b8e07",
+                "timestamp": 1709651297911
+            },
+            "fields": {
+                "signedShortcut": {
+                    "type": "ASSETID",
+                    "value": {
+                        "fileChecksum": "ASJyhMSFQq2vr7wFBVWUsJRIpbWg",
+                        "downloadURL": "https://cvws.icloud-content.com/B/ASJyhMSFQq2vr7wFBVWUsJRIpbWg/${f}?o=AmCSau8ZsrfRjfaYzxtFhnXUc3y48NcDkg5apOxhdNQicbkHtscZGTvkqiKo0oB0dg&v=1&x=3&a=CAoghH8_FuCtvMJ6ec3AZ9otle3NXz8hgDCX7bF53c4HefcSexDSvefB6jEY0prDw-oxIgEAUgRIpbWgajDQXphHMt9dSbzW4mP_9LoRV4FQ2sn8B0qAh2EeAMyG401HhxIQBOQkQ7rV6fEGfhFyMOQ1vmqXbmUihJcMt5zrIS2b9tMDqN6dUSaHyrB6-6Cx1gZApbI_jmo5xjwfEbaFmA&e=1712222948&fl=&r=34b08318-f761-47b4-93a5-510c2376ba4b-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=HfcxQr3KrxaYuqVKZDd7UfBVERw",
+                        "size": 21891
+                    }
+                },
+                "name": {
+                    "type": "STRING",
+                    "value": "Clear Photo Exif Info"
+                },
+                "icon_color": {
+                    "value": 4251333119,
+                    "type": "NUMBER_INT64"
+                },
+                "signingCertificateExpirationDate": {
+                    "value": 1743778696000,
+                    "type": "TIMESTAMP"
+                },
+                "signingStatus": {
+                    "type": "STRING",
+                    "value": "APPROVED"
+                },
+                "maliciousScanningContentVersion": {
+                    "type": "NUMBER_INT64",
+                    "value": 1
+                },
+                "icon_glyph": {
+                    "value": 59784,
+                    "type": "NUMBER_INT64"
+                },
+                "icon": {
+                    "value": {
+                        "downloadURL": "https://cvws.icloud-content.com/B/AaWoiAInquUTun1TNJ2pCb6tOsvD/${f}?o=AoIfExSlm_7ed6yaC1Q_oQAdWE7NRHi-nx5gnKse9xTEvVTAon8XEQVe-_yL-cTcqQ&v=1&x=3&a=CAogy8uP8bs3NRN4m-Q-_WG9SWgALj9rilV0u_5TqftHvQYSexDTvefB6jEY05rDw-oxIgEAUgStOsvDajBdVboT_L-7eQQYFXCxOS4gFSzhqC9bmaLDN2jorzK7jsKF6II5qye5-YldAjImjFhyMBRVcjJADl-HkrXsppNzC49cCFpFIiw2PFEHxH9zrWc6mi3RMTEYIJWayEKlkYJ8EA&e=1712222948&fl=&r=34b08318-f761-47b4-93a5-510c2376ba4b-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=G5r8vYTT8kRIT5l3mhRMVqOoTfo",
+                        "fileChecksum": "AaWoiAInquUTun1TNJ2pCb6tOsvD",
+                        "size": 67717
+                    },
+                    "type": "ASSETID"
+                },
+                "shortcut": {
+                    "value": {
+                        "downloadURL": "https://cvws.icloud-content.com/B/AS5jD8OSuDIFfeCujIyUp-6CERJH/${f}?o=Aru8-7xANd0KpuxYIHzDkgr9ucEYD9rHDs43WHYyB6c_2WkY82MWh6Oalztd68NvBg&v=1&x=3&a=CAogCSxQn-6_PPLdoUo2PB2AOYx0cGbDHmc3itXkEKqaHVQSexDTvefB6jEY05rDw-oxIgEAUgSCERJHajCe2WL890k60gw-oafuHVLfQ0-BsnTYfggnDPlQir0B28-Q_imj-8lwkZJFGmHmM6hyMGyUb-ogjnL-LSRpG52Uc5_EHmcklAse40dUL59Xg2gGZ2aRbfANhVS-1aWzHbw2Nw&e=1712222948&fl=&r=34b08318-f761-47b4-93a5-510c2376ba4b-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=dliwLWltayL-XZnsSLm69LTQ8Kg",
+                        "fileChecksum": "AS5jD8OSuDIFfeCujIyUp+6CERJH",
+                        "size": 1202
+                    },
+                    "type": "ASSETID"
+                }
+            },
+            "pluginFields": {}
+        },
+        "shortcut": {
+            "WFWorkflowClientVersion": "700",
+            "WFWorkflowClientRelease": "2.0",
+            "WFWorkflowIcon": {
+                "WFWorkflowIconStartColor": 4251333119,
+                "WFWorkflowIconImageData": "b''",
+                "WFWorkflowIconGlyphNumber": 59784
+            },
+            "WFWorkflowImportQuestions": [],
+            "WFWorkflowActions": [
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.selectphoto",
+                    "WFWorkflowActionParameters": {
+                        "WFSelectMultiplePhotos": true
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.image.convert",
+                    "WFWorkflowActionParameters": {
+                        "WFImageFormat": "Match Input",
+                        "WFImageCompressionQuality": 0.6413333415985107,
+                        "WFImagePreserveMetadata": false
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.share",
+                    "WFWorkflowActionParameters": {}
+                }
+            ],
+            "WFWorkflowTypes": [
+                "NCWidget",
+                "WatchKit"
+            ],
+            "WFWorkflowInputContentItemClasses": [
+                "WFAppStoreAppContentItem",
+                "WFArticleContentItem",
+                "WFContactContentItem",
+                "WFDateContentItem",
+                "WFEmailAddressContentItem",
+                "WFGenericFileContentItem",
+                "WFImageContentItem",
+                "WFiTunesProductContentItem",
+                "WFLocationContentItem",
+                "WFDCMapsLinkContentItem",
+                "WFAVAssetContentItem",
+                "WFPDFContentItem",
+                "WFPhoneNumberContentItem",
+                "WFRichTextContentItem",
+                "WFSafariWebPageContentItem",
+                "WFStringContentItem",
+                "WFURLContentItem"
+            ]
+        }
+    },
+    {
+        "Source": [
+            "https://matthewcassinelli.com/membership/shortcuts"
+        ],
+        "MemberOnly": [
+            true
+        ],
+        "NameINStore": [
+            "Read my most recent reminder"
+        ],
+        "CategoryInStore": [
+            null
+        ],
+        "DescriptionInStore": [
+            "Uses Siri to speak back the most recently-added reminder in the Reminders app."
+        ],
+        "Downloads": [
+            null
+        ],
+        "Favorites": [
+            null
+        ],
+        "Reads": [
+            null
+        ],
+        "Rates": [
+            null
+        ],
+        "URL": "https://www.icloud.com/shortcuts/929910cd3fdb4ae0a4b6b21a27c9e37e",
+        "records": {
+            "recordName": "929910CD-3FDB-4AE0-A4B6-B21A27C9E37E",
+            "recordChangeTag": "lmzqha0v",
+            "created": {
+                "userRecordName": "_bc43d2662d27d57a905202643637d01c",
+                "timestamp": 1695697449758,
+                "deviceID": "BE8C6471-6B7F-4AF8-8B13-0318FC800C2E"
+            },
+            "fields": {
+                "shortcut": {
+                    "value": {
+                        "downloadURL": "https://cvws.icloud-content.com/B/Afn52z5jpLJkpzyEHs0GAvnCcOXR/${f}?o=AikUA-UV2noNyLl5tbBXmDqAbTfpBa-R5bmvdKmvw9E7V6tCfyo9FFmva7Hdqm1tnw&v=1&x=3&a=CAog0DfzmUGIQ7hAHyEtuJf4LcjSJ6byvR55lI0pwPpbhIISexDXnoDB6jEY1_vbwuoxIgEAUgTCcOXRajDYPBHHlXfGMHgP2JQlt9ydkLerm0njTwv_Ks2iZdwUhx-aDpjHIzukuA5JeVrGmLZyMIAnnBiA-HGAI7J0OIXYGak_OJ-5MgjJnyy5Fj74gkxGEkVdt7fy2VTrS4OrRhCHWw&e=1712221257&fl=&r=83cd547e-b7a0-4bee-bd3f-2c2e020e0c95-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=VjTUd3bGoC8zhworDE7I8njnW7Q",
+                        "size": 2212,
+                        "fileChecksum": "Afn52z5jpLJkpzyEHs0GAvnCcOXR"
+                    },
+                    "type": "ASSETID"
+                },
+                "signingCertificateExpirationDate": {
+                    "value": 1730637472000,
+                    "type": "TIMESTAMP"
+                },
+                "maliciousScanningContentVersion": {
+                    "type": "NUMBER_INT64",
+                    "value": 1
+                },
+                "icon": {
+                    "value": {
+                        "size": 23307,
+                        "downloadURL": "https://cvws.icloud-content.com/B/AailWdCQINL0XRaoAIV_NZsMW_aj/${f}?o=AgxtYWRIPjYEs7juALXFSbQwVyHcNtSElJ3cH-LoiIKF2Qz5VYKsE6H8SnzbYvGkqA&v=1&x=3&a=CAogt9NLT0bPxwUGI00Cp6TSKoPjgslGTvgBsY758di5fL0SexDXnoDB6jEY1_vbwuoxIgEAUgQMW_ajajDM4QRjTKEeDI36mkqVq18WNSOb7oAXi3GES077pG40cpAezMoBrWuSWTIAQAW3xURyMNY_xil3cYeN8gRxAYMr3u6GGNq4dtYFO78rzGuGvKFSUiP-117gfTh1RdDWh3LPpA&e=1712221257&fl=&r=83cd547e-b7a0-4bee-bd3f-2c2e020e0c95-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=0GvM3PFw06DpHa4ldwBEFAFDujQ",
+                        "fileChecksum": "AailWdCQINL0XRaoAIV/NZsMW/aj"
+                    },
+                    "type": "ASSETID"
+                },
+                "icon_color": {
+                    "type": "NUMBER_INT64",
+                    "value": 946986751
+                },
+                "icon_glyph": {
+                    "value": 59838,
+                    "type": "NUMBER_INT64"
+                },
+                "signingStatus": {
+                    "value": "APPROVED",
+                    "type": "STRING"
+                },
+                "signedShortcut": {
+                    "value": {
+                        "fileChecksum": "AeVwkUoDROkabhJCxmwpRhVwSVr6",
+                        "downloadURL": "https://cvws.icloud-content.com/B/AeVwkUoDROkabhJCxmwpRhVwSVr6/${f}?o=Ajx9h1BAmcYGmEvt7FRrvXGIs6IyzKMzuz7mWrhTmJk2f-CoDBkF4CuJdgo16vXWlQ&v=1&x=3&a=CAogrYyQgZnDYD95PKk5QjRBupW5T-AgyKyfefAMb3O42_QSexDWnoDB6jEY1vvbwuoxIgEAUgRwSVr6ajCtLgPx874ca6DVKiEGWwnSiXSuB8DoXgVIXDf15FphLLGT9ej_tq5FC8Qi_Rh2zX5yMI3UwvUqZPxf6wiSfCbdQ20KjZ9_SUo7q3bn6zmOgyx12LcWxOgVIf9wvWiu0ZIlNw&e=1712221257&fl=&r=83cd547e-b7a0-4bee-bd3f-2c2e020e0c95-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=8ZaQsNH-aNi4DrIHrY3p3snG8Z0",
+                        "size": 22558
+                    },
+                    "type": "ASSETID"
+                },
+                "name": {
+                    "type": "STRING",
+                    "value": "Read my most recent reminder"
+                }
+            },
+            "deleted": false,
+            "pluginFields": {},
+            "recordType": "SharedShortcut",
+            "modified": {
+                "userRecordName": "_a702d02db102341342355d5ae64b8e07",
+                "timestamp": 1696510078995,
+                "deviceID": "2"
+            }
+        },
+        "shortcut": {
+            "WFWorkflowMinimumClientVersionString": "900",
+            "WFWorkflowMinimumClientVersion": 900,
+            "WFWorkflowIcon": {
+                "WFWorkflowIconStartColor": 946986751,
+                "WFWorkflowIconGlyphNumber": 59838
+            },
+            "WFWorkflowClientVersion": "2038.0.2.4",
+            "WFWorkflowOutputContentItemClasses": [],
+            "WFWorkflowHasOutputFallback": false,
+            "WFWorkflowActions": [
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "Uses Siri to speak back the most recently-added reminder in the Reminders app."
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.filter.reminders",
+                    "WFWorkflowActionParameters": {
+                        "WFContentItemLimitEnabled": true,
+                        "WFContentItemSortProperty": "Creation Date",
+                        "UUID": "C3EEB00A-FD51-4C2B-BAF4-6417588AE715",
+                        "WFContentItemSortOrder": "Latest First",
+                        "WFContentItemLimitNumber": 1.0,
+                        "WFContentItemFilter": {
+                            "Value": {
+                                "WFActionParameterFilterPrefix": 1,
+                                "WFContentPredicateBoundedDate": false,
+                                "WFActionParameterFilterTemplates": [
+                                    {
+                                        "Operator": 4,
+                                        "Values": {
+                                            "Bool": false
+                                        },
+                                        "Removable": true,
+                                        "Property": "Is Completed"
+                                    }
+                                ]
+                            },
+                            "WFSerializationType": "WFContentPredicateTableTemplate"
+                        }
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.showresult",
+                    "WFWorkflowActionParameters": {
+                        "Text": {
+                            "Value": {
+                                "string": "Your most recent reminder says \"￼\"",
+                                "attachmentsByRange": {
+                                    "{32, 1}": {
+                                        "Type": "ActionOutput",
+                                        "OutputName": "Reminders",
+                                        "OutputUUID": "C3EEB00A-FD51-4C2B-BAF4-6417588AE715",
+                                        "Aggrandizements": [
+                                            {
+                                                "Type": "WFPropertyVariableAggrandizement",
+                                                "PropertyName": "Title"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            "WFSerializationType": "WFTextTokenString"
+                        }
+                    }
+                }
+            ],
+            "WFWorkflowInputContentItemClasses": [
+                "WFAppStoreAppContentItem",
+                "WFArticleContentItem",
+                "WFContactContentItem",
+                "WFDateContentItem",
+                "WFEmailAddressContentItem",
+                "WFGenericFileContentItem",
+                "WFImageContentItem",
+                "WFiTunesProductContentItem",
+                "WFLocationContentItem",
+                "WFDCMapsLinkContentItem",
+                "WFAVAssetContentItem",
+                "WFPDFContentItem",
+                "WFPhoneNumberContentItem",
+                "WFRichTextContentItem",
+                "WFSafariWebPageContentItem",
+                "WFStringContentItem",
+                "WFURLContentItem"
+            ],
+            "WFWorkflowImportQuestions": [],
+            "WFQuickActionSurfaces": [],
+            "WFWorkflowTypes": [
+                "NCWidget"
+            ],
+            "WFWorkflowHasShortcutInputVariables": false
+        }
+    },
+    {
+        "Source": [
+            "https://matthewcassinelli.com/sirishortcuts/library/free"
+        ],
+        "MemberOnly": [
+            false
+        ],
+        "NameINStore": [
+            "Open in Callsheet"
+        ],
+        "CategoryInStore": [
+            null
+        ],
+        "DescriptionInStore": [
+            "Redirects a link from The Movie Database to Callsheet by replacing the URL with the deep link."
+        ],
+        "Downloads": [
+            null
+        ],
+        "Favorites": [
+            null
+        ],
+        "Reads": [
+            null
+        ],
+        "Rates": [
+            null
+        ],
+        "URL": "https://www.icloud.com/shortcuts/8a38a83097294533a4b1ad2f72cc3d2d",
+        "records": {
+            "recordType": "SharedShortcut",
+            "deleted": false,
+            "recordName": "8A38A830-9729-4533-A4B1-AD2F72CC3D2D",
+            "created": {
+                "userRecordName": "_bc43d2662d27d57a905202643637d01c",
+                "timestamp": 1706226910809,
+                "deviceID": "3CEEFEE1-EC52-4D27-9F59-81BF91700072"
+            },
+            "pluginFields": {},
+            "recordChangeTag": "lrtvg665",
+            "modified": {
+                "timestamp": 1706229113982,
+                "deviceID": "2",
+                "userRecordName": "_a702d02db102341342355d5ae64b8e07"
+            },
+            "fields": {
+                "shortcut": {
+                    "type": "ASSETID",
+                    "value": {
+                        "downloadURL": "https://cvws.icloud-content.com/B/AWG-IUzE4NsDLuabMiLuU4QOIc-l/${f}?o=Aui9mYUV9cLNT1AL3EZCliFVAOq0wxBp0yuTvnMhzqjnUTE56-jekj_AIcmm8_P2xA&v=1&x=3&a=CAoghgxk5K74YoNWdH3ewEnCN9JuZpptuDnXYyzLToSpo1MSexDK08K76jEYyrCeveoxIgEAUgQOIc-lajBnCmMjumuPPTyIUe4qO9G3adOiNvQiy6bEHLLWtzV6-nmo7B3Rxnab_EYq1qHtWZpyMFAQ1DJk-RHT3k4jil7AiMZCT3zllbPK2ZSFBCYosakvEsawecVO1_awa1vnxe4UgQ&e=1712209762&fl=&r=1f2fa250-8dbd-4c77-aa9d-b67edb455b03-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=f8AeH-QyEApaUe38zaNb_gQrCes",
+                        "size": 2458,
+                        "fileChecksum": "AWG+IUzE4NsDLuabMiLuU4QOIc+l"
+                    }
+                },
+                "icon_glyph": {
+                    "value": 59655,
+                    "type": "NUMBER_INT64"
+                },
+                "maliciousScanningContentVersion": {
+                    "value": 1,
+                    "type": "NUMBER_INT64"
+                },
+                "signingCertificateExpirationDate": {
+                    "value": 1740356512000,
+                    "type": "TIMESTAMP"
+                },
+                "signingStatus": {
+                    "value": "APPROVED",
+                    "type": "STRING"
+                },
+                "icon": {
+                    "value": {
+                        "size": 20706,
+                        "fileChecksum": "Ac1xDd7BgR+JCDXNVVurIycfJiLL",
+                        "downloadURL": "https://cvws.icloud-content.com/B/Ac1xDd7BgR-JCDXNVVurIycfJiLL/${f}?o=AgG7Qbko2i6syRmtK8zsA707E-5n0TlguE3bn2rCgYRtTtwvdDOoU_QXD2TS94Otvw&v=1&x=3&a=CAogM1pPJYJq2wCILbxemoc-PZ3eOWCrfu7h_azahUZSbFESexDL08K76jEYy7CeveoxIgEAUgQfJiLLajB-9vKzV-MEVMCF0-8QQV6aTRYC6UML8imvytzMGnpBU6T0NJkTqa0IJI7Npv_r4bxyMEs_PugblHeJ-AH_awy82oin3wjMyBBXHRJ7dIzBcQXl0UmXdMxGXPWvva7mBf6h2A&e=1712209762&fl=&r=1f2fa250-8dbd-4c77-aa9d-b67edb455b03-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=TygQtKHdSFvgosf9DjsIxFi2M9A"
+                    },
+                    "type": "ASSETID"
+                },
+                "icon_color": {
+                    "value": 3679049983,
+                    "type": "NUMBER_INT64"
+                },
+                "name": {
+                    "value": "Open in Callsheet",
+                    "type": "STRING"
+                },
+                "signedShortcut": {
+                    "value": {
+                        "downloadURL": "https://cvws.icloud-content.com/B/AdoEleTBUrhaU05dbJbfsOj2gXSX/${f}?o=AjfUhcMLfZhaiUCdoeuX-2nKoksh4-uOyxvG8H1OKM_QXTvWBaaVLK-5UA_D0m_VLg&v=1&x=3&a=CAogErPdgSNRsx7346wtS47SlyJKb9E9ldOt-WLWGZ7oa2kSexDK08K76jEYyrCeveoxIgEAUgT2gXSXajA6EQENwWQuzea0siNUYrwqeVI-rTvlnyJa8jb6HIabGJ4PdY95eBpIcQdNP1PUClRyMB0BRgI-Zn8-TMo1qPTdr3NI3wwytQj2jjFQaPgcp_btr-gp7F4mkfH5u-LCoRgrgw&e=1712209762&fl=&r=1f2fa250-8dbd-4c77-aa9d-b67edb455b03-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=KWSr_bFrYBuQLTRz9wIvjP_loi4",
+                        "size": 22799,
+                        "fileChecksum": "AdoEleTBUrhaU05dbJbfsOj2gXSX"
+                    },
+                    "type": "ASSETID"
+                }
+            }
+        },
+        "shortcut": {
+            "WFWorkflowMinimumClientVersionString": "1113",
+            "WFWorkflowMinimumClientVersion": 1113,
+            "WFWorkflowIcon": {
+                "WFWorkflowIconStartColor": 3679049983,
+                "WFWorkflowIconGlyphNumber": 59655
+            },
+            "WFWorkflowClientVersion": "2105",
+            "WFWorkflowActions": [
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "Redirects a link from The Movie Database to Callsheet by replacing the URL with the deep link."
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.detect.link",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "string": "￼",
+                                "attachmentsByRange": {
+                                    "{0, 1}": {
+                                        "Type": "ExtensionInput"
+                                    }
+                                }
+                            },
+                            "WFSerializationType": "WFTextTokenString"
+                        },
+                        "UUID": "A8E757A4-200F-4230-B633-F87FF87492BD"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "TMBD links look like this: https://www.themoviedb.org/movie/346698-barbie\n\nSplits by a dash to remove the titles from the URL."
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.text.split",
+                    "WFWorkflowActionParameters": {
+                        "WFTextCustomSeparator": "-",
+                        "UUID": "35365560-8F3B-4EFF-AD7C-EFC29B262730",
+                        "WFTextSeparator": "Custom",
+                        "text": {
+                            "Value": {
+                                "OutputUUID": "A8E757A4-200F-4230-B633-F87FF87492BD",
+                                "Type": "ActionOutput",
+                                "OutputName": "URLs"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        }
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.getitemfromlist",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "35365560-8F3B-4EFF-AD7C-EFC29B262730",
+                                "Type": "ActionOutput",
+                                "OutputName": "Split Text"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "UUID": "1FD663B1-A3A9-49E1-AE06-5F32510D65BD"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "URL scheme is callsheet://open/{mediaType}/{id}"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.text.replace",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "string": "￼",
+                                "attachmentsByRange": {
+                                    "{0, 1}": {
+                                        "OutputUUID": "1FD663B1-A3A9-49E1-AE06-5F32510D65BD",
+                                        "Type": "ActionOutput",
+                                        "OutputName": "Item from List"
+                                    }
+                                }
+                            },
+                            "WFSerializationType": "WFTextTokenString"
+                        },
+                        "WFReplaceTextReplace": "callsheet://open",
+                        "UUID": "788AE33E-18F4-4CED-8DFA-DDBF9B754ECE",
+                        "WFReplaceTextFind": "https://www.themoviedb.org"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.url",
+                    "WFWorkflowActionParameters": {
+                        "WFURLActionURL": {
+                            "Value": {
+                                "OutputUUID": "788AE33E-18F4-4CED-8DFA-DDBF9B754ECE",
+                                "Type": "ActionOutput",
+                                "OutputName": "Updated Text"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "UUID": "035E0CE4-099C-4437-8543-C86EBDD871F6"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.openurl",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "035E0CE4-099C-4437-8543-C86EBDD871F6",
+                                "Type": "ActionOutput",
+                                "OutputName": "URL"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "UUID": "2E7D6C1E-769A-499C-9DD8-42635988B236"
+                    }
+                }
+            ],
+            "WFWorkflowNoInputBehavior": {
+                "Name": "WFWorkflowNoInputBehaviorGetClipboard",
+                "Parameters": {}
+            },
+            "WFWorkflowHasOutputFallback": false,
+            "WFWorkflowOutputContentItemClasses": [],
+            "WFWorkflowInputContentItemClasses": [
+                "WFSafariWebPageContentItem",
+                "WFURLContentItem"
+            ],
+            "WFWorkflowImportQuestions": [],
+            "WFWorkflowTypes": [
+                "MenuBar",
+                "ReceivesOnScreenContent",
+                "ActionExtension"
+            ],
+            "WFQuickActionSurfaces": [],
+            "WFWorkflowHasShortcutInputVariables": true
+        }
+    },
+    {
+        "Source": [
+            "https://matthewcassinelli.com/membership/shortcuts"
+        ],
+        "MemberOnly": [
+            true
+        ],
+        "NameINStore": [
+            "Overlay logo"
+        ],
+        "CategoryInStore": [
+            null
+        ],
+        "DescriptionInStore": [
+            "Takes a logo stored in Files, resizes it to 150px, and overlays it 200px away from the bottom right of another image."
+        ],
+        "Downloads": [
+            null
+        ],
+        "Favorites": [
+            null
+        ],
+        "Reads": [
+            null
+        ],
+        "Rates": [
+            null
+        ],
+        "URL": "https://www.icloud.com/shortcuts/5e5b6faa587249bcbc39c713bfd74293",
+        "records": {
+            "modified": {
+                "timestamp": 1687764623044,
+                "userRecordName": "_a702d02db102341342355d5ae64b8e07",
+                "deviceID": "2"
+            },
+            "recordType": "SharedShortcut",
+            "deleted": false,
+            "pluginFields": {},
+            "recordName": "5E5B6FAA-5872-49BC-BC39-C713BFD74293",
+            "fields": {
+                "maliciousScanningContentVersion": {
+                    "type": "NUMBER_INT64",
+                    "value": 1
+                },
+                "icon_color": {
+                    "type": "NUMBER_INT64",
+                    "value": -314141441
+                },
+                "signedShortcut": {
+                    "value": {
+                        "fileChecksum": "AaWED9dCuaGAOoMvkIhw2hTMyADE",
+                        "size": 23370,
+                        "downloadURL": "https://cvws.icloud-content.com/B/AaWED9dCuaGAOoMvkIhw2hTMyADE/${f}?o=Au2gm7PP8W7BW2XiWMDpg3tn8ZPXviTLiiuOQwBx51Vn7Rw8RlHC-6sVRjEU2_-yQw&v=1&x=3&a=CAog0Dy2xrmw1YbBi-ViVZJaZAGfpTKvMHxbUt669zCct3ESexDdiLnB6jEY3eWUw-oxIgEAUgTMyADEajAepBuNyOMvMUzuyRlQ4UWIfhNjVMBLdoH89xX4i2-GTxnsMIQVDst9aFNYYkuON31yMGlCMyEOjNFHf0773viMg341FQI4HWkR3FoxeHiise7ls_Oh2v8WtJ6gphsbBr0z4Q&e=1712222188&fl=&r=f60c4f90-f539-4860-81f6-6e5cc518f57e-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=CayYRYofjXG4ubdOFozfOAtX2TA"
+                    },
+                    "type": "ASSETID"
+                },
+                "icon_glyph": {
+                    "type": "NUMBER_INT64",
+                    "value": 59693
+                },
+                "signingCertificateExpirationDate": {
+                    "value": 1721892020000,
+                    "type": "TIMESTAMP"
+                },
+                "shortcut": {
+                    "value": {
+                        "size": 3281,
+                        "downloadURL": "https://cvws.icloud-content.com/B/AXPkSbqqotZ4anr9dPNtePNUiRPW/${f}?o=Aijq4LwtTZOtlJdzXkv4CDYjBU_DWHLfZCMCGj-7TQAkGSC9QRcp8gQuOzB8GGvQJg&v=1&x=3&a=CAogbGRnGsQP0Xm0FJQv0rbDgDKfOsoAsQuDsheiYSbNYWMSexDeiLnB6jEY3uWUw-oxIgEAUgRUiRPWajDeZK6JRxhzex_1HZfyvpWfb6p8NG8HTbne_-9dFoB5yYNyt8HFettTEHTBeojjLAxyMOaqeiYAkYTSehbWFWTbjTHnsnIHqitF2x15e0Yu-9uXeh4hgaPlQIAyqhsOJZTGLw&e=1712222188&fl=&r=f60c4f90-f539-4860-81f6-6e5cc518f57e-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=6L_sjAXFOOYxRC7zbjNDOwp30zA",
+                        "fileChecksum": "AXPkSbqqotZ4anr9dPNtePNUiRPW"
+                    },
+                    "type": "ASSETID"
+                },
+                "icon": {
+                    "value": {
+                        "fileChecksum": "AZqbk7E7he6IyvKTlOQLlMLX4Kvs",
+                        "downloadURL": "https://cvws.icloud-content.com/B/AZqbk7E7he6IyvKTlOQLlMLX4Kvs/${f}?o=AjAOECgccovPqFmF1AhsJ2nfG0TLdAf52S7B4jfBng6bEk3FAXOEBzslC9-PXYf9cA&v=1&x=3&a=CAogqKL47VvJnctUckUyorPlolumVAeFT0jDac7vZQTkkjgSexDfiLnB6jEY3-WUw-oxIgEAUgTX4KvsajBwsSzBDRvKcuRkzTDg8MxJpD8ahy9UgyvVsCqpc2_6pwW0Jx3CGEodz58N7YarI4VyMAusxx_1ofLBW7x8UXBXCpYk37E3SRqzKACOqfWW9d9zC5hqFsi8nnDLCGT2tebUlQ&e=1712222188&fl=&r=f60c4f90-f539-4860-81f6-6e5cc518f57e-1&k=_&ckc=com.apple.shortcuts&ckz=_defaultZone&p=33&s=XWC1-nvvAFtLmqKjqVsy4v5JZdw",
+                        "size": 17948
+                    },
+                    "type": "ASSETID"
+                },
+                "signingStatus": {
+                    "value": "APPROVED",
+                    "type": "STRING"
+                },
+                "name": {
+                    "type": "STRING",
+                    "value": "Overlay logo"
+                }
+            },
+            "created": {
+                "timestamp": 1649217664848,
+                "deviceID": "BE8C6471-6B7F-4AF8-8B13-0318FC800C2E",
+                "userRecordName": "_bc43d2662d27d57a905202643637d01c"
+            },
+            "recordChangeTag": "l1n1m6h3"
+        },
+        "shortcut": {
+            "WFWorkflowMinimumClientVersionString": "1113",
+            "WFWorkflowMinimumClientVersion": 1113,
+            "WFWorkflowIcon": {
+                "WFWorkflowIconStartColor": -314141441,
+                "WFWorkflowIconGlyphNumber": 59693
+            },
+            "WFWorkflowClientVersion": "1146.11.1",
+            "WFWorkflowOutputContentItemClasses": [],
+            "WFWorkflowHasOutputFallback": false,
+            "WFWorkflowNoInputBehavior": {
+                "Name": "WFWorkflowNoInputBehaviorAskForInput",
+                "Parameters": {
+                    "ItemClass": "WFPhotoMediaContentItem",
+                    "SerializedParameters": {}
+                }
+            },
+            "WFWorkflowActions": [
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "Takes a logo stored in Files, resizes it to 150px, and overlays it 200px away from the bottom right of another image."
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {
+                        "WFCommentActionText": "Use this shortcut to add your company logo to images at a specific size and space on your images."
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.detect.images",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "Type": "ExtensionInput"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "UUID": "0BE3618F-D906-451C-93EC-BD4B426F4450"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.documentpicker.open",
+                    "WFWorkflowActionParameters": {
+                        "WFGetFilePath": "Design/Icons/twit-logo.PNG",
+                        "UUID": "3CE52259-2DFB-4F5F-812D-F2A5D62D8156",
+                        "WFGetFolderContents": true
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.image.resize",
+                    "WFWorkflowActionParameters": {
+                        "WFImageResizeWidth": "150",
+                        "WFImage": {
+                            "Value": {
+                                "OutputUUID": "3CE52259-2DFB-4F5F-812D-F2A5D62D8156",
+                                "Type": "ActionOutput",
+                                "OutputName": "File"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "UUID": "B7DD3834-7C5F-48D3-A2C2-52CC36F3C239"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.properties.images",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "0BE3618F-D906-451C-93EC-BD4B426F4450",
+                                "Type": "ActionOutput",
+                                "OutputName": "Images"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFContentItemPropertyName": "Height",
+                        "UUID": "6AD41FC7-183B-4639-87C7-E502C41D5672"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.math",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "6AD41FC7-183B-4639-87C7-E502C41D5672",
+                                "Type": "ActionOutput",
+                                "OutputName": "Height"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFMathOperation": "-",
+                        "UUID": "648F7A63-F6E9-4614-A38A-DE7FFB99C463",
+                        "WFMathOperand": "200"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.properties.images",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "0BE3618F-D906-451C-93EC-BD4B426F4450",
+                                "Type": "ActionOutput",
+                                "OutputName": "Images"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFContentItemPropertyName": "Width",
+                        "UUID": "164B2DA0-CA35-4330-AA61-AB33850F3351"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.math",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "164B2DA0-CA35-4330-AA61-AB33850F3351",
+                                "Type": "ActionOutput",
+                                "OutputName": "Width"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFMathOperation": "-",
+                        "UUID": "63506042-7E92-4994-9C29-4AC97693C22F",
+                        "WFMathOperand": "200"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.overlayimageonimage",
+                    "WFWorkflowActionParameters": {
+                        "WFImagePosition": "Custom",
+                        "WFImageX": {
+                            "Value": {
+                                "OutputUUID": "63506042-7E92-4994-9C29-4AC97693C22F",
+                                "Type": "ActionOutput",
+                                "OutputName": "Calculation Result"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFOverlayImageOpacity": "100",
+                        "UUID": "AC12B317-EC7E-4686-91F5-0CE11532D578",
+                        "WFRotation": "0",
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "0BE3618F-D906-451C-93EC-BD4B426F4450",
+                                "Type": "ActionOutput",
+                                "OutputName": "Images"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFShouldShowImageEditor": false,
+                        "WFImageY": {
+                            "Value": {
+                                "OutputUUID": "648F7A63-F6E9-4614-A38A-DE7FFB99C463",
+                                "Type": "ActionOutput",
+                                "OutputName": "Calculation Result"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "WFImage": {
+                            "Value": {
+                                "OutputUUID": "B7DD3834-7C5F-48D3-A2C2-52CC36F3C239",
+                                "Type": "ActionOutput",
+                                "OutputName": "Resized Image"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        }
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.savetocameraroll",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "AC12B317-EC7E-4686-91F5-0CE11532D578",
+                                "Type": "ActionOutput",
+                                "OutputName": "Overlaid Image"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        },
+                        "UUID": "70D462B9-2D86-4143-BF03-DA100022C94D"
+                    }
+                },
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.previewdocument",
+                    "WFWorkflowActionParameters": {
+                        "WFInput": {
+                            "Value": {
+                                "OutputUUID": "70D462B9-2D86-4143-BF03-DA100022C94D",
+                                "Type": "ActionOutput",
+                                "OutputName": "Saved Photo Media"
+                            },
+                            "WFSerializationType": "WFTextTokenAttachment"
+                        }
+                    }
+                }
+            ],
+            "WFWorkflowInputContentItemClasses": [
+                "WFAppStoreAppContentItem",
+                "WFArticleContentItem",
+                "WFContactContentItem",
+                "WFDateContentItem",
+                "WFEmailAddressContentItem",
+                "WFGenericFileContentItem",
+                "WFImageContentItem",
+                "WFiTunesProductContentItem",
+                "WFLocationContentItem",
+                "WFDCMapsLinkContentItem",
+                "WFAVAssetContentItem",
+                "WFPDFContentItem",
+                "WFPhoneNumberContentItem",
+                "WFRichTextContentItem",
+                "WFSafariWebPageContentItem",
+                "WFStringContentItem",
+                "WFURLContentItem"
+            ],
+            "WFWorkflowTypes": [
+                "ActionExtension"
+            ],
+            "WFWorkflowImportQuestions": [],
+            "WFQuickActionSurfaces": [],
+            "WFWorkflowHasShortcutInputVariables": true
+        }
+    }
+]
