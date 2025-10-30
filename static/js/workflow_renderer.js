@@ -291,18 +291,61 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         const titleWrap = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
         titleWrap.setAttribute('class', 'node-title-wrap');
 
+        // --- 标题和副标题动态设置 ---
+        let mainTitle = d.name || '未命名节点';
+        let subTitleText = getNodeMenuPath(d); // 默认副标题为菜单路径
+
+        const wfControlFlowMode = d.WFControlFlowMode; // CORRECTED: Access hoisted property
+
+        if (actionIdentifier === 'is.workflow.actions.conditional') {
+            const originalName = d.name;
+            switch (wfControlFlowMode) {
+                case 0:
+                    mainTitle = "If (如果)";
+                    // 如果有自定义名称，则将其作为副标题
+                    if (originalName && originalName !== 'Conditional') subTitleText = originalName;
+                    break;
+                case 1:
+                    mainTitle = "Otherwise (否则)";
+                    subTitleText = 'If...End If'; // 清晰指示其所属结构
+                    break;
+                case 2:
+                    mainTitle = "End If (结束如果)";
+                    // 如果有自定义输出名称，则将其作为副标题
+                    subTitleText = d.tool?.params?.CustomOutputName || 'If...End If';
+                    break;
+                default:
+                    // 保持默认标题
+                    break;
+            }
+        } else if (actionIdentifier === 'is.workflow.actions.repeat.each' || actionIdentifier === 'is.workflow.actions.repeat.count') {
+            const originalName = d.name;
+            switch (wfControlFlowMode) {
+                case 0:
+                    mainTitle = (actionIdentifier === 'is.workflow.actions.repeat.count') ? "Repeat Count (循环n次)" : "Repeat with Each (循环处理)";
+                    if (originalName && originalName !== 'Repeat with Each' && originalName !== 'Repeat') subTitleText = originalName;
+                    break;
+                case 2:
+                    mainTitle = "End Repeat (结束循环)";
+                    subTitleText = d.tool?.params?.CustomOutputName || 'Repeat...End Repeat';
+                    break;
+                default:
+                    // 保持默认标题
+                    break;
+            }
+        }
+
         // 主标题
         const titleDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
         titleDiv.setAttribute('class', 'node-title');
-        titleDiv.textContent = d.name || '未命名节点';
+        titleDiv.textContent = mainTitle;
         titleWrap.appendChild(titleDiv);
 
-        // 副标题（菜单路径）
-        const subtitle = getNodeMenuPath(d);
-        if (subtitle) {
+        // 副标题
+        if (subTitleText) {
             const subtitleDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
             subtitleDiv.setAttribute('class', 'node-subtitle');
-            subtitleDiv.textContent = subtitle;
+            subtitleDiv.textContent = subTitleText;
             titleWrap.appendChild(subtitleDiv);
         }
 

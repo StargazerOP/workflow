@@ -2830,6 +2830,7 @@ function updateConnectedLinks(node) {
     });
 }
 
+
 // 显示节点详情
 function showNodeDetails(nodeId) {
     const node = nodeMap[nodeId];
@@ -2854,7 +2855,40 @@ function showNodeDetails(nodeId) {
     }
     
     // 设置节点标题
-    const nodeName = node.name || '未命名节点';
+    let nodeName = node.name || '未命名节点';
+    let subTitleText = getNodeMenuPath(node);
+    const actionIdentifier = node.tool ? node.tool.name : null;
+    const wfControlFlowMode = node.WFControlFlowMode; // Access hoisted property
+
+    if (actionIdentifier === 'is.workflow.actions.conditional') {
+        const originalName = node.name;
+        switch (wfControlFlowMode) {
+            case 0:
+                nodeName = "If (如果)";
+                if (originalName && originalName !== 'Conditional') subTitleText = originalName;
+                break;
+            case 1:
+                nodeName = "Otherwise (否则)";
+                subTitleText = 'If...End If';
+                break;
+            case 2:
+                nodeName = "End If (结束如果)";
+                subTitleText = node.tool?.params?.CustomOutputName || 'If...End If';
+                break;
+        }
+    } else if (actionIdentifier === 'is.workflow.actions.repeat.each' || actionIdentifier === 'is.workflow.actions.repeat.count') {
+        const originalName = node.name;
+        switch (wfControlFlowMode) {
+            case 0:
+                nodeName = (actionIdentifier === 'is.workflow.actions.repeat.count') ? "Repeat Count (循环n次)" : "Repeat with Each (循环处理)";
+                if (originalName && originalName !== 'Repeat with Each' && originalName !== 'Repeat') subTitleText = originalName;
+                break;
+            case 2:
+                nodeName = "End Repeat (结束循环)";
+                subTitleText = node.tool?.params?.CustomOutputName || 'Repeat...End Repeat';
+                break;
+        }
+    }
     
     // 创建可编辑的标题
     titleElement.innerHTML = '';
@@ -2880,9 +2914,8 @@ function showNodeDetails(nodeId) {
     
     // 设置副标题（菜单路径）- 使用与节点卡片相同的逻辑
     if (subtitleElement) {
-        const menuPath = getNodeMenuPath(node);
-        if (menuPath) {
-            subtitleElement.textContent = menuPath;
+        if (subTitleText) {
+            subtitleElement.textContent = subTitleText;
         } else {
             subtitleElement.textContent = '';
         }
@@ -3102,6 +3135,61 @@ function renderParams(containerEl, paramsObj, nodeId) {
 
     // 行渲染
     function row(root, r, opts, topBlocks) {
+        const v = getByPath(root, r.path);
+        if (r.name === 'WFControlFlowMode') {
+            const wrap = document.createElement('div');
+            wrap.className = 'row';
+            const lab = document.createElement('div');
+            lab.className = 'row__label';
+            lab.textContent = 'Control Flow Mode';
+            lab.title = r.path;
+            const fld = document.createElement('div');
+            fld.className = 'row__field';
+
+            const select = document.createElement('select');
+            select.className = 'input';
+            select.dataset.nodeId = nodeId;
+            select.dataset.paramPath = r.path;
+
+            const actionIdentifier = nodeMap[nodeId]?.tool?.name || '';
+            let options = {};
+
+            if (actionIdentifier === 'is.workflow.actions.conditional') {
+                options = {
+                    '0': 'If (条件开始)',
+                    '1': 'Otherwise (否则)',
+                    '2': 'End If (结束条件)'
+                };
+            } else if (actionIdentifier === 'is.workflow.actions.repeat.each' || actionIdentifier === 'is.workflow.actions.repeat.count') {
+                options = {
+                    '0': 'Start Repeat (循环开始)',
+                    '2': 'End Repeat (结束循环)'
+                };
+            }
+
+            for (const val in options) {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = options[val];
+                if (String(v) === val) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            }
+
+            select.onchange = () => {
+                const numericValue = parseInt(select.value, 10);
+                setByPath(root, r.path, numericValue);
+                const event = new Event('change');
+                event.target = select;
+                handleParameterChange(event);
+                showNodeDetails(nodeId); 
+            };
+
+            fld.appendChild(select);
+            wrap.append(lab, fld);
+            return wrap;
+        }
         const wrap = document.createElement('div');
         wrap.className = 'row';
         const lab = document.createElement('div');
@@ -3110,7 +3198,6 @@ function renderParams(containerEl, paramsObj, nodeId) {
         lab.title = r.path;
         const fld = document.createElement('div');
         fld.className = 'row__field';
-        const v = getByPath(root, r.path);
         const t = typeof v;
 
         // 识别数值型字符串，例如 "123", "-4.5", "1e3"
