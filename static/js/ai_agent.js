@@ -99,6 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
             updateSubmitButtonState();
             updateCharCounter();
 
+            const selectedNodeElements = selectedNodesList.querySelectorAll('.selected-node-tag');
+            const nodeIds = Array.from(selectedNodeElements).map(el => el.dataset.nodeId);
+
             try {
                 const response = await fetch('/ai_analysis', {
                     method: 'POST',
@@ -106,9 +109,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        query: message,
+                        input: message,
                         mode: currentAiMode,
-                        // TODO: Add selected nodes if necessary
+                        selected_node_ids: nodeIds,
+                        workflow_data: window.workflowData || {}
                     }),
                 });
 

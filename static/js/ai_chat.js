@@ -439,7 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // 2. 构建请求体
                 const requestBody = {
                     input: userMessageContent,
-                    mode: currentMode.toLowerCase().replace(/ & /g, '-'), // e.g., "Explain" -> "explain"
+                    mode: currentMode, // 直接传递 "Explain"，无需转换
                     selected_node_ids: selectedNodes.map(n => n.id),
                     workflow_data: workflowData
                 };

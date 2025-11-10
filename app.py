@@ -851,7 +851,10 @@ def ai_analysis():
         relevant_tools = filter_tools(user_input, AVAILABLE_TOOLS, max_count=40)
         tool_list_str = "\n".join([f"- {name} ({info.get('中文名称', 'N/A')}): {info.get('一句话中文描述', 'N/A')}" for name, info in relevant_tools.items()])
 
-        if mode == 'point-and-edit' and selected_node_ids:
+        if mode == 'Explain':
+            if not selected_node_ids:
+                return jsonify({'response': '请先在工作流中选中一个或多个节点，再进行提问或修改操作。'})
+            
             # 1. 提取选定节点及其上下文的信息
             nodes_map = workflow_data.get('nodes', {})
             selected_nodes_context = {}
