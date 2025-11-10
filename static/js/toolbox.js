@@ -1004,8 +1004,10 @@ async function initToolbox() {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         // 将其设为全局变量，以便其他脚本（如ai_chat.js）可以访问
-        window.toolboxItems = await response.json();
-        console.log("Successfully loaded toolbox items from tboxItem.json and set to window.toolboxItems");
+        const items = await response.json();
+        window.toolboxItems = items;
+        window.allToolboxItems = items; // Also assign to allToolboxItems for prediction
+        console.log("Successfully loaded toolbox items from tboxItem.json and set to window.toolboxItems and window.allToolboxItems");
     } catch (error) {
         console.error("Could not load toolbox items:", error);
         toolboxContainer.innerHTML = '<p class="error" style="color: red; padding: 10px;">Error loading tools. Check console for details.</p>';
@@ -1220,6 +1222,42 @@ async function initToolbox() {
     } catch (error) {
         console.error('Error loading last recommended tools:', error);
     }
+
+    // Add Prediction Toggle Switch
+    const predictionContainer = document.createElement('div');
+    predictionContainer.className = 'prediction-switch-container';
+
+    const predictionLabel = document.createElement('span');
+    predictionLabel.className = 'prediction-switch-label';
+    predictionLabel.textContent = '开启预测';
+    
+    const switchLabel = document.createElement('label');
+    switchLabel.className = 'switch';
+    
+    const switchInput = document.createElement('input');
+    switchInput.type = 'checkbox';
+    switchInput.id = 'prediction-switch';
+    
+    const switchSlider = document.createElement('span');
+    switchSlider.className = 'slider round';
+    
+    switchLabel.appendChild(switchInput);
+    switchLabel.appendChild(switchSlider);
+    
+    predictionContainer.appendChild(predictionLabel);
+    predictionContainer.appendChild(switchLabel);
+
+    // Add loader
+    const loader = document.createElement('div');
+    loader.className = 'loader';
+    loader.id = 'prediction-loader';
+    loader.style.display = 'none'; // Initially hidden
+    predictionContainer.appendChild(loader);
+    
+    toolboxContainer.appendChild(predictionContainer);
+
+    // Add event listener for the prediction switch
+    initPredictionSwitch();
 }
 
 function toggleSidebarCollapse() {
@@ -1565,3 +1603,197 @@ function updateRecommendedTools(toolNames) {
 
 // 将函数挂载到 window 对象，以便 ai_chat.js 可以调用
 window.updateRecommendedTools = updateRecommendedTools;
+
+/**
+ * Initializes the prediction switch functionality.
+ */
+function initPredictionSwitch() {
+    const switchInput = document.getElementById('prediction-switch');
+    if (!switchInput) {
+        console.error('Prediction switch not found!');
+        return;
+    }
+
+    switchInput.addEventListener('change', async (event) => {
+        console.log('[DEBUG] Prediction switch toggled. Checked:', event.target.checked);
+        const loader = document.getElementById('prediction-loader');
+        
+        if (event.target.checked) {
+            if (loader) loader.style.display = 'block';
+            try {
+                const currentWorkflow = window.getWorkflowData();
+                console.log('[DEBUG] Current workflow data for prediction:', JSON.stringify(currentWorkflow, null, 2));
+
+                if (!currentWorkflow || !currentWorkflow.nodes || Object.keys(currentWorkflow.nodes).length <= 1) {
+                    console.log('[DEBUG] Workflow is empty or contains only a start node. No prediction will be made.');
+                    if (window.clearPredictedNodes) window.clearPredictedNodes();
+                    return;
+                }
+
+                const predictedToolNames = await getPredictedNextTools(currentWorkflow);
+                console.log('[DEBUG] Received predicted tool names from backend:', predictedToolNames);
+                
+                if (predictedToolNames && predictedToolNames.length > 0) {
+                    const predictedTools = predictedToolNames
+                        .map(name => {
+                            // Find tool in the comprehensive list by its identifier
+                            const tool = window.allToolboxItems.find(item => item.template.tool.name === name);
+                            if (!tool) {
+                                console.warn(`[DEBUG] Predicted tool with identifier "${name}" not found in allToolboxItems.`);
+                                return null;
+                            }
+                            // The renderer expects a simple object with name and name_zh
+                            return { name: tool.template.tool.name, name_zh: tool.name_zh };
+                        })
+                        .filter(item => item); // Filter out nulls
+                    
+                    console.log('[DEBUG] Found full tool objects for rendering:', predictedTools);
+
+                    if (window.workflowRenderer && typeof window.workflowRenderer.renderPredictedNodes === 'function') {
+                        console.log('[DEBUG] Calling window.workflowRenderer.renderPredictedNodes...');
+                        window.workflowRenderer.renderPredictedNodes(predictedTools);
+                    } else {
+                        console.error('[DEBUG] FATAL: renderPredictedNodes function not found on window.workflowRenderer.');
+                    }
+                } else {
+                    console.log('[DEBUG] No predictions returned or predictions array is empty. Clearing any existing predictions.');
+                    if (window.workflowRenderer && typeof window.workflowRenderer.clearPredictedNodes === 'function') {
+                        window.workflowRenderer.clearPredictedNodes();
+                    }
+                }
+            } catch (error) {
+                console.error('[DEBUG] Error during prediction or rendering process:', error);
+            } finally {
+                if (loader) loader.style.display = 'none';
+                console.log('[DEBUG] Prediction process finished.');
+            }
+        } else {
+            console.log('[DEBUG] Clearing predicted nodes because switch is off.');
+            if (window.workflowRenderer && typeof window.workflowRenderer.clearPredictedNodes === 'function') {
+                window.workflowRenderer.clearPredictedNodes();
+            } else {
+                console.error('[DEBUG] FATAL: clearPredictedNodes function not found on window.workflowRenderer.');
+            }
+        }
+    });
+}
+
+
+/**
+ * Finds all leaf nodes in the current workflow.
+ * A leaf node is a node that has no outgoing connections (next, branches, etc.).
+ * @returns {Array<Object>} An array of leaf node objects from the nodeMap.
+ */
+function findLeafNodes() {
+    console.log("[DEBUG] findLeafNodes (in toolbox.js) called.");
+    if (!window.nodeMap || Object.keys(window.nodeMap).length === 0) {
+        console.log("[DEBUG] No nodeMap or it's empty.");
+        return [];
+    }
+
+    const leafNodes = [];
+    const nodeIds = Object.keys(window.nodeMap);
+    console.log(`[DEBUG] Checking ${nodeIds.length} nodes.`);
+
+    for (const nodeId of nodeIds) {
+        const node = window.nodeMap[nodeId];
+        let isLeaf = true;
+        let reason = "is a potential leaf";
+
+        // Check for any outgoing connections
+        if (node.next) {
+            isLeaf = false;
+            reason = `has next: ${node.next}`;
+        } else if (node.type === 'condition' && (node.true_branch || node.false_branch)) {
+            isLeaf = false;
+            reason = `is condition with branches`;
+        } else if (node.type === 'parallel' && node.branches && node.branches.length > 0) {
+            isLeaf = false;
+            reason = `is parallel with branches`;
+        } else if (node.type === 'loop' && (node.next_in_loop || node.next_after_loop)) {
+            isLeaf = false;
+            reason = `is loop with next`;
+        }
+        
+        // An end node is always a leaf.
+        if (node.type === 'end') {
+            isLeaf = true;
+            reason = "is an end node";
+        }
+
+        console.log(`[DEBUG] Node ${node.id} (${node.name}): isLeaf = ${isLeaf}. Reason: ${reason}`);
+
+        if (isLeaf) {
+            leafNodes.push(node);
+        }
+    }
+    
+    console.log(`[DEBUG] Found ${leafNodes.length} leaf nodes.`);
+    
+    if (leafNodes.length === 0 && nodeIds.length > 0) {
+        const lastNodeId = nodeIds.reduce((a, b) => {
+            const idA = parseInt(a.split('_')[1] || 0);
+            const idB = parseInt(b.split('_')[1] || 0);
+            return idA > idB ? a : b;
+        });
+        if (window.nodeMap[lastNodeId]) {
+            console.warn("[DEBUG] No leaf nodes found, falling back to the node with the highest ID: " + lastNodeId);
+            return [window.nodeMap[lastNodeId]];
+        }
+    }
+
+    return leafNodes;
+}
+
+
+/**
+ * Fetches next tool predictions from the backend.
+ * @param {object} workflowData The current workflow data.
+ * @returns {Promise<string[]>} A promise that resolves to an array of predicted tool names.
+ */
+async function getPredictedNextTools(workflowData) {
+    console.log('[DEBUG] getPredictedNextTools called with workflow:', workflowData);
+    
+    // Find the last node to send its name for context
+    const leafNodes = findLeafNodes();
+    if (leafNodes.length === 0) {
+        console.warn('[DEBUG] No leaf nodes found, cannot get prediction.');
+        return [];
+    }
+    const lastNode = leafNodes[0];
+    const lastNodeName = lastNode.tool ? lastNode.tool.name : lastNode.name;
+    console.log(`[DEBUG] Identified last node for prediction: '${lastNodeName}' (ID: ${lastNode.id})`);
+
+    try {
+        const response = await fetch('/predict_next_step', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                last_node_name: lastNodeName,
+                workflow_data: workflowData,
+            }),
+        });
+
+        console.log('[DEBUG] Received response from /predict_next_step, status:', response.status);
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`[DEBUG] Prediction request failed with status ${response.status}:`, errorText);
+            throw new Error(`Network response was not ok: ${errorText}`);
+        }
+
+        const data = await response.json();
+        console.log('[DEBUG] Parsed prediction response JSON:', data);
+
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        return data.predictions || [];
+    } catch (error) {
+        console.error('[DEBUG] Failed to fetch predictions:', error);
+        return []; // Return empty array on failure
+    }
+}

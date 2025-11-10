@@ -2903,7 +2903,7 @@ select.input:focus {
     z-index: 100;
     overflow: hidden;
     color: #ebebeb;
-    height: 100vh; /* 占满视口高度 */
+    height: 100%; /* 占满父容器高度 */
     display: flex;
     flex-direction: column;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
@@ -3493,6 +3493,7 @@ select.input:focus {
     transition: width 0.3s ease;
     flex-shrink: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    position: relative; /* Make this a positioning context for the switch */
 }
 
 #toolbox-container.three-level-sidebar.collapsed {
@@ -3557,8 +3558,7 @@ select.input:focus {
     flex-grow: 1;
     overflow-y: auto;
     padding: 0 8px;
-    /* 限制最大高度，防止溢出屏幕并优化动画性能 */
-    max-height: calc(100vh - 190px); /* 100vh - 顶部header (70px) - 侧边栏头部和搜索框 (约 120px) */
+    /* flex-grow and overflow will handle the height and scrolling */
 }
 
 .sidebar-category, .sidebar-subcategory {
@@ -3740,4 +3740,107 @@ select.input:focus {
 .sidebar-draggable-item.dragging {
     opacity: 0.5;
     background-color: #e9ebef;
+}
+
+/* Prediction Feature Switch */
+.prediction-switch-label {
+    color: #333 !important; /* Ensure text is visible, use !important to override any conflicting styles */
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.prediction-switch-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    background-color: #f7f7f7;
+    border-top: 1px solid #e0e0e0;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.loader {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+}
+
+input:checked + .slider {
+    background-color: #2196F3;
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+.slider.round {
+    border-radius: 24px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* Predicted Node Style */
+.predicted-node .node-shape {
+    stroke-dasharray: 5, 5;
+    stroke: #2970FF;
+    stroke-width: 2px;
+    fill: rgba(239, 246, 255, 0.5); /* Light blue fill */
+}
+
+.predicted-link {
+    stroke-dasharray: 5, 5;
+    stroke: #2970FF;
+    opacity: 0.6;
 }

@@ -600,6 +600,8 @@ def unconvert_values_from_string(obj):
         return {k: unconvert_values_from_string(v) for k, v in obj.items()}
     return obj
 
+
+
 @app.route('/load_workflow', methods=['GET'])
 def load_workflow():
     """根据文件名加载工作流，并记录其原始格式"""
@@ -643,7 +645,6 @@ def load_workflow():
     except Exception as e:
         app.logger.error(f"加载工作流时发生错误: {e}", exc_info=True)
         return jsonify({"error": f"处理文件时发生内部错误: {e}"}), 500
-
 
 
 # --- 修改后的保存路由函数 ---
@@ -840,6 +841,10 @@ def ai_analysis():
             -   目的: 简要说明此步骤要完成的任务。
             -   关键参数建议: 列出需要用户关注或填写的关键参数及其建议值或说明。
             -   数据流: 清晰说明此步骤的输入来自哪里（例如，上一步的输出、用户输入等），以及其输出将用于哪个步骤。
+
+## 模式: Next Step Prediction (下一步预测)
+-   目标: 基于当前工作流的最后一个节点，从“可用工具列表”中推荐最可能使用的3个工具。
+-   输出格式: **必须**返回一个JSON格式的字符串数组，其中只包含推荐的工具ID。例如: `["is.workflow.actions.text.split", "is.workflow.actions.showresult", "is.workflow.actions.setvariable"]`
 """
         
         final_user_prompt = ""
@@ -1013,6 +1018,86 @@ def save_recommended_tools():
         
     except Exception as e:
         logging.error(f"保存推荐工具时出错: {str(e)}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/predict_next_step', methods=['POST'])
+def predict_next_step():
+    print("\n[DEBUG] --- /predict_next_step endpoint called ---", file=sys.stderr)
+    try:
+        data = request.json
+        print(f"[DEBUG] Received request data: {json.dumps(data, indent=2, ensure_ascii=False)}", file=sys.stderr)
+
+        last_node_name = data.get('last_node_name', '')
+        workflow_data = data.get('workflow_data', {})
+        
+        print(f"[DEBUG] Extracted last_node_name: '{last_node_name}'", file=sys.stderr)
+
+        # 1. 构建 System Prompt
+        system_prompt = f"""
+你是一个专业的、严格的自动化工作流构建助手。你的核心任务是根据用户提供的上下文和工具集，来完成指定模式下的任务。
+# 核心规则
+1.  忠于工具集: 你的所有建议、生成和编辑都必须严格基于提供的“可用工具列表”。绝不允许虚构或推荐列表之外的任何工具。
+2.  精确匹配: 如果在工具集中找不到能满足用户请求的工具，你必须明确回答：“根据可用的工具，无法完成该请求。”
+3.  结构化输出: 你的回答必须清晰、结构化，并严格遵循每个模式的格式要求。禁止使用任何代码块标记（如 ```）。
+# 任务模式详解
+## 模式: Next Step Prediction (下一步预测)
+-   目标: 基于当前工作流的最后一个节点，从“可用工具列表”中推荐最可能使用的3个工具。
+-   输出格式: **必须**返回一个JSON格式的字符串数组，其中只包含推荐的工具ID。例如: `["is.workflow.actions.text.split", "is.workflow.actions.showresult", "is.workflow.actions.setvariable"]`
+"""
+        # 2. 构建 User Prompt
+        nodes_map = workflow_data.get('nodes', {})
+        node_names = [node.get('name', '未知节点') for nid, node in nodes_map.items() if nid != 'node_1']
+        context_nodes = " -> ".join(node_names[-3:])
+        
+        query_for_filter = f"{last_node_name} {context_nodes}"
+        relevant_tools = filter_tools(query_for_filter, AVAILABLE_TOOLS, max_count=50)
+        tool_list_str = "\n".join([f"- {name} ({info.get('中文名称', 'N/A')}): {info.get('一句话中文描述', 'N/A')}" for name, info in relevant_tools.items()])
+
+        user_prompt = f"""
+# 任务上下文
+- 模式: Next Step Prediction
+- 当前工作流的最后几个节点: "{context_nodes}"
+- 当前最后一个节点的名称: "{last_node_name}"
+## 可用工具列表
+{tool_list_str}
+---
+请根据以上上下文，严格按照 "Next Step Prediction" 模式的输出格式，为我推荐接下来最可能使用的3个工具。
+"""
+        print(f"[DEBUG] Constructed user_prompt for LLM:\n{user_prompt}", file=sys.stderr)
+
+        # 3. 调用大语言模型API
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            temperature=TEMPERATURE,
+        )
+        ai_response_text = response.choices[0].message.content.strip()
+        print(f"[DEBUG] Received raw response from LLM: {ai_response_text}", file=sys.stderr)
+
+        # 4. 解析模型的返回结果
+        try:
+            predictions = json.loads(ai_response_text)
+            if not isinstance(predictions, list):
+                raise json.JSONDecodeError("Response is not a list.", ai_response_text, 0)
+        except json.JSONDecodeError as e:
+            print(f"[DEBUG] AI response is not valid JSON ({e}), attempting regex extraction.", file=sys.stderr)
+            predictions = re.findall(r'["\'](is\.workflow\.actions\.[a-zA-Z0-9\.]+?)["\']', ai_response_text)
+            if not predictions:
+                 predictions = re.findall(r'["\']([a-zA-Z0-9\.\-]+?)["\']', ai_response_text)
+
+
+        print(f"[DEBUG] Parsed predictions: {predictions}", file=sys.stderr)
+        
+        final_predictions = predictions[:3]
+        print(f"[DEBUG] Returning final predictions to frontend: {final_predictions}", file=sys.stderr)
+        return jsonify({"predictions": final_predictions})
+
+    except Exception as e:
+        logging.error(f"下一步预测失败: {str(e)}", exc_info=True)
+        print(f"[DEBUG] Error in /predict_next_step: {e}", file=sys.stderr)
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':

@@ -435,3 +435,16 @@ function processRawNodeData(rawNodeData) {
 
     return cleanNodeData;
 }
+
+// ================= 暴露给全局的函数 =================
+/**
+ * 获取当前工作流的完整数据。
+ * @returns {object} 当前的 workflowData 对象。
+ */
+function getWorkflowData() {
+    console.log("[DEBUG] getWorkflowData() called, returning:", workflowData);
+    return workflowData;
+}
+
+// 将需要全局访问的函数附加到 window 对象
+window.getWorkflowData = getWorkflowData;
