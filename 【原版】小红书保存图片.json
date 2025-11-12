@@ -129,7 +129,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "89D6CC45-B495-4376-9092-C92C5B6043B1",
+                "GroupingIdentifier": "3821479B-C438-4953-9139-7912A4D759FB",
                 "UUID": "EF0987E8-7338-4AC6-A276-6F0C441D0DCB",
                 "WFControlFlowMode": 0,
                 "WFInput": {
@@ -191,7 +191,7 @@
             "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
             "WFWorkflowActionParameters": {
                 "CustomOutputName": "所有照片",
-                "GroupingIdentifier": "89D6CC45-B495-4376-9092-C92C5B6043B1",
+                "GroupingIdentifier": "3821479B-C438-4953-9139-7912A4D759FB",
                 "UUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
                 "WFControlFlowMode": 2
             }
@@ -221,7 +221,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "2302439F-2902-4F98-B566-30FECAC47778",
+                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
                 "UUID": "6775C69F-5E15-4ABF-B0DC-13F392EDDA8E",
                 "WFCondition": 2,
                 "WFControlFlowMode": 0,
@@ -272,7 +272,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "2302439F-2902-4F98-B566-30FECAC47778",
+                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
                 "UUID": "1470869F-B13F-4820-845A-F2211CF8B3F4",
                 "WFControlFlowMode": 1
             }
@@ -304,7 +304,7 @@
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
                 "CustomOutputName": "选择的照片",
-                "GroupingIdentifier": "2302439F-2902-4F98-B566-30FECAC47778",
+                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
                 "UUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
                 "WFControlFlowMode": 2
             }

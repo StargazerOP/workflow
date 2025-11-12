@@ -807,24 +807,12 @@
             const exportBtn = document.getElementById('export-shortcut-btn');
             if (exportBtn) {
                 exportBtn.addEventListener('click', function() {
-                    if (!workflowData) {
-                        alert("没有可导出的工作流数据。");
-                        return;
-                    }
-                    try {
-                        const externalData = convertInternalToExternal(workflowData);
-                        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(externalData, null, 2));
-                        const downloadAnchorNode = document.createElement('a');
-                        downloadAnchorNode.setAttribute("href",     dataStr);
-                        const filename = (currentWorkflowFilename || 'workflow').replace(/\.json$/, '');
-                        downloadAnchorNode.setAttribute("download", filename + ".shortcut.json");
-                        document.body.appendChild(downloadAnchorNode); // required for firefox
-                        downloadAnchorNode.click();
-                        downloadAnchorNode.remove();
-                        alert("已开始下载快捷指令文件。请手动将文件名后缀从 .shortcut.json 修改为 .shortcut。");
-                    } catch (error) {
-                        console.error("导出为快捷指令失败:", error);
-                        alert("导出失败: " + error.message);
+                    // **关键修改**: 调用在 workflow_data.js 中定义的、基于后端的新导出函数
+                    if (typeof exportWorkflow === 'function') {
+                        exportWorkflow();
+                    } else {
+                        alert('错误：导出功能未正确加载。');
+                        console.error('The exportWorkflow function is not defined. Make sure workflow_data.js is loaded correctly.');
                     }
                 });
             }
