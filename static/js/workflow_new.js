@@ -162,6 +162,14 @@ document.addEventListener('DOMContentLoaded', function()
         console.warn('未找到toolbox.js，工具栏未初始化');
     }
     
+    // 初始化功能块系统
+    if (typeof window.FunctionBlocks !== 'undefined' && window.FunctionBlocks.init) {
+        window.FunctionBlocks.init();
+        console.log('功能块系统初始化完成');
+    } else {
+        console.warn('未找到function_blocks.js，功能块系统未初始化');
+    }
+    
     // 再初始化工作流
     initializeEditor();
     
@@ -852,7 +860,9 @@ function createPathFromPoints(points) {
     return lineGenerator(points);
 }
 
-function drawWorkflow() {
+// 将 drawWorkflow 导出到全局作用域
+window.drawWorkflow = // 将 drawWorkflow 导出到全局作用域
+window.drawWorkflow = function drawWorkflow() {
     try {
         console.log("开始绘制工作流");
         
@@ -885,14 +895,23 @@ function drawWorkflow() {
         // **重要**：调整添加顺序以控制渲染层级。先添加的在下层。
         linkGroup = zoomGroup.append('g').attr('class', 'links'); // 先添加连接线组，使其位于底层
         const stickyNoteGroup = zoomGroup.append('g').attr('class', 'sticky-notes');
+        const functionBlockGroup = zoomGroup.append('g').attr('class', 'function-blocks'); // 功能块组，在节点下方
         nodeGroup = zoomGroup.append('g').attr('class', 'nodes'); // 后添加节点组，使其位于上层
         const sharedDescGroup = zoomGroup.append('g').attr('class', 'shared-descriptions');
         
         // 绘图函数的调用顺序保持不变，因为 drawLinks 依赖于 drawNodes 计算出的节点位置
-        // 先绘制节点（更新高度）
+        // 先绘制功能块（在节点下方）
+        if (typeof window.drawFunctionBlocks === 'function') {
+            window.drawFunctionBlocks(functionBlockGroup);
+        } else if (window.FunctionBlocks && typeof window.FunctionBlocks.draw === 'function') {
+            // 备用：如果 drawFunctionBlocks 不在全局作用域，尝试从 FunctionBlocks 模块调用
+            window.FunctionBlocks.draw(functionBlockGroup);
+        }
+        
+        // 再绘制节点（更新高度）
         drawNodes(stickyNoteGroup, sharedDescGroup);
         
-        // 再绘制连接线（使用更新后的高度）
+        // 最后绘制连接线（使用更新后的高度）
         drawLinks();
         
         // 设置初始缩放位置
@@ -951,11 +970,26 @@ function drawLinks() {
                 // 检查是否已存在相同的连接
                 if (!linkMap.has(linkId)) {
                     linkMap.set(linkId, true);
-                    links.push({
-                        source: node,
-                        target: targetNode,
-                        type: child.type
-                    });
+                    
+                    // 检查连线是否应该隐藏（如果两个节点都在同一个折叠的功能块内）
+                    let shouldHideLink = false;
+                    if (window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
+                        const sourceBlock = window.FunctionBlocks.getBlockForNode(node.id);
+                        const targetBlock = window.FunctionBlocks.getBlockForNode(targetNode.id);
+                        
+                        // 如果源节点和目标节点都在同一个功能块内，且该功能块是折叠的
+                        if (sourceBlock && targetBlock && sourceBlock.id === targetBlock.id && !sourceBlock.isExpanded) {
+                            shouldHideLink = true;
+                        }
+                    }
+                    
+                    if (!shouldHideLink) {
+                        links.push({
+                            source: node,
+                            target: targetNode,
+                            type: child.type
+                        });
+                    }
                 } else {
                     console.warn(`跳过重复连接: ${linkId}`);
                 }
@@ -2669,10 +2703,13 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
 
     // --- 主流程开始 ---
 
-    // 绑定节点数据并创建节点组
-    const nodes = nodeGroup.selectAll('.node')
-        .data(Object.values(nodeMap), d => d.id) // 使用 key 函数以便 D3 正确追踪对象
-        .enter()
+    // 绑定节点数据
+    const nodesData = Object.values(nodeMap);
+    const nodesSelection = nodeGroup.selectAll('.node')
+        .data(nodesData, d => d.id); // 使用 key 函数以便 D3 正确追踪对象
+
+    // 创建新节点
+    const nodes = nodesSelection.enter()
         .append('g')
         .attr('class', d => `node ${d.type}-node`) // 设置节点类名
         .attr('id', d => `node-${d.id}`) // 设置节点 ID
@@ -2684,6 +2721,24 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
     nodes.each(function(d) {
         drawNodeContent(d3.select(this), d);
     });
+
+    // 合并新节点和已存在的节点，统一更新显示状态
+    const allNodes = nodesSelection.merge(nodes);
+    
+    // 根据功能块状态控制节点显示/隐藏（包括新节点和已存在的节点）
+    allNodes.each(function(d) {
+        const nodeElement = d3.select(this);
+        if (window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
+            const shouldShow = window.FunctionBlocks.shouldShowNode(d.id);
+            nodeElement.style('display', shouldShow ? null : 'none');
+            console.log(`[drawNodes] 节点 ${d.id} 显示状态: ${shouldShow ? '显示' : '隐藏'}`);
+        } else {
+            nodeElement.style('display', null);
+        }
+    });
+    
+    // 移除不再需要的节点
+    nodesSelection.exit().remove();
 
     // 动画显示节点
     nodes.transition()
@@ -4009,6 +4064,11 @@ function addNewNodeToWorkflow(template, x, y) {
         // 4. 更新节点映射以供UI立即使用
         nodeMap[nodeId] = newNode;
         
+        // 工作流已修改，自动关闭功能块
+        if (window.FunctionBlocks && window.FunctionBlocks.onWorkflowModified) {
+            window.FunctionBlocks.onWorkflowModified();
+        }
+        
         // 重建节点关系
         buildNodeMap();
         
@@ -4077,6 +4137,11 @@ function deleteNode(nodeId) {
             console.error(`节点 ${nodeId} 不存在`);
             isDeletingNode = false;
             return;
+        }
+        
+        // 工作流已修改，自动关闭功能块
+        if (window.FunctionBlocks && window.FunctionBlocks.onWorkflowModified) {
+            window.FunctionBlocks.onWorkflowModified();
         }
         
         // 从引用该节点的其他节点中移除引用

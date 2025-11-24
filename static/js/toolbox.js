@@ -1205,6 +1205,53 @@ async function initToolbox() {
     }
 
     toolboxContainer.appendChild(itemsContainer);
+    
+    // 添加功能块开关到底部（使用Flex布局自动推到底部）
+    console.log("Adding function block control to toolbox...");
+    const functionBlockControl = createFunctionBlockControl();
+    toolboxContainer.appendChild(functionBlockControl);
+    
+    // 等待DOM更新后检查元素位置
+    setTimeout(() => {
+        const rect = functionBlockControl.getBoundingClientRect();
+        const containerRect = toolboxContainer.getBoundingClientRect();
+        console.log("Function block control added. Total children:", toolboxContainer.children.length);
+        console.log("Function block control element:", functionBlockControl);
+        console.log("Function block control position:", {
+            top: rect.top,
+            left: rect.left,
+            width: rect.width,
+            height: rect.height,
+            bottom: rect.bottom,
+            visible: rect.height > 0 && rect.width > 0
+        });
+        console.log("Toolbox container position:", {
+            top: containerRect.top,
+            left: containerRect.left,
+            width: containerRect.width,
+            height: containerRect.height,
+            bottom: containerRect.bottom
+        });
+        console.log("Function block control is inside container:", 
+            rect.top >= containerRect.top && 
+            rect.bottom <= containerRect.bottom &&
+            rect.left >= containerRect.left &&
+            rect.right <= containerRect.right
+        );
+        const computedStyle = window.getComputedStyle(functionBlockControl);
+        console.log("Function block control computed style (key properties):", {
+            display: computedStyle.display,
+            visibility: computedStyle.visibility,
+            opacity: computedStyle.opacity,
+            height: computedStyle.height,
+            width: computedStyle.width,
+            position: computedStyle.position,
+            zIndex: computedStyle.zIndex,
+            marginTop: computedStyle.marginTop,
+            flexShrink: computedStyle.flexShrink
+        });
+    }, 100);
+
     console.log("New sidebar initialized.");
 
     // 在工具箱完全初始化后，加载持久化的推荐工具
@@ -1565,3 +1612,63 @@ function updateRecommendedTools(toolNames) {
 
 // 将函数挂载到 window 对象，以便 ai_chat.js 可以调用
 window.updateRecommendedTools = updateRecommendedTools;
+
+/**
+ * 创建功能块控制开关
+ */
+function createFunctionBlockControl() {
+    const controlDiv = document.createElement('div');
+    controlDiv.className = 'function-block-control';
+    // CSS类已定义样式，这里仅保留必要的内联样式作为保险
+    
+    const label = document.createElement('div'); 
+    label.className = 'function-block-control-label';
+    
+    const labelText = document.createElement('span');
+    labelText.textContent = '功能块模式';
+
+    // 添加提示图标
+    const hintIcon = document.createElement('i');
+    hintIcon.className = 'fas fa-question-circle function-block-hint-icon';
+    hintIcon.title = '开启后，AI将自动分析工作流并进行功能分组';
+    
+    label.appendChild(labelText);
+    label.appendChild(hintIcon);
+    
+    const toggleContainer = document.createElement('label');
+    toggleContainer.className = 'toggle-switch';
+    // 保留关键内联样式确保对齐
+    toggleContainer.style.cssText = 'position: relative; display: inline-block; width: 40px; height: 20px; margin-left: auto; cursor: pointer;';
+    
+    const toggleInput = document.createElement('input');
+    toggleInput.type = 'checkbox';
+    toggleInput.id = 'function-block-toggle';
+    toggleInput.style.cssText = 'opacity: 0; width: 0; height: 0; position: absolute;';
+    
+    // 检查当前状态
+    if (window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
+        toggleInput.checked = true;
+    }
+    
+    const toggleSlider = document.createElement('span');
+    toggleSlider.className = 'toggle-slider';
+    
+    toggleInput.addEventListener('change', async (e) => {
+        const enabled = e.target.checked;
+        console.log('Toggle clicked, new state:', enabled);
+        if (window.FunctionBlocks) {
+            await window.FunctionBlocks.toggle(enabled);
+        } else {
+            console.error('FunctionBlocks模块未加载');
+            alert('功能块模块未加载，请刷新页面重试');
+        }
+    });
+    
+    toggleContainer.appendChild(toggleInput);
+    toggleContainer.appendChild(toggleSlider);
+    
+    controlDiv.appendChild(label);
+    controlDiv.appendChild(toggleContainer);
+    
+    return controlDiv;
+}

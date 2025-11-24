@@ -1012,5 +1012,102 @@ def save_recommended_tools():
         logging.error(f"保存推荐工具时出错: {str(e)}", exc_info=True)
         return jsonify({"error": str(e)}), 500
 
+@app.route('/ai_group_workflow', methods=['POST'])
+def ai_group_workflow():
+    """AI自动分组工作流节点为功能块"""
+    try:
+        data = request.json
+        workflow_data = data.get('workflow_data', {})
+        
+        # 构建工作流摘要
+        nodes = workflow_data.get('nodes', {})
+        node_list = []
+        for node_id, node in nodes.items():
+            if node.get('type') not in ['start', 'end']:
+                node_list.append({
+                    'id': node_id,
+                    'name': node.get('name', '未命名节点'),
+                    'tool': node.get('tool', {}).get('name', ''),
+                    'type': node.get('type', 'task')
+                })
+        
+        if len(node_list) < 2:
+            return jsonify({
+                "success": True,
+                "blocks": [],
+                "message": "节点数量不足，无法分组"
+            })
+        
+        # 构建AI提示
+        workflow_summary = "\n".join([
+            f"{i+1}. [{n['id']}] {n['name']} ({n['tool']})" 
+            for i, n in enumerate(node_list)
+        ])
+        
+        system_prompt = """你是一个工作流分析专家。你的任务是将工作流节点智能分组为功能块。
+
+每个功能块应该：
+1. 包含2-5个相关的节点
+2. 这些节点在功能上紧密相关，完成一个子任务
+3. 分组应该基于节点的功能相似性和数据流关系
+
+输出格式（每行一个功能块）：
+功能块1: [node_id1, node_id2, node_id3] - 功能描述（10-20字）
+功能块2: [node_id4, node_id5] - 功能描述（10-20字）
+
+示例：
+功能块1: [node_2, node_3, node_4] - 获取网页内容并提取文本
+功能块2: [node_5, node_6] - 生成二维码并发送消息"""
+        
+        user_prompt = f"""请对以下工作流进行智能分组：
+
+工作流节点列表：
+{workflow_summary}
+
+请将相关节点组合成功能块，每个功能块包含2-5个节点，并给出简洁的功能描述。"""
+        
+        # 调用大语言模型
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            temperature=0.3,
+        )
+        
+        ai_response = response.choices[0].message.content.strip()
+        
+        # 解析AI返回的分组结果
+        blocks = []
+        lines = ai_response.split('\n')
+        block_pattern = re.compile(r'(?:功能块|分组|块)\s*(\d+)[:：]\s*\[([^\]]+)\]\s*[-–]\s*(.+)', re.IGNORECASE)
+        
+        for line in lines:
+            match = block_pattern.search(line)
+            if match:
+                node_ids_str = match.group(2).strip()
+                description = match.group(3).strip()
+                node_ids = [nid.strip() for nid in node_ids_str.split(',') if nid.strip()]
+                
+                # 验证节点ID是否存在
+                valid_node_ids = [nid for nid in node_ids if nid in nodes]
+                
+                if len(valid_node_ids) >= 2:  # 至少2个节点
+                    blocks.append({
+                        'nodeIds': valid_node_ids,
+                        'description': description
+                    })
+        
+        return jsonify({
+            "success": True,
+            "blocks": blocks,
+            "raw_response": ai_response
+        })
+        
+    except Exception as e:
+        logging.error(f"AI分组工作流时出错: {str(e)}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     app.run(debug=True)

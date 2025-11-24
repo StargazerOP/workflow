@@ -394,11 +394,16 @@ function renderEnhancedProperties(nodeId, node, paramsContainer) {
     
     console.log('[PropertyRenderer] 添加了', addedCount, '个缺失参数');
     
-    // 过滤UUID
+    // 过滤UUID 和 不在action定义中的参数
     const filteredParams = {};
     for (const [key, value] of Object.entries(enhancedParams)) {
         if (key !== 'UUID' && key !== '_nodeId') {
-            filteredParams[key] = value;
+            // 只包含在action定义中定义的参数
+            if (paras.hasOwnProperty(key)) {
+                filteredParams[key] = value;
+            } else {
+                console.log('[PropertyRenderer] 跳过未在定义中的参数:', key);
+            }
         }
     }
     
@@ -647,77 +652,51 @@ function enhanceEditors(container, nodeId, parasDefinition, currentParams) {
                 const field = targetInput.parentNode;
                 field.innerHTML = '';
                 field.appendChild(editor);
+                
+                // 添加增强（必填标记和说明icon）
+                addLabelEnhancements(targetRow, paramName, isRequired, description);
+                
+                // 确保row保持边框样式（所有单一属性类型参数都需要边框）
+                // 检查是否是最后一个参数row
+                // 需要在整个详情面板的参数容器中查找所有row，而不是只在当前父元素中查找
+                let paramsContainer = targetRow;
+                while (paramsContainer && paramsContainer.id !== 'node-params' && !paramsContainer.classList.contains('node-params')) {
+                    paramsContainer = paramsContainer.parentElement;
+                }
+                // 如果没找到node-params，则尝试查找包含.group-body的容器
+                if (!paramsContainer || (!paramsContainer.id && !paramsContainer.classList.contains('node-params'))) {
+                    paramsContainer = targetRow.closest('.group-body')?.parentElement || targetRow.closest('[id="node-params"]') || document.getElementById('node-params');
+                }
+                
+                // 在容器中查找所有.sibling-rail中的.row和.param-row-stacked元素（只查找直接参数行，不包括嵌套结构中的row）
+                const allSiblingRails = paramsContainer ? Array.from(paramsContainer.querySelectorAll('.sibling-rail')) : [];
+                const allRows = [];
+                allSiblingRails.forEach(rail => {
+                    Array.from(rail.querySelectorAll(':scope > .row, :scope > .param-row-stacked')).forEach(r => {
+                        allRows.push(r);
+                    });
+                });
+                const currentIndex = allRows.indexOf(targetRow);
+                const isLastRow = currentIndex === allRows.length - 1;
+                
+                // 如果不是最后一个且没有边框，则添加边框
+                if (!isLastRow && !targetRow.style.borderBottom) {
+                    targetRow.style.borderBottom = '1px solid #e5e7eb';
+                } else if (isLastRow) {
+                    // 如果是最后一个，确保没有边框
+                    targetRow.style.borderBottom = 'none';
+                }
             }
         } else if (!allPropertyTypes && possibleTypes.length > 1) {
             // "枚举值" - 替换为下拉选择或开关或多选
             console.log('[PropertyRenderer] 参数为枚举值:', paramName, possibleTypes);
             if (targetInput) {
-                replaceWithEnumSelector(targetInput, nodeId, paramName, currentValue, possibleTypes, isRequired);
+                replaceWithEnumSelector(targetInput, nodeId, paramName, currentValue, possibleTypes, isRequired, targetRow, description);
             }
         }
     }
 }
 
-/**
- * 将参数转换为堆叠布局（类型选择器 + 值编辑器）
- */
-function convertToStackedLayout(targetRow, targetInput, nodeId, paramName, currentValue, possibleTypes, isRequired, description) {
-    console.log('[PropertyRenderer] convertToStackedLayout 开始:', {paramName, possibleTypes, currentValue});
-    
-    const field = targetInput.parentNode;
-    const paramPath = `工具参数.${paramName}`;
-    
-    // 检测当前值的类型
-    const currentType = detectValueType(currentValue, possibleTypes);
-    console.log('[PropertyRenderer] 检测到当前值类型:', currentType);
-    
-    // 清空field
-    field.innerHTML = '';
-    field.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
-    
-    // 创建类型选择器
-    const typeSelector = document.createElement('select');
-    typeSelector.className = 'input';
-    typeSelector.style.width = '100%';
-    
-    // 添加类型选项
-    possibleTypes.forEach(type => {
-        const option = document.createElement('option');
-        option.value = type;
-        option.textContent = getTypeDisplayName(type);
-        if (type === currentType) {
-            option.selected = true;
-        }
-        typeSelector.appendChild(option);
-    });
-    
-    // 创建值编辑器容器
-    const editorContainer = document.createElement('div');
-    editorContainer.style.width = '100%';
-    
-    // 根据当前类型创建编辑器
-    const editor = createEditorByType(nodeId, paramName, currentValue, currentType, paramPath);
-    editorContainer.appendChild(editor);
-    
-    // 类型切换事件
-    typeSelector.addEventListener('change', () => {
-        const newType = typeSelector.value;
-        console.log('[PropertyRenderer] 类型切换:', paramName, currentType, '->', newType);
-        
-        // 清空编辑器容器
-        editorContainer.innerHTML = '';
-        
-        // 创建新的编辑器
-        const newEditor = createEditorByType(nodeId, paramName, null, newType, paramPath);
-        editorContainer.appendChild(newEditor);
-    });
-    
-    // 添加到field
-    field.appendChild(typeSelector);
-    field.appendChild(editorContainer);
-    
-    console.log('[PropertyRenderer] ✓ 堆叠布局创建完成:', paramName);
-}
 
 /**
  * 获取类型的显示名称
@@ -816,10 +795,38 @@ function convertToStackedLayout(row, input, nodeId, paramName, currentValue, pos
     console.log('  currentValue:', JSON.stringify(currentValue));
     console.log('  检测到的类型:', currentType);
     console.log('  可能的类型:', possibleTypes);
+    console.log('  参数描述:', description);
     
     // 如果已经转换过了，需要重新创建（因为currentValue可能已变化）
     if (row.classList.contains('param-row-stacked')) {
-        console.log('  已转换过，但需要更新值编辑器');
+        console.log('  已转换过，但需要更新值编辑器和描述');
+        
+        // 更新 i 标签（如果描述发生变化）
+        const header = row.querySelector('.param-row-header');
+        if (header && description) {
+            let infoIcon = header.querySelector('.param-info-icon');
+            if (!infoIcon) {
+                // 创建新的 i 标签
+                infoIcon = document.createElement('span');
+                infoIcon.className = 'param-info-icon';
+                infoIcon.textContent = 'i';
+                header.appendChild(infoIcon);
+            }
+            // 更新或创建 tooltip
+            let tooltip = infoIcon.querySelector('.param-tooltip');
+            if (!tooltip) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'param-tooltip';
+                infoIcon.appendChild(tooltip);
+            }
+            tooltip.textContent = description;
+        } else if (header && !description) {
+            // 如果没有描述，移除 i 标签
+            const infoIcon = header.querySelector('.param-info-icon');
+            if (infoIcon) {
+                infoIcon.remove();
+            }
+        }
         
         // 找到值编辑器容器并更新
         const editorContainer = row.querySelector('.param-row-controls > div:nth-child(2)');
@@ -833,14 +840,51 @@ function convertToStackedLayout(row, input, nodeId, paramName, currentValue, pos
             editorContainer.innerHTML = '';
             const editor = createEditorByType(nodeId, paramName, currentValue, currentType, paramPath);
             editorContainer.appendChild(editor);
-            console.log('  值编辑器已更新');
+            console.log('  值编辑器和描述已更新');
             return;
         }
     }
     
     // 清空row，重新构建
     row.innerHTML = '';
+    // 同时保留row和param-row-stacked类，这样所有样式都会生效
     row.classList.add('param-row-stacked');
+    row.classList.add('row');
+    // 检查是否是最后一个参数row
+    // 需要在整个详情面板的参数容器中查找所有row，而不是只在当前父元素中查找
+    // 从row向上查找，找到node-params容器（详情面板的参数容器）
+    let paramsContainer = row;
+    while (paramsContainer && paramsContainer.id !== 'node-params' && !paramsContainer.classList.contains('node-params')) {
+        paramsContainer = paramsContainer.parentElement;
+    }
+    // 如果没找到node-params，则尝试查找包含.group-body的容器
+    if (!paramsContainer || (!paramsContainer.id && !paramsContainer.classList.contains('node-params'))) {
+        paramsContainer = row.closest('.group-body')?.parentElement || row.closest('[id="node-params"]') || document.getElementById('node-params');
+    }
+    
+    // 在容器中查找所有.sibling-rail中的.row和.param-row-stacked元素（只查找直接参数行，不包括嵌套结构中的row）
+    const allSiblingRails = paramsContainer ? Array.from(paramsContainer.querySelectorAll('.sibling-rail')) : [];
+    const allRows = [];
+    allSiblingRails.forEach(rail => {
+        Array.from(rail.querySelectorAll(':scope > .row, :scope > .param-row-stacked')).forEach(r => {
+            allRows.push(r);
+        });
+    });
+    const currentIndex = allRows.indexOf(row);
+    const isLastRow = currentIndex === allRows.length - 1;
+    
+    // 如果不是最后一个，才设置边框
+    if (!isLastRow) {
+        row.style.borderBottom = '1px solid #e5e7eb';
+    } else {
+        row.style.borderBottom = 'none';
+    }
+    row.style.display = 'flex';
+    row.style.flexDirection = 'column';
+    row.style.gap = '8px';
+    // padding由CSS控制，不在这里设置
+    row.style.position = 'relative';
+    row.style.overflow = 'visible';
     
     // 第一行：参数名 * [i]
     const header = document.createElement('div');
@@ -941,8 +985,42 @@ function convertToStackedLayout(row, input, nodeId, paramName, currentValue, pos
 /**
  * 替换为枚举选择器
  */
-function replaceWithEnumSelector(input, nodeId, paramName, currentValue, possibleTypes, isRequired) {
+function replaceWithEnumSelector(input, nodeId, paramName, currentValue, possibleTypes, isRequired, targetRow, description) {
     const paramPath = `工具参数.${paramName}`;
+    
+    // 添加增强（必填标记和说明icon）
+    if (targetRow) {
+        addLabelEnhancements(targetRow, paramName, isRequired, description);
+    }
+    
+    // 检查是否是最后一个参数row
+    if (targetRow) {
+        let paramsContainer = targetRow;
+        while (paramsContainer && paramsContainer.id !== 'node-params' && !paramsContainer.classList.contains('node-params')) {
+            paramsContainer = paramsContainer.parentElement;
+        }
+        if (!paramsContainer || (!paramsContainer.id && !paramsContainer.classList.contains('node-params'))) {
+            paramsContainer = targetRow.closest('.group-body')?.parentElement || targetRow.closest('[id="node-params"]') || document.getElementById('node-params');
+        }
+        
+        const allSiblingRails = paramsContainer ? Array.from(paramsContainer.querySelectorAll('.sibling-rail')) : [];
+        const allRows = [];
+        allSiblingRails.forEach(rail => {
+            Array.from(rail.querySelectorAll(':scope > .row, :scope > .param-row-stacked')).forEach(r => {
+                allRows.push(r);
+            });
+        });
+        const currentIndex = allRows.indexOf(targetRow);
+        const isLastRow = currentIndex === allRows.length - 1;
+        
+        // 如果不是最后一个且没有边框，则添加边框
+        if (!isLastRow && !targetRow.style.borderBottom) {
+            targetRow.style.borderBottom = '1px solid #e5e7eb';
+        } else if (isLastRow) {
+            // 如果是最后一个，确保没有边框
+            targetRow.style.borderBottom = 'none';
+        }
+    }
     
     // 特殊情况1：[true, false] -> 布尔开关
     if (possibleTypes.length === 2 && 

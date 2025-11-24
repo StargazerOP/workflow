@@ -24,6 +24,7 @@ function drawWorkflow() {
         // 创建节点组、连接线组和其他组
         // **重要**：调整添加顺序以控制渲染层级。先添加的在下层。
         linkGroup = zoomGroup.append('g').attr('class', 'links'); // 先添加连接线组，使其位于底层
+        const functionBlockGroup = zoomGroup.append('g').attr('class', 'function-blocks'); // 功能块组（在节点背后）
         const stickyNoteGroup = zoomGroup.append('g').attr('class', 'sticky-notes');
         nodeGroup = zoomGroup.append('g').attr('class', 'nodes'); // 后添加节点组，使其位于上层
         const sharedDescGroup = zoomGroup.append('g').attr('class', 'shared-descriptions');
@@ -31,6 +32,9 @@ function drawWorkflow() {
         // 绘图函数的调用顺序保持不变，因为 drawLinks 依赖于 drawNodes 计算出的节点位置
         // 先绘制节点（更新高度）
         drawNodes(stickyNoteGroup, sharedDescGroup);
+        
+        // 绘制功能块（在节点背后）
+        drawFunctionBlocks(functionBlockGroup);
         
         // 再绘制连接线（使用更新后的高度）
         drawLinks();
@@ -214,6 +218,18 @@ function redrawNode(nodeId) {
         drawNodeContent(node, d);
         // 重绘后需要更新连接线
         updateConnectedLinks(d);
+        
+        // 如果功能块已启用，重新计算并绘制功能块（因为节点位置/大小可能改变）
+        if (window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
+            if (window.FunctionBlocks.calculateBlockBounds) {
+                window.FunctionBlocks.calculateBlockBounds();
+            }
+            // 重新绘制功能块
+            const functionBlockGroup = svg.select('.function-blocks');
+            if (!functionBlockGroup.empty()) {
+                drawFunctionBlocks(functionBlockGroup);
+            }
+        }
     }
 }
 
@@ -1636,9 +1652,13 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
     // --- 主流程开始 ---
 
     // 绑定节点数据并创建节点组
-    const nodes = nodeGroup.selectAll('.node')
-        .data(Object.values(nodeMap), d => d.id) // 使用 key 函数以便 D3 正确追踪对象
-        .enter()
+    // 绑定节点数据
+    const nodesData = Object.values(nodeMap);
+    const nodesSelection = nodeGroup.selectAll('.node')
+        .data(nodesData, d => d.id); // 使用 key 函数以便 D3 正确追踪对象
+
+    // 创建新节点
+    const nodes = nodesSelection.enter()
         .append('g')
         .attr('class', d => `node ${d.type}-node`) // 设置节点类名
         .attr('id', d => `node-${d.id}`) // 设置节点 ID
@@ -1651,12 +1671,29 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         drawNodeContent(d3.select(this), d);
     });
 
-    // 动画显示节点
+    // 合并新节点和已存在的节点，统一更新显示状态
+    const allNodes = nodesSelection.merge(nodes);
+    
+    // 根据功能块状态控制节点显示/隐藏（包括新节点和已存在的节点）
+    allNodes.each(function(d) {
+        const nodeElement = d3.select(this);
+        if (window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
+            const shouldShow = window.FunctionBlocks.shouldShowNode(d.id);
+            nodeElement.style('display', shouldShow ? null : 'none');
+        } else {
+            nodeElement.style('display', null);
+        }
+    });
+
+    // 动画显示节点（只对新创建的节点应用动画）
     nodes.transition()
         .duration(800) // 动画持续时间 800ms
         .ease(d3.easeCubic) // 使用立方缓动函数
         .attr('transform', d => `translate(${d.x}, ${d.y})`) // 移动到最终位置
         .style('opacity', 1); // 渐变为完全不透明
+    
+    // 更新已存在节点的位置（不应用动画，立即更新）
+    nodesSelection.exit().remove(); // 移除不再需要的节点
 
     // 双击事件：显示节点详情或添加到聊天
     nodes.on('dblclick', function(event, d) {
@@ -1747,6 +1784,230 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             d3.select(this).classed('node-selected', true); // 选中当前节点
         }
     });
+}
+
+/**
+ * 绘制功能块（矩形背景和描述）
+ * @param {d3.Selection} functionBlockGroup - 功能块SVG组
+ */
+// 将函数导出到全局作用域
+window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
+    console.log('[Renderer] drawFunctionBlocks called');
+    if (!window.FunctionBlocks || !window.FunctionBlocks.isEnabled()) {
+        console.log('[Renderer] FunctionBlocks disabled or missing');
+        // 功能块未启用，清空并返回
+        functionBlockGroup.selectAll('*').remove();
+        return;
+    }
+    
+    const blocks = window.FunctionBlocks.getBlocks();
+    console.log('[Renderer] Blocks to draw:', blocks);
+    if (!blocks || blocks.length === 0) {
+        console.log('[Renderer] No blocks to draw');
+        // 没有功能块，清空并返回
+        functionBlockGroup.selectAll('*').remove();
+        return;
+    }
+    
+    // 重新计算边界（因为节点位置可能已改变）
+    if (window.FunctionBlocks.calculateBlockBounds) {
+        window.FunctionBlocks.calculateBlockBounds();
+    }
+    
+    // 清空现有功能块
+    functionBlockGroup.selectAll('*').remove();
+    
+    blocks.forEach(block => {
+        if (!block.bounds) {
+            console.warn('[Renderer] Block missing bounds:', block.id);
+            return; // 没有边界信息，跳过
+        }
+        console.log('[Renderer] Drawing block:', block.id, block.bounds);
+        
+        // 创建功能块组
+        const blockGroup = functionBlockGroup.append('g')
+            .attr('class', 'function-block')
+            .attr('id', `function-block-${block.id}`)
+            .attr('data-block-id', block.id);
+        
+        // 绘制背景矩形（统一使用蓝色）
+        const defaultColor = 'rgba(33, 150, 243, 0.15)'; // 蓝色背景
+        const strokeColor = 'rgba(33, 150, 243, 0.4)'; // 蓝色边框
+        const rect = blockGroup.append('rect')
+            .attr('x', block.bounds.x)
+            .attr('y', block.bounds.y)
+            .attr('width', block.bounds.width)
+            .attr('height', block.bounds.height)
+            .attr('rx', 12) // 圆角
+            .attr('ry', 12)
+            .style('fill', defaultColor)
+            .style('stroke', strokeColor)
+            .style('stroke-width', 2)
+            .style('cursor', 'pointer')
+            .style('pointer-events', 'all');
+        
+        // 绘制描述文字
+        const textGroup = blockGroup.append('g')
+            .attr('class', 'function-block-text');
+        
+        const nodeIds = block.node_ids || block.nodeIds || [];
+        const nodeCount = nodeIds.length;
+        
+        if (block.isExpanded) {
+            // 展开状态：文本在顶部
+            const text = textGroup.append('text')
+                .attr('x', block.bounds.x + 15)
+                .attr('y', block.bounds.y + 20)
+                .style('font-size', '14px')
+                .style('font-weight', '500')
+                .style('fill', '#252529') // 与工具栏文字颜色一致
+                .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif') // 与工具栏字体一致
+                .style('pointer-events', 'none')
+                .style('user-select', 'none')
+                .text(block.description || '功能块');
+        } else {
+            // 折叠状态：文本在中间，并添加二级说明
+            const centerX = block.bounds.x + block.bounds.width / 2;
+            const centerY = block.bounds.y + block.bounds.height / 2;
+            
+            // 主标题（居中）
+            const mainText = textGroup.append('text')
+                .attr('x', centerX)
+                .attr('y', centerY - 8)
+                .attr('text-anchor', 'middle')
+                .style('font-size', '15px')
+                .style('font-weight', '600')
+                .style('fill', '#252529')
+                .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
+                .style('pointer-events', 'none')
+                .style('user-select', 'none')
+                .text(block.description || '功能块');
+            
+            // 二级说明（显示节点数量等信息）
+            const detailText = textGroup.append('text')
+                .attr('x', centerX)
+                .attr('y', centerY + 12)
+                .attr('text-anchor', 'middle')
+                .style('font-size', '12px')
+                .style('font-weight', '400')
+                .style('fill', '#6b7280') // 灰色，作为次要信息
+                .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
+                .style('pointer-events', 'none')
+                .style('user-select', 'none')
+                .text(`包含 ${nodeCount} 个节点`);
+        }
+        
+        // 添加编辑功能（双击编辑描述）
+        blockGroup.on('dblclick', function(event) {
+            event.stopPropagation();
+            if (window.FunctionBlocks && window.FunctionBlocks.editDescription) {
+                window.FunctionBlocks.editDescription(block.id, block.description);
+            }
+        });
+        
+        // 文本也可以双击编辑（对所有文本）
+        textGroup.selectAll('text').on('dblclick', function(event) {
+            event.stopPropagation();
+            if (window.FunctionBlocks && window.FunctionBlocks.editDescription) {
+                window.FunctionBlocks.editDescription(block.id, block.description);
+            }
+        });
+        
+        // 右键菜单（在矩形和文本上）
+        rect.on('contextmenu', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (window.FunctionBlocks && window.FunctionBlocks.showContextMenu) {
+                window.FunctionBlocks.showContextMenu(event.clientX, event.clientY, block.id);
+            }
+        });
+        
+        // 文本组也可以右键
+        textGroup.on('contextmenu', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (window.FunctionBlocks && window.FunctionBlocks.showContextMenu) {
+                window.FunctionBlocks.showContextMenu(event.clientX, event.clientY, block.id);
+            }
+        });
+    });
+    
+    console.log('[FunctionBlocks] 已绘制', blocks.length, '个功能块');
+}
+
+/**
+ * 编辑功能块描述
+ */
+function editBlockDescription(blockId, currentDescription) {
+    const newDescription = prompt('请输入功能块描述:', currentDescription || '功能块');
+    if (newDescription !== null && window.FunctionBlocks) {
+        window.FunctionBlocks.updateDescription(blockId, newDescription);
+    }
+}
+
+/**
+ * 显示功能块右键菜单
+ */
+function showFunctionBlockContextMenu(x, y, blockId) {
+    // 隐藏现有菜单（包括普通上下文菜单）
+    const existingMenus = document.querySelectorAll('.function-block-context-menu, .context-menu');
+    existingMenus.forEach(menu => menu.remove());
+    
+    const menu = document.createElement('div');
+    menu.className = 'function-block-context-menu context-menu';
+    menu.style.left = `${x}px`;
+    menu.style.top = `${y}px`;
+    
+    const items = [
+        { label: '展开/折叠当前Block', action: 'toggle' },
+        { label: '一键全部展开', action: 'expand_all' },
+        { label: '一键全部折叠', action: 'collapse_all' },
+        { label: '编辑描述', action: 'edit' }
+    ];
+    
+    items.forEach(item => {
+        const menuItem = document.createElement('div');
+        menuItem.className = 'context-menu-item';
+        menuItem.textContent = item.label;
+        menuItem.onclick = (e) => {
+            e.stopPropagation();
+            menu.remove();
+            
+            if (window.FunctionBlocks) {
+                switch(item.action) {
+                    case 'toggle':
+                        window.FunctionBlocks.toggleBlock(blockId);
+                        break;
+                    case 'expand_all':
+                        window.FunctionBlocks.expandAll();
+                        break;
+                    case 'collapse_all':
+                        window.FunctionBlocks.collapseAll();
+                        break;
+                    case 'edit':
+                        const block = window.FunctionBlocks.getBlocks().find(b => b.id === blockId);
+                        if (block) {
+                            editBlockDescription(blockId, block.description);
+                        }
+                        break;
+                }
+            }
+        };
+        menu.appendChild(menuItem);
+    });
+    
+    document.body.appendChild(menu);
+    
+    // 点击其他地方关闭菜单
+    setTimeout(() => {
+        const closeMenu = function(e) {
+            if (!menu.contains(e.target)) {
+                menu.remove();
+                document.removeEventListener('click', closeMenu);
+            }
+        };
+        document.addEventListener('click', closeMenu);
+    }, 0);
 }
 
 // 更新与节点相连的连接线

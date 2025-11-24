@@ -160,6 +160,11 @@ function deleteNode(nodeId) {
         }
     });
 
+    // 工作流已修改，自动关闭功能块
+    if (window.FunctionBlocks && window.FunctionBlocks.onWorkflowModified) {
+        window.FunctionBlocks.onWorkflowModified();
+    }
+
     if (window.HistoryManager) {
         window.HistoryManager.push();
     }
@@ -173,6 +178,11 @@ function deleteNode(nodeId) {
 function addNode(nodeData) {
     const newNodeId = `node_${nodeIdCounter++}`;
     workflowData.nodes[newNodeId] = nodeData;
+
+    // 工作流已修改，自动关闭功能块
+    if (window.FunctionBlocks && window.FunctionBlocks.onWorkflowModified) {
+        window.FunctionBlocks.onWorkflowModified();
+    }
 
     if (window.HistoryManager) {
         window.HistoryManager.push();
@@ -271,6 +281,11 @@ function updateNodeWithoutRedraw(nodeId, paramPath, value) {
             current = current[pathParts[i]];
         }
         current[pathParts[pathParts.length - 1]] = value;
+
+        // 工作流已修改，自动关闭功能块（参数修改也算工作流修改）
+        if (window.FunctionBlocks && window.FunctionBlocks.onWorkflowModified) {
+            window.FunctionBlocks.onWorkflowModified();
+        }
 
         if (window.HistoryManager) {
             window.HistoryManager.push();

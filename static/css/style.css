@@ -1468,7 +1468,13 @@ header h1 {
 }
 
 .group-body {
-    padding: 8px 10px;
+    padding: 0;
+    /* 顶部不设置padding，由row的padding控制 */
+}
+
+/* 在group内部的group-body保持原来的padding */
+.group .group-body {
+    padding: 0 10px;
 }
 
 .group.collapsed .group-body {
@@ -1533,7 +1539,7 @@ header h1 {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 8px 4px; /* 减少padding */
+    padding: 8px 12px; /* 增加左右padding */
     border-bottom: 1px solid #e5e7eb;
     position: relative;
     overflow: visible;
@@ -1621,8 +1627,9 @@ section.card {
     padding: 0;
 }
 
+/* 保持card__bd的默认padding，不使用!important */
 .card__bd {
-    padding: 0 !important;
+    padding: 12px 14px;
 }
 
 /* 必填标记 */
@@ -1684,7 +1691,7 @@ section.card {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 8px 4px; /* 减少padding */
+    padding: 8px 12px; /* 增加左右padding */
     border-bottom: 1px solid #e5e7eb;
     position: relative;
     transition: all 0.15s ease;
@@ -2907,6 +2914,7 @@ select.input:focus {
     display: flex;
     flex-direction: column;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    box-sizing: border-box;
 }
 
 /* 分割线 */
@@ -3554,12 +3562,45 @@ select.input:focus {
 }
 
 .sidebar-items-container {
-    flex-grow: 1;
+    flex: 1 1 auto; /* 自动占据剩余空间，但允许收缩 */
+    min-height: 0; /* 允许Flex子项收缩 */
+    max-height: calc(100vh - 250px); /* 限制最大高度，为header、search和功能块控制留出空间 */
     overflow-y: auto;
     padding: 0 8px;
-    /* 限制最大高度，防止溢出屏幕并优化动画性能 */
-    max-height: calc(100vh - 190px); /* 100vh - 顶部header (70px) - 侧边栏头部和搜索框 (约 120px) */
+    margin-bottom: 0; /* 确保没有外边距 */
 }
+
+/* 功能块控制栏样式 */
+.function-block-control {
+    flex-shrink: 0; /* 防止被压缩 */
+    padding: 12px 14px; /* 与工具栏其他元素的内边距一致 */
+    border-top: 1px solid #e5e5e5; /* 与工具栏边框颜色一致 */
+    background-color: #f7f7f8; /* 与工具栏背景色一致 */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px; /* 最小高度 */
+    margin-top: auto; /* 自动推到底部 */
+}
+
+.function-block-control-label {
+    display: flex;
+    align-items: center;
+    cursor: default;
+    font-size: 14px;
+    color: #252529; /* 与工具栏文字颜色一致 */
+    font-weight: 500;
+}
+
+.function-block-hint-icon {
+    font-size: 12px;
+    color: #9ca3af;
+    cursor: help;
+    margin-left: 6px;
+}
+
 
 .sidebar-category, .sidebar-subcategory {
     margin-bottom: 4px; /* 增加菜单项之间的间隔 */
@@ -3740,4 +3781,87 @@ select.input:focus {
 .sidebar-draggable-item.dragging {
     opacity: 0.5;
     background-color: #e9ebef;
+}
+
+/* ==========================================================================
+   功能块 (Function Blocks) 样式
+   ========================================================================== */
+
+/* 功能块控制开关 */
+.function-block-control {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 24px;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+#function-block-toggle:checked + .toggle-slider {
+    background-color: #2970FF;
+}
+
+#function-block-toggle:checked + .toggle-slider::before {
+    transform: translateX(20px) translateY(-50%);
+}
+
+/* 功能块矩形样式 */
+.function-block rect {
+    pointer-events: all;
+    cursor: pointer;
+}
+
+.function-block rect:hover {
+    stroke-width: 3;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* 功能块文本样式 */
+.function-block-text text {
+    pointer-events: none;
+    user-select: none;
+}
+
+.function-block-text rect {
+    pointer-events: all;
+}
+
+/* 功能块右键菜单 */
+.function-block-context-menu {
+    z-index: 1001;
 }
