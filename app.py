@@ -1,6 +1,6 @@
 # app.py  目前：进出结果一致，但是中间过程流程图不对
 
-from flask import Flask, render_template, request, jsonify  
+from flask import Flask, render_template, request, jsonify, send_file
 import json  
 import os
 import glob # 导入glob库
@@ -9,6 +9,7 @@ import uuid # 用于生成唯一的UUID
 from openai import OpenAI
 import re   # 用于解析变量引用
 import sys # 导入sys模块用于调试打印
+import io # 用于内存文件操作
 
 # --- 状态管理 ---
 # 这个字典将存储每个已加载文件的原始格式 ('shortcut' 或 'system')
@@ -411,159 +412,152 @@ def create_shortcut_reference(output_uuid, output_name="Output"):
         "WFSerializationType": "WFTextTokenAttachment"
     }
 
-def _find_branch_leaf(start_node_id, nodes):
-    """
-    辅助函数：从一个分支的起始节点开始，找到该分支的最后一个节点（叶子节点）。
-    一个叶子节点是其'next'节点有多个父节点的节点，或者是没有'next'的节点。
-    """
-    current_id = start_node_id
-    while current_id:
-        current_node = nodes.get(current_id)
-        if not current_node:
-            return current_id
-        next_id = current_node.get('next')
-        if not next_id:
-            return current_id
-        next_node = nodes.get(next_id)
-        if not next_node:
-            return current_id
-        if len(next_node.get('parents', [])) > 1:
-            return current_id
-        current_id = next_id
-    return current_id
-
-def _build_actions_recursive(current_node_id, nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=None):
-    if not current_node_id or current_node_id == stop_at_node_id or current_node_id in visited:
-        return []
-    
-    visited.add(current_node_id)
-    node = nodes.get(current_node_id, {})
-    node_type = node.get('type')
-    actions = []
-    
-    def restore_input_references(params):
-        restored_params = params.copy()
-        for key in ['WFInput', 'WFURL', 'text']:
-            if key in restored_params and isinstance(restored_params[key], str) and restored_params[key].endswith("_output"):
-                input_var = restored_params[key]
-                input_uuid = output_var_to_uuid.get(input_var)
-                if input_uuid:
-                    restored_params[key] = create_shortcut_reference(input_uuid, input_var)
-            elif key in restored_params and isinstance(restored_params[key], dict) and "Value" in restored_params[key] and "attachmentsByRange" in restored_params[key]["Value"]:
-                 for k, v in restored_params[key]["Value"]["attachmentsByRange"].items():
-                     if v.get('Type') == 'Variable' and 'VariableName' in v:
-                         var_name = v['VariableName']
-                         if var_name in output_var_to_uuid:
-                             v['OutputUUID'] = output_var_to_uuid[var_name]
-                             v['OutputName'] = var_name.replace(f"_{var_name.split('_')[-1]}", "")
-                             v['Type'] = 'ActionOutput'
-                             del v['VariableName']
-        return restored_params
-
-    if node_type == 'start':
-        return _build_actions_recursive(node.get('next'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map)
-
-    if node_type == 'task':
-        params = restore_input_references(node.get('tool', {}).get('params', {}))
-        actions.append({"WFWorkflowActionIdentifier": node.get('tool', {}).get('name'), "WFWorkflowActionParameters": params})
-        actions.extend(_build_actions_recursive(node.get('next'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map))
-        return actions
-
-    # --- Control Flow Logic ---
-    # Find the corresponding end node for the current control flow block
-    original_group_id = node.get('tool', {}).get('params', {}).get('GroupingIdentifier')
-    end_node_id = None
-    else_node_id = None
-    
-    if node_type in ['condition', 'loop']:
-        for nid, n in nodes.items():
-            if n.get('tool', {}).get('params', {}).get('GroupingIdentifier') == original_group_id:
-                if n.get('type') in ['condition_end', 'loop_end']:
-                    end_node_id = nid
-                if n.get('type') == 'condition_else':
-                    else_node_id = nid
-        
-        group_id = str(uuid.uuid4()).upper()
-        start_params = restore_input_references(node.get('tool', {}).get('params', {}))
-        start_params['GroupingIdentifier'] = group_id
-        start_params['WFControlFlowMode'] = 0
-        actions.append({"WFWorkflowActionIdentifier": node.get('tool', {}).get('name'), "WFWorkflowActionParameters": start_params})
-
-        if node_type == 'condition':
-            # 递归构建 true 分支的 actions
-            actions.extend(_build_actions_recursive(node.get('true_branch'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
-            
-            # 检查是否存在 else 分支（通过检查 false_branch 是否直接指向 end_node）
-            false_branch_start_node_id = node.get('false_branch')
-            if false_branch_start_node_id and false_branch_start_node_id != end_node_id:
-                # 如果存在 else 分支，则创建并添加 Else action
-                else_params = node.get('tool', {}).get('else_params', {}) # 从 condition 节点获取保存的 else 参数
-                else_params['GroupingIdentifier'] = group_id
-                else_params['WFControlFlowMode'] = 1
-                # 'is.workflow.actions.conditional' 是固定的
-                actions.append({"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": else_params})
-                
-                # 递归构建 false 分支的 actions
-                actions.extend(_build_actions_recursive(false_branch_start_node_id, nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
-        
-        elif node_type == 'loop':
-            actions.extend(_build_actions_recursive(node.get('next_in_loop'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map, stop_at_node_id=end_node_id))
-
-        if end_node_id:
-            visited.add(end_node_id)
-            end_node = nodes[end_node_id]
-            end_params = restore_input_references(end_node.get('tool', {}).get('params', {}))
-            end_params['GroupingIdentifier'] = group_id
-            end_params['WFControlFlowMode'] = 2
-            actions.append({"WFWorkflowActionIdentifier": end_node.get('tool', {}).get('name'), "WFWorkflowActionParameters": end_params})
-            actions.extend(_build_actions_recursive(end_node.get('next'), nodes, node_id_to_uuid, output_var_to_uuid, visited, group_id_map))
-            
-        return actions
-
-    return []
-
 def convert_workflow_to_shortcut(workflow_data):
+    """
+    Converts the internal graph-based workflow format back to a linear shortcut action list.
+    This is a completely new, more robust implementation that correctly handles control flow.
+    """
     nodes = workflow_data.get('nodes', {})
     if not nodes:
         return {}
 
-    node_id_to_uuid = {}
+    # --- Pre-processing Step ---
+    nodes = unconvert_values_from_string(nodes)
+    
     output_var_to_uuid = {}
-    
-    # 预处理，确保所有节点都有UUID，并建立 output_var -> UUID 的映射
-    for nid, n in nodes.items():
-        if n.get('type') not in ['start', 'end']:
-            # 优先使用节点中存储的原始UUID
-            action_uuid = n.get('tool', {}).get('params', {}).get('UUID')
-            if not action_uuid:
-                # 如果没有，则生成一个新的
-                action_uuid = str(uuid.uuid4()).upper()
-                if 'params' not in n.get('tool', {}):
-                    if 'tool' not in n: n['tool'] = {}
-                    n['tool']['params'] = {}
-                n['tool']['params']['UUID'] = action_uuid
-
-            node_id_to_uuid[nid] = action_uuid
-            output_var = n.get('tool', {}).get('output_var')
+    for node_id, node in nodes.items():
+        if node.get('type') not in ['start', 'end']:
+            tool = node.get('tool', {})
+            output_var = tool.get('output_var')
+            if 'params' not in tool: tool['params'] = {}
+            if 'UUID' not in tool['params']:
+                tool['params']['UUID'] = str(uuid.uuid4()).upper()
+            
             if output_var:
-                output_var_to_uuid[output_var] = action_uuid
+                output_var_to_uuid[output_var] = tool['params']['UUID']
 
-    start_node_id = 'node_1'
-    visited_nodes = set()
-    group_id_map = {} # 用于在递归中传递新生成的group_id
-    
-    final_actions = _build_actions_recursive(start_node_id, nodes, node_id_to_uuid, output_var_to_uuid, visited_nodes, group_id_map)
-    
-    # 检查是否有未访问的节点（孤立节点），并尝试处理
-    all_node_ids = set(n for n in nodes if nodes[n].get('type') not in ['start', 'end'])
-    unvisited_ids = all_node_ids - visited_nodes
-    if unvisited_ids:
-        print(f"警告：发现未连接的节点: {unvisited_ids}。将它们附加到末尾。")
-        for node_id in sorted(list(unvisited_ids)):
-            if node_id not in visited_nodes:
-                final_actions.extend(_build_actions_recursive(node_id, nodes, node_id_to_uuid, output_var_to_uuid, visited_nodes, group_id_map))
+    def find_end_node(start_node_id):
+        start_node = nodes[start_node_id]
+        # Use the original GroupingIdentifier from the loaded data to find the matching end
+        group_id = start_node.get('tool', {}).get('params', {}).get('GroupingIdentifier')
+        if not group_id: return None, None
+        
+        node_type = start_node.get('type')
+        end_type = 'loop_end' if node_type == 'loop' else 'condition_end'
+        
+        for nid, n in nodes.items():
+            if (n.get('type') == end_type and 
+                n.get('tool', {}).get('params', {}).get('GroupingIdentifier') == group_id):
+                return nid, n
+        return None, None
 
-    shortcut_json = {
+    def resolve_references(params):
+        if isinstance(params, dict):
+            if "WFSerializationType" in params and "Value" in params:
+                value = params.get("Value")
+                # Case 1: Direct variable reference as a string
+                if isinstance(value, str) and value in output_var_to_uuid:
+                    return create_shortcut_reference(output_var_to_uuid[value], value)
+                
+                # Case 2: Magic variable in a text field (attachmentsByRange)
+                if isinstance(value, dict) and "string" in value and "attachmentsByRange" in value:
+                    for key, attachment in value.get("attachmentsByRange", {}).items():
+                        var_name = attachment.get("VariableName")
+                        if attachment.get("Type") == "Variable" and var_name in output_var_to_uuid:
+                            attachment["Type"] = "ActionOutput"
+                            attachment["OutputUUID"] = output_var_to_uuid[var_name]
+                            attachment["OutputName"] = var_name.replace(f"_{var_name.split('_')[-1]}", "") if "_" in var_name else var_name
+                            del attachment["VariableName"]
+                # Case 3: Direct variable reference in a 'Variable' typed attachment
+                elif value.get("Type") == "Variable" and value.get("VariableName") in output_var_to_uuid:
+                     var_name = value["VariableName"]
+                     return create_shortcut_reference(output_var_to_uuid[var_name], var_name)
+
+                return params
+
+            return {k: resolve_references(v) for k, v in params.items()}
+        
+        elif isinstance(params, list):
+            return [resolve_references(item) for item in params]
+        
+        elif isinstance(params, str) and params in output_var_to_uuid:
+            return create_shortcut_reference(output_var_to_uuid[params], params)
+            
+        return params
+
+    def build_action_list(start_node_id, stop_node_id=None):
+        """
+        Iteratively builds the action list, correctly handling control flow blocks.
+        This is NOT recursive for the main flow, only for inner branches.
+        """
+        actions = []
+        current_node_id = start_node_id
+        
+        while current_node_id and current_node_id != stop_node_id:
+            node = nodes.get(current_node_id)
+            if not node: break
+
+            node_type = node.get('type')
+            tool = node.get('tool', {})
+            tool_name = tool.get('name')
+
+            if node_type in ['condition', 'loop']:
+                end_node_id, end_node = find_end_node(current_node_id)
+                if not end_node_id:
+                    print(f"Warning: Malformed control block at {current_node_id}. Skipping.")
+                    current_node_id = node.get('next')
+                    continue
+
+                # --- Handle the entire block atomically ---
+                new_group_id = str(uuid.uuid4()).upper()
+                
+                # 1. Start Action
+                start_params = resolve_references(tool.get('params', {}))
+                start_params['GroupingIdentifier'] = new_group_id
+                start_params['WFControlFlowMode'] = 0
+                actions.append({"WFWorkflowActionIdentifier": tool_name, "WFWorkflowActionParameters": start_params})
+
+                # 2. Inner Actions (Recursive call for the branch body)
+                if node_type == 'condition':
+                    # True branch
+                    actions.extend(build_action_list(node.get('true_branch'), end_node_id))
+                    
+                    # Else branch
+                    false_branch_start_id = node.get('false_branch')
+                    if false_branch_start_id and false_branch_start_id != end_node_id:
+                        else_params = node.get('tool', {}).get('else_params', {})
+                        else_params['GroupingIdentifier'] = new_group_id
+                        else_params['WFControlFlowMode'] = 1
+                        actions.append({"WFWorkflowActionIdentifier": "is.workflow.actions.conditional", "WFWorkflowActionParameters": else_params})
+                        actions.extend(build_action_list(false_branch_start_id, end_node_id))
+
+                elif node_type == 'loop':
+                    actions.extend(build_action_list(node.get('next_in_loop'), end_node_id))
+
+                # 3. End Action
+                end_params = resolve_references(end_node.get('tool', {}).get('params', {}))
+                end_params['GroupingIdentifier'] = new_group_id
+                end_params['WFControlFlowMode'] = 2
+                actions.append({"WFWorkflowActionIdentifier": end_node.get('tool', {}).get('name'), "WFWorkflowActionParameters": end_params})
+                
+                # 4. Move to the node AFTER the block
+                current_node_id = end_node.get('next')
+
+            else: # Regular task node
+                if tool_name:
+                    params = resolve_references(tool.get('params', {}))
+                    actions.append({"WFWorkflowActionIdentifier": tool_name, "WFWorkflowActionParameters": params})
+                
+                current_node_id = node.get('next')
+                
+        return actions
+
+    # --- Main Execution ---
+    start_node_id = nodes.get('node_1', {}).get('next')
+    final_actions = build_action_list(start_node_id)
+
+    # --- Assemble Final Shortcut File ---
+    shortcut_template = {
         "WFWorkflowMinimumClientVersionString": "1113",
         "WFWorkflowMinimumClientVersion": 1113,
         "WFWorkflowIcon": {"WFWorkflowIconStartColor": 4282601983, "WFWorkflowIconGlyphNumber": 59784},
@@ -577,7 +571,7 @@ def convert_workflow_to_shortcut(workflow_data):
         "WFWorkflowHasShortcutInputVariables": True,
         "WFWorkflowActions": final_actions
     }
-    return shortcut_json
+    return shortcut_template
 # --- 新增的逆向转换相关函数 ---
 
 def unconvert_values_from_string(obj):
@@ -599,6 +593,8 @@ def unconvert_values_from_string(obj):
     elif isinstance(obj, dict):
         return {k: unconvert_values_from_string(v) for k, v in obj.items()}
     return obj
+
+
 
 @app.route('/load_workflow', methods=['GET'])
 def load_workflow():
@@ -645,45 +641,57 @@ def load_workflow():
         return jsonify({"error": f"处理文件时发生内部错误: {e}"}), 500
 
 
-
 # --- 修改后的保存路由函数 ---
 @app.route('/save_workflow', methods=['POST'])
 def save_workflow():
-    """保存工作流到指定文件，根据原始格式决定是否转换"""
+    """
+    保存工作流到指定文件。
+    - 如果是导出请求 (export_as_shortcut=True)，则强制转换为快捷指令格式。
+    - 否则，根据文件原始加载的格式决定是否转换。
+    """
     try:
         payload = request.json
         filename = payload.get('filename')
         workflow_data = payload.get('data')
+        is_export = payload.get('export_as_shortcut', False)
 
         if not filename or '..' in filename or not filename.endswith('.json'):
             return jsonify({"error": "无效的文件名"}), 400
         
-        # 决定是否需要转换
-        original_format = WORKFLOW_ORIGINAL_FORMATS.get(filename)
-        
         final_data_to_save = {}
 
-        if original_format == 'shortcut':
-            print(f"'{filename}' 的原始格式是 'shortcut'，将转换后保存。")
-            # 1. 先将UI传来的字符串值恢复成原始数据类型
+        # 关键逻辑：如果 'export_as_shortcut' 标志为 true，则强制转换
+        if is_export:
+            print(f"接收到导出请求，强制将工作流转换为快捷指令格式并保存到 '{filename}'。")
+            # 1. 恢复数据类型
             data_with_proper_types = unconvert_values_from_string(workflow_data)
-            # 2. 再执行转换
+            # 2. 执行转换
             final_data_to_save = convert_workflow_to_shortcut(data_with_proper_types)
         else:
-            print(f"'{filename}' 的原始格式是 'system' 或未知，直接保存。")
-            final_data_to_save = convert_values_to_string(workflow_data)
+            # 否则，执行原有的保存逻辑
+            original_format = WORKFLOW_ORIGINAL_FORMATS.get(filename)
+            if original_format == 'shortcut':
+                print(f"'{filename}' 的原始格式是 'shortcut'，将转换后保存。")
+                data_with_proper_types = unconvert_values_from_string(workflow_data)
+                final_data_to_save = convert_workflow_to_shortcut(data_with_proper_types)
+            else:
+                print(f"'{filename}' 的原始格式是 'system' 或未知，直接保存。")
+                # 对于内部格式，我们仍然需要恢复类型，因为UI以字符串形式发送所有内容
+                final_data_to_save = unconvert_values_from_string(workflow_data)
             
         # 安全地构建文件路径
         filepath = os.path.join(os.path.dirname(__file__), filename)
 
         with open(filepath, 'w', encoding='utf-8') as f:
-            # indent=4 使JSON文件可读性更强
             json.dump(final_data_to_save, f, indent=4, ensure_ascii=False)
         
-        set_last_workflow(filename) # 更新最后保存的文件记录
-        return jsonify({"success": True, "message": f"工作流已保存到 {filename}"})
+        # 仅在非导出操作时更新最后保存的工作流
+        if not is_export:
+            set_last_workflow(filename)
+            
+        return jsonify({"success": True, "message": f"工作流已成功处理并保存到 {filename}"})
     except Exception as e:
-        app.logger.error(f"保存工作流时发生错误: {e}", exc_info=True)
+        app.logger.error(f"保存/导出工作流时发生错误: {e}", exc_info=True)
         return jsonify({"error": str(e)}), 500
     
 
@@ -840,6 +848,10 @@ def ai_analysis():
             -   目的: 简要说明此步骤要完成的任务。
             -   关键参数建议: 列出需要用户关注或填写的关键参数及其建议值或说明。
             -   数据流: 清晰说明此步骤的输入来自哪里（例如，上一步的输出、用户输入等），以及其输出将用于哪个步骤。
+
+## 模式: Next Step Prediction (下一步预测)
+-   目标: 基于当前工作流的最后一个节点，从“可用工具列表”中推荐最可能使用的3个工具。
+-   输出格式: **必须**返回一个JSON格式的字符串数组，其中只包含推荐的工具ID。例如: `["is.workflow.actions.text.split", "is.workflow.actions.showresult", "is.workflow.actions.setvariable"]`
 """
         
         final_user_prompt = ""
@@ -851,7 +863,10 @@ def ai_analysis():
         relevant_tools = filter_tools(user_input, AVAILABLE_TOOLS, max_count=40)
         tool_list_str = "\n".join([f"- {name} ({info.get('中文名称', 'N/A')}): {info.get('一句话中文描述', 'N/A')}" for name, info in relevant_tools.items()])
 
-        if mode == 'point-and-edit' and selected_node_ids:
+        if mode == 'Explain':
+            if not selected_node_ids:
+                return jsonify({'response': '请先在工作流中选中一个或多个节点，再进行提问或修改操作。'})
+            
             # 1. 提取选定节点及其上下文的信息
             nodes_map = workflow_data.get('nodes', {})
             selected_nodes_context = {}
@@ -1019,94 +1034,249 @@ def ai_group_workflow():
         data = request.json
         workflow_data = data.get('workflow_data', {})
         
-        # 构建工作流摘要
-        nodes = workflow_data.get('nodes', {})
-        node_list = []
-        for node_id, node in nodes.items():
-            if node.get('type') not in ['start', 'end']:
-                node_list.append({
-                    'id': node_id,
-                    'name': node.get('name', '未命名节点'),
-                    'tool': node.get('tool', {}).get('name', ''),
-                    'type': node.get('type', 'task')
-                })
+        if not workflow_data or not workflow_data.get('nodes'):
+            return jsonify({"error": "工作流数据为空，无法进行分组"}), 400
         
-        if len(node_list) < 2:
-            return jsonify({
-                "success": True,
-                "blocks": [],
-                "message": "节点数量不足，无法分组"
+        # 提取节点信息，为LLM提供上下文
+        nodes_info = []
+        for node_id, node_details in workflow_data['nodes'].items():
+            nodes_info.append({
+                "id": node_id,
+                "name": node_details.get('name', node_id),
+                "type": node_details.get('type', 'task'),
+                "tool_name": node_details.get('tool', {}).get('name', 'N/A'),
+                "description": node_details.get('description', 'N/A'),
+                "next": node_details.get('next'),
+                "true_branch": node_details.get('true_branch'),
+                "false_branch": node_details.get('false_branch'),
+                "next_in_loop": node_details.get('next_in_loop'),
+                "next_after_loop": node_details.get('next_after_loop'),
             })
         
-        # 构建AI提示
-        workflow_summary = "\n".join([
-            f"{i+1}. [{n['id']}] {n['name']} ({n['tool']})" 
-            for i, n in enumerate(node_list)
-        ])
+        system_prompt = """
+你是一个专业的自动化工作流分析助手。你的任务是根据用户提供的工作流节点信息，智能地将相关节点分组为"功能块"（Function Blocks）。
+每个功能块应该代表工作流中的一个逻辑单元或子流程。
+
+# 核心规则（非常重要）
+1.  **必须包含所有节点**：你返回的分组结果必须包含工作流中的每一个节点（除了"开始"节点node_1）。每个节点必须且只能出现在一个功能块中。
+2.  **逻辑分组**：根据节点的名称、类型、工具名称以及它们之间的连接关系（next, true_branch, false_branch, next_in_loop等）进行分组。
+   -   "开始"节点（node_1）通常不应单独成组，而是作为其所属功能块的边界。
+   -   控制流节点（如"条件"、"循环"）应与其内部的节点一起分组。
+3.  **简洁描述**：为每个功能块提供一个简洁、准确的中文描述，概括其功能。
+4.  **输出格式**：严格按照JSON数组格式输出，每个元素是一个功能块对象。
+5.  **颜色分配**：为每个功能块分配一个唯一的颜色（从提供的颜色列表中选择），以区分不同的功能块。
+
+# 可用颜色列表 (请循环使用这些颜色，确保每个功能块颜色不同)
+-   rgba(33, 150, 243, 0.15)  // 蓝色（统一使用蓝色）
+
+# 输出格式示例
+[
+    {
+        "id": "block_1",
+        "description": "初始化数据并获取用户输入",
+        "node_ids": ["node_1", "node_2", "node_3"],
+        "color": "rgba(33, 150, 243, 0.15)"
+    },
+    {
+        "id": "block_2",
+        "description": "处理条件分支逻辑",
+        "node_ids": ["node_4", "node_5", "node_6", "node_7"],
+        "color": "rgba(33, 150, 243, 0.15)"
+    }
+]
+
+# 重要提醒
+- 请仔细检查你返回的分组结果，确保所有节点都被包含在内
+- 如果某个节点没有被分组，请将其添加到最相关的功能块中
+- 不要遗漏任何节点
+"""
         
-        system_prompt = """你是一个工作流分析专家。你的任务是将工作流节点智能分组为功能块。
+        user_prompt = f"""
+请根据以下工作流节点信息，将其分组为功能块。
 
-每个功能块应该：
-1. 包含2-5个相关的节点
-2. 这些节点在功能上紧密相关，完成一个子任务
-3. 分组应该基于节点的功能相似性和数据流关系
+## 工作流节点信息
+```json
+{json.dumps(nodes_info, indent=2, ensure_ascii=False)}
+```
 
-输出格式（每行一个功能块）：
-功能块1: [node_id1, node_id2, node_id3] - 功能描述（10-20字）
-功能块2: [node_id4, node_id5] - 功能描述（10-20字）
-
-示例：
-功能块1: [node_2, node_3, node_4] - 获取网页内容并提取文本
-功能块2: [node_5, node_6] - 生成二维码并发送消息"""
+请严格按照指定的JSON格式输出功能块分组结果。
+"""
         
-        user_prompt = f"""请对以下工作流进行智能分组：
-
-工作流节点列表：
-{workflow_summary}
-
-请将相关节点组合成功能块，每个功能块包含2-5个节点，并给出简洁的功能描述。"""
-        
-        # 调用大语言模型
         response = client.chat.completions.create(
             model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=0.3,
+            temperature=TEMPERATURE,
         )
+        ai_response_text = response.choices[0].message.content.strip()
         
-        ai_response = response.choices[0].message.content.strip()
+        # 清理AI响应中的markdown代码块标记
+        cleaned_response = ai_response_text
         
-        # 解析AI返回的分组结果
-        blocks = []
-        lines = ai_response.split('\n')
-        block_pattern = re.compile(r'(?:功能块|分组|块)\s*(\d+)[:：]\s*\[([^\]]+)\]\s*[-–]\s*(.+)', re.IGNORECASE)
+        # 使用正则表达式去除markdown代码块标记（更健壮的方法）
+        # 匹配开头的 ```json 或 ``` 及其后的换行符
+        cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.MULTILINE)
+        # 匹配结尾的 ``` 及其前的换行符
+        cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response, flags=re.MULTILINE)
         
-        for line in lines:
-            match = block_pattern.search(line)
-            if match:
-                node_ids_str = match.group(2).strip()
-                description = match.group(3).strip()
-                node_ids = [nid.strip() for nid in node_ids_str.split(',') if nid.strip()]
-                
-                # 验证节点ID是否存在
-                valid_node_ids = [nid for nid in node_ids if nid in nodes]
-                
-                if len(valid_node_ids) >= 2:  # 至少2个节点
-                    blocks.append({
-                        'nodeIds': valid_node_ids,
-                        'description': description
-                    })
+        # 再次去除首尾空白
+        cleaned_response = cleaned_response.strip()
         
-        return jsonify({
-            "success": True,
-            "blocks": blocks,
-            "raw_response": ai_response
-        })
+        # 尝试解析AI的响应
+        try:
+            function_blocks_data = json.loads(cleaned_response)
+            if not isinstance(function_blocks_data, list):
+                raise ValueError("AI响应不是一个JSON数组")
+            # 验证每个block的结构
+            for block in function_blocks_data:
+                if not all(k in block for k in ["id", "description", "node_ids", "color"]):
+                    raise ValueError("AI响应中的功能块缺少必要字段")
+            
+            return jsonify({"success": True, "blocks": function_blocks_data})
+        except json.JSONDecodeError as e:
+            logging.error(f"AI响应解析失败: {e}\n清理后的响应: {cleaned_response}\n原始响应: {ai_response_text}")
+            return jsonify({"error": f"AI响应格式错误: {e}", "raw_response": ai_response_text, "cleaned_response": cleaned_response}), 500
+        except ValueError as e:
+            logging.error(f"AI响应内容验证失败: {e}\n清理后的响应: {cleaned_response}\n原始响应: {ai_response_text}")
+            return jsonify({"error": f"AI响应内容错误: {e}", "raw_response": ai_response_text, "cleaned_response": cleaned_response}), 500
         
     except Exception as e:
-        logging.error(f"AI分组工作流时出错: {str(e)}", exc_info=True)
+        logging.error(f"AI分块时发生严重错误: {str(e)}", exc_info=True)
+        return jsonify({'error': f'AI分块失败，服务器内部错误: {str(e)}'}), 500
+
+@app.route('/predict_next_step', methods=['POST'])
+def predict_next_step():
+    print("\n[DEBUG] --- /predict_next_step endpoint called ---", file=sys.stderr)
+    try:
+        data = request.json
+        print(f"[DEBUG] Received request data: {json.dumps(data, indent=2, ensure_ascii=False)}", file=sys.stderr)
+
+        last_node_name = data.get('last_node_name', '')
+        workflow_data = data.get('workflow_data', {})
+        
+        print(f"[DEBUG] Extracted last_node_name: '{last_node_name}'", file=sys.stderr)
+
+        # 1. 构建 System Prompt
+        system_prompt = f"""
+你是一个专业的、严格的自动化工作流构建助手。你的核心任务是根据用户提供的上下文和工具集，来完成指定模式下的任务。
+# 核心规则
+1.  忠于工具集: 你的所有建议、生成和编辑都必须严格基于提供的"可用工具列表"。绝不允许虚构或推荐列表之外的任何工具。
+2.  精确匹配: 如果在工具集中找不到能满足用户请求的工具，你必须明确回答："根据可用的工具，无法完成该请求。"
+3.  结构化输出: 你的回答必须清晰、结构化，并严格遵循每个模式的格式要求。禁止使用任何代码块标记（如 ```）。
+# 任务模式详解
+## 模式: Next Step Prediction (下一步预测)
+-   目标: 基于当前工作流的最后一个节点，从"可用工具列表"中推荐最可能使用的3个工具。
+-   输出格式: **必须**返回一个JSON格式的字符串数组，其中只包含推荐的工具ID。例如: `["is.workflow.actions.text.split", "is.workflow.actions.showresult", "is.workflow.actions.setvariable"]`
+"""
+        # 2. 构建 User Prompt
+        nodes_map = workflow_data.get('nodes', {})
+        node_names = [node.get('name', '未知节点') for nid, node in nodes_map.items() if nid != 'node_1']
+        context_nodes = " -> ".join(node_names[-3:])
+        
+        query_for_filter = f"{last_node_name} {context_nodes}"
+        relevant_tools = filter_tools(query_for_filter, AVAILABLE_TOOLS, max_count=50)
+        tool_list_str = "\n".join([f"- {name} ({info.get('中文名称', 'N/A')}): {info.get('一句话中文描述', 'N/A')}" for name, info in relevant_tools.items()])
+
+        user_prompt = f"""
+# 任务上下文
+- 模式: Next Step Prediction
+- 当前工作流的最后几个节点: "{context_nodes}"
+- 当前最后一个节点的名称: "{last_node_name}"
+## 可用工具列表
+{tool_list_str}
+---
+请根据以上上下文，严格按照 "Next Step Prediction" 模式的输出格式，为我推荐接下来最可能使用的3个工具。
+"""
+        print(f"[DEBUG] Constructed user_prompt for LLM:\n{user_prompt}", file=sys.stderr)
+
+        # 3. 调用大语言模型API
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            temperature=TEMPERATURE,
+        )
+        ai_response_text = response.choices[0].message.content.strip()
+        print(f"[DEBUG] Received raw response from LLM: {ai_response_text}", file=sys.stderr)
+
+        # 4. 解析模型的返回结果
+        try:
+            predictions = json.loads(ai_response_text)
+            if not isinstance(predictions, list):
+                raise json.JSONDecodeError("Response is not a list.", ai_response_text, 0)
+        except json.JSONDecodeError as e:
+            print(f"[DEBUG] AI response is not valid JSON ({e}), attempting regex extraction.", file=sys.stderr)
+            predictions = re.findall(r'["\'](is\.workflow\.actions\.[a-zA-Z0-9\.]+?)["\']', ai_response_text)
+            if not predictions:
+                 predictions = re.findall(r'["\']([a-zA-Z0-9\.\-]+?)["\']', ai_response_text)
+
+        print(f"[DEBUG] Parsed predictions: {predictions}", file=sys.stderr)
+        
+        final_predictions = predictions[:3]
+        print(f"[DEBUG] Returning final predictions to frontend: {final_predictions}", file=sys.stderr)
+        return jsonify({"predictions": final_predictions})
+
+    except Exception as e:
+        logging.error(f"下一步预测失败: {str(e)}", exc_info=True)
+        print(f"[DEBUG] Error in /predict_next_step: {e}", file=sys.stderr)
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/convert_and_save', methods=['GET'])
+def convert_and_save():
+    try:
+        source_filename = '小红书保存图片.json'
+        target_filename = '小红书保存图片-final.shortcut.json'
+
+        # 1. Load the internal workflow data
+        with open(source_filename, 'r', encoding='utf-8') as f:
+            workflow_data = json.load(f)
+
+        # 2. Convert it to the shortcut format using the new logic
+        shortcut_data = convert_workflow_to_shortcut(workflow_data)
+
+        # 3. Save the result to the target file
+        with open(target_filename, 'w', encoding='utf-8') as f:
+            json.dump(shortcut_data, f, indent=4, ensure_ascii=False)
+
+        return jsonify({"success": True, "message": f"Conversion successful. Saved to {target_filename}"})
+    except Exception as e:
+        logging.error(f"Conversion and save failed: {str(e)}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/export_for_download', methods=['POST'])
+def export_for_download():
+    """
+    将工作流数据转换为快捷指令格式，并作为文件返回以供下载。
+    """
+    try:
+        payload = request.json
+        workflow_data = payload.get('data')
+
+        # 1. 恢复数据类型
+        data_with_proper_types = unconvert_values_from_string(workflow_data)
+        
+        # 2. 转换为快捷指令格式
+        shortcut_data = convert_workflow_to_shortcut(data_with_proper_types)
+
+        # 3. 准备下载
+        # 使用 io.BytesIO 在内存中保存JSON数据
+        json_bytes = json.dumps(shortcut_data, indent=4, ensure_ascii=False).encode('utf-8')
+        mem_file = io.BytesIO(json_bytes)
+        
+        # 4. 使用 send_file 将数据作为可下载文件返回
+        return send_file(
+            mem_file,
+            mimetype='application/json',
+            as_attachment=True,
+            # 前端会设置最终的文件名，这里提供一个备用名
+            download_name='workflow.shortcut.json' 
+        )
+    except Exception as e:
+        app.logger.error(f"导出供下载的工作流时发生错误: {e}", exc_info=True)
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':

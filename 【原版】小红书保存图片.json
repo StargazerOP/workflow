@@ -11,260 +11,6 @@
         "Name": "WFWorkflowNoInputBehaviorGetClipboard",
         "Parameters": {}
     },
-    "WFWorkflowActions": [
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.detect.link",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "string": "￼",
-                        "attachmentsByRange": {
-                            "{0, 1}": {
-                                "Type": "ExtensionInput"
-                            }
-                        }
-                    },
-                    "WFSerializationType": "WFTextTokenString"
-                },
-                "UUID": "C70D5B80-29A3-4292-B1E2-3ECF86470553"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
-            "WFWorkflowActionParameters": {
-                "WFURL": {
-                    "Value": {
-                        "string": "￼",
-                        "attachmentsByRange": {
-                            "{0, 1}": {
-                                "OutputUUID": "C70D5B80-29A3-4292-B1E2-3ECF86470553",
-                                "Type": "ActionOutput",
-                                "OutputName": "URL"
-                            }
-                        }
-                    },
-                    "WFSerializationType": "WFTextTokenString"
-                },
-                "UUID": "7D21E165-C477-4AF8-8F79-7442670B4061"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.gethtmlfromrichtext",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "OutputUUID": "7D21E165-C477-4AF8-8F79-7442670B4061",
-                        "Type": "ActionOutput",
-                        "OutputName": "URL的内容"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                },
-                "WFMakeFullDocument": false,
-                "UUID": "BF412438-BDBA-4E91-8FAB-7FF08EBDC37A"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.text.match",
-            "WFWorkflowActionParameters": {
-                "WFMatchTextPattern": "content=\"(http://sns-webpic-qc.xhscdn.com[^\"]+)\"",
-                "text": {
-                    "Value": {
-                        "string": "￼",
-                        "attachmentsByRange": {
-                            "{0, 1}": {
-                                "OutputUUID": "BF412438-BDBA-4E91-8FAB-7FF08EBDC37A",
-                                "Type": "ActionOutput",
-                                "OutputName": "来自多信息文本的HTML"
-                            }
-                        }
-                    },
-                    "WFSerializationType": "WFTextTokenString"
-                },
-                "UUID": "3BDD1EBD-B44D-4462-8B72-68EC93CF6120"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "OutputUUID": "3BDD1EBD-B44D-4462-8B72-68EC93CF6120",
-                        "Type": "ActionOutput",
-                        "OutputName": "匹配"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                },
-                "WFVariableName": "照片匹配组"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "VariableName": "照片匹配组",
-                        "Type": "Variable"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                },
-                "GroupingIdentifier": "8D3F38A4-3AA9-4F6C-9452-A3AB37A9317E",
-                "WFControlFlowMode": 0
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.detect.link",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "string": "￼",
-                        "attachmentsByRange": {
-                            "{0, 1}": {
-                                "VariableName": "Repeat Item",
-                                "Type": "Variable"
-                            }
-                        }
-                    },
-                    "WFSerializationType": "WFTextTokenString"
-                },
-                "UUID": "19DFF85E-4D28-471F-B698-05A4ECC1FC43"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
-            "WFWorkflowActionParameters": {
-                "WFURL": {
-                    "Value": {
-                        "string": "￼",
-                        "attachmentsByRange": {
-                            "{0, 1}": {
-                                "OutputUUID": "19DFF85E-4D28-471F-B698-05A4ECC1FC43",
-                                "Type": "ActionOutput",
-                                "OutputName": "URL"
-                            }
-                        }
-                    },
-                    "WFSerializationType": "WFTextTokenString"
-                },
-                "UUID": "F4B34273-0154-4AC5-8752-E17D103C4BD9"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
-            "WFWorkflowActionParameters": {
-                "WFControlFlowMode": 2,
-                "CustomOutputName": "所有照片",
-                "UUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
-                "GroupingIdentifier": "8D3F38A4-3AA9-4F6C-9452-A3AB37A9317E"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.count",
-            "WFWorkflowActionParameters": {
-                "Input": {
-                    "Value": {
-                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
-                        "Type": "ActionOutput",
-                        "OutputName": "所有照片"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                },
-                "UUID": "1BB2CDBF-51BF-47A2-9168-E1FC0E66B3B7"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "WFNumberValue": "1",
-                "WFInput": {
-                    "Type": "Variable",
-                    "Variable": {
-                        "Value": {
-                            "OutputUUID": "1BB2CDBF-51BF-47A2-9168-E1FC0E66B3B7",
-                            "Type": "ActionOutput",
-                            "OutputName": "数量"
-                        },
-                        "WFSerializationType": "WFTextTokenAttachment"
-                    }
-                },
-                "WFControlFlowMode": 0,
-                "GroupingIdentifier": "BDCC02D4-94E3-4363-9EAD-793DED2D13D6",
-                "WFCondition": 2
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.choosefromlist",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
-                        "Type": "ActionOutput",
-                        "OutputName": "所有照片"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                },
-                "WFChooseFromListActionPrompt": {
-                    "Value": {
-                        "string": "￼张照片",
-                        "attachmentsByRange": {
-                            "{0, 1}": {
-                                "OutputUUID": "1BB2CDBF-51BF-47A2-9168-E1FC0E66B3B7",
-                                "Type": "ActionOutput",
-                                "OutputName": "数量"
-                            }
-                        }
-                    },
-                    "WFSerializationType": "WFTextTokenString"
-                },
-                "UUID": "31A9A51A-F689-4CD0-8EE3-CEF62F81EDB5",
-                "WFChooseFromListActionSelectMultiple": true,
-                "WFChooseFromListActionSelectAll": true
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "BDCC02D4-94E3-4363-9EAD-793DED2D13D6",
-                "WFControlFlowMode": 1
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.getvariable",
-            "WFWorkflowActionParameters": {
-                "WFVariable": {
-                    "Value": {
-                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
-                        "Type": "ActionOutput",
-                        "OutputName": "所有照片"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                }
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "WFControlFlowMode": 2,
-                "CustomOutputName": "选择的照片",
-                "UUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
-                "GroupingIdentifier": "BDCC02D4-94E3-4363-9EAD-793DED2D13D6"
-            }
-        },
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.savetocameraroll",
-            "WFWorkflowActionParameters": {
-                "WFInput": {
-                    "Value": {
-                        "OutputUUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
-                        "Type": "ActionOutput",
-                        "OutputName": "选择的照片"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                },
-                "UUID": "5D250D91-DB85-4814-9E19-4F676D12D572"
-            }
-        }
-    ],
-    "WFWorkflowHasOutputFallback": false,
     "WFWorkflowInputContentItemClasses": [
         "WFURLContentItem",
         "WFSafariWebPageContentItem",
@@ -276,5 +22,306 @@
         "Watch",
         "ActionExtension"
     ],
-    "WFWorkflowHasShortcutInputVariables": true
+    "WFWorkflowHasShortcutInputVariables": true,
+    "WFWorkflowActions": [
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.detect.link",
+            "WFWorkflowActionParameters": {
+                "UUID": "C70D5B80-29A3-4292-B1E2-3ECF86470553",
+                "WFInput": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "Type": "ExtensionInput"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+            "WFWorkflowActionParameters": {
+                "UUID": "7D21E165-C477-4AF8-8F79-7442670B4061",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "link",
+                        "OutputUUID": "C70D5B80-29A3-4292-B1E2-3ECF86470553",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFURL": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "OutputName": "URL",
+                                "OutputUUID": "C70D5B80-29A3-4292-B1E2-3ECF86470553",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.gethtmlfromrichtext",
+            "WFWorkflowActionParameters": {
+                "UUID": "BF412438-BDBA-4E91-8FAB-7FF08EBDC37A",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "获取网址内容",
+                        "OutputUUID": "7D21E165-C477-4AF8-8F79-7442670B4061",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFMakeFullDocument": false
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.text.match",
+            "WFWorkflowActionParameters": {
+                "UUID": "3BDD1EBD-B44D-4462-8B72-68EC93CF6120",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "gethtmlfromrichtext",
+                        "OutputUUID": "BF412438-BDBA-4E91-8FAB-7FF08EBDC37A",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFMatchTextPattern": "content=\"(http://sns-webpic-qc.xhscdn.com[^\"]+)\"",
+                "text": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "OutputName": "来自多信息文本的HTML",
+                                "OutputUUID": "BF412438-BDBA-4E91-8FAB-7FF08EBDC37A",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
+            "WFWorkflowActionParameters": {
+                "UUID": "BEBC0BE3-AB2A-446D-B85A-52E2FDF0646F",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "匹配",
+                        "OutputUUID": "3BDD1EBD-B44D-4462-8B72-68EC93CF6120",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFVariableName": "照片匹配组"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
+            "WFWorkflowActionParameters": {
+                "GroupingIdentifier": "3821479B-C438-4953-9139-7912A4D759FB",
+                "UUID": "EF0987E8-7338-4AC6-A276-6F0C441D0DCB",
+                "WFControlFlowMode": 0,
+                "WFInput": {
+                    "Value": {
+                        "Type": "Variable",
+                        "VariableName": "照片匹配组"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.detect.link",
+            "WFWorkflowActionParameters": {
+                "UUID": "19DFF85E-4D28-471F-B698-05A4ECC1FC43",
+                "WFInput": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "Type": "Variable",
+                                "VariableName": "Repeat Item"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
+            "WFWorkflowActionParameters": {
+                "UUID": "F4B34273-0154-4AC5-8752-E17D103C4BD9",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "link",
+                        "OutputUUID": "19DFF85E-4D28-471F-B698-05A4ECC1FC43",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFURL": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "OutputName": "URL",
+                                "OutputUUID": "19DFF85E-4D28-471F-B698-05A4ECC1FC43",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "￼"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "_nodeId": "node_9"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
+            "WFWorkflowActionParameters": {
+                "CustomOutputName": "所有照片",
+                "GroupingIdentifier": "3821479B-C438-4953-9139-7912A4D759FB",
+                "UUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
+                "WFControlFlowMode": 2
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.count",
+            "WFWorkflowActionParameters": {
+                "Input": {
+                    "Value": {
+                        "OutputName": "所有照片",
+                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "UUID": "1BB2CDBF-51BF-47A2-9168-E1FC0E66B3B7",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "downloadurl",
+                        "OutputUUID": "F4B34273-0154-4AC5-8752-E17D103C4BD9",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+            "WFWorkflowActionParameters": {
+                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
+                "UUID": "6775C69F-5E15-4ABF-B0DC-13F392EDDA8E",
+                "WFCondition": 2,
+                "WFControlFlowMode": 0,
+                "WFInput": {
+                    "Type": "Variable",
+                    "Variable": {
+                        "Value": {
+                            "OutputName": "数量",
+                            "OutputUUID": "1BB2CDBF-51BF-47A2-9168-E1FC0E66B3B7",
+                            "Type": "ActionOutput"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    }
+                },
+                "WFNumberValue": 1
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.choosefromlist",
+            "WFWorkflowActionParameters": {
+                "UUID": "31A9A51A-F689-4CD0-8EE3-CEF62F81EDB5",
+                "WFChooseFromListActionPrompt": {
+                    "Value": {
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "OutputName": "数量",
+                                "OutputUUID": "1BB2CDBF-51BF-47A2-9168-E1FC0E66B3B7",
+                                "Type": "ActionOutput"
+                            }
+                        },
+                        "string": "￼张照片"
+                    },
+                    "WFSerializationType": "WFTextTokenString"
+                },
+                "WFChooseFromListActionSelectAll": true,
+                "WFChooseFromListActionSelectMultiple": true,
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "所有照片",
+                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "_nodeId": "node_13"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+            "WFWorkflowActionParameters": {
+                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
+                "UUID": "1470869F-B13F-4820-845A-F2211CF8B3F4",
+                "WFControlFlowMode": 1
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.getvariable",
+            "WFWorkflowActionParameters": {
+                "UUID": "37D233B1-4358-4254-A8AB-2AB19A95E477",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "choosefromlist",
+                        "OutputUUID": "31A9A51A-F689-4CD0-8EE3-CEF62F81EDB5",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "WFVariable": {
+                    "Value": {
+                        "OutputName": "所有照片",
+                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "_nodeId": "node_15"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+            "WFWorkflowActionParameters": {
+                "CustomOutputName": "选择的照片",
+                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
+                "UUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
+                "WFControlFlowMode": 2
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.savetocameraroll",
+            "WFWorkflowActionParameters": {
+                "UUID": "5D250D91-DB85-4814-9E19-4F676D12D572",
+                "WFInput": {
+                    "Value": {
+                        "OutputName": "选择的照片",
+                        "OutputUUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                }
+            }
+        }
+    ]
 }

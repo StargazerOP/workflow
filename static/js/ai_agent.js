@@ -99,6 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
             updateSubmitButtonState();
             updateCharCounter();
 
+            const selectedNodeElements = selectedNodesList.querySelectorAll('.selected-node-tag');
+            const nodeIds = Array.from(selectedNodeElements).map(el => el.dataset.nodeId);
+
             try {
                 const response = await fetch('/ai_analysis', {
                     method: 'POST',
@@ -106,9 +109,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        query: message,
+                        input: message,
                         mode: currentAiMode,
-                        // TODO: Add selected nodes if necessary
+                        selected_node_ids: nodeIds,
+                        workflow_data: window.workflowData || {}
                     }),
                 });
 
@@ -138,3 +142,64 @@ document.addEventListener('DOMContentLoaded', () => {
     loadChatHistory();
     console.log('AI Agent script loaded.');
 });
+
+// Function to get next step prediction
+async function predictNextStep(lastNodeId) {
+    console.log("[Debug] predictNextStep called with lastNodeId:", lastNodeId);
+    if (!lastNodeId) {
+        console.log("[Debug] No last node to predict from. Exiting.");
+        return;
+    }
+
+    const lastNode = window.workflowData.nodes[lastNodeId];
+    if (!lastNode) {
+        console.error("[Debug] Last node not found in workflow data:", lastNodeId);
+        return;
+    }
+
+    console.log("[Debug] Last node for prediction:", lastNode);
+
+    try {
+        const response = await fetch('/predict_next_step', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                last_node_name: lastNode.name,
+                workflow_data: window.workflowData 
+            }),
+        });
+
+        console.log("[Debug] Fetch response status:", response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("[Debug] Received prediction data from backend:", data);
+
+        const predictedToolIds = data.predictions;
+
+        if (predictedToolIds && predictedToolIds.length > 0) {
+            console.log("[Debug] Predicted tool IDs:", predictedToolIds);
+            const predictedTools = predictedToolIds.map(toolId => {
+                // Assuming allToolboxItems is globally available from toolbox.js
+                return window.allToolboxItems.find(item => item.id === toolId);
+            }).filter(Boolean); // Filter out any undefined tools
+
+            console.log("[Debug] Found full tool objects for prediction:", predictedTools);
+
+            if (predictedTools.length > 0) {
+                console.log("[Debug] Calling workflowRenderer.renderPredictedNodes...");
+                window.workflowRenderer.renderPredictedNodes(predictedTools, lastNode);
+            } else {
+                console.log("[Debug] No valid tool objects found for the predicted IDs.");
+            }
+        } else {
+            console.log("[Debug] No predictions returned from backend.");
+        }
+    } catch (error) {
+        console.error('Error fetching next step prediction:', error);
+    }
+}

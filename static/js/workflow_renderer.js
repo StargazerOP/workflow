@@ -63,6 +63,17 @@ function drawWorkflow() {
         
         svg.call(zoom);
         svg.call(zoom.transform, d3.zoomIdentity.translate(translateX, translateY).scale(scale));
+
+        // Add event listener for prediction switch if not already added
+        const predictionSwitch = document.getElementById('prediction-switch');
+        if (predictionSwitch && !predictionSwitch.dataset.listenerAdded) {
+            predictionSwitch.addEventListener('change', () => {
+                // A full redraw is the simplest way to ensure consistency
+                drawWorkflow();
+            });
+            predictionSwitch.dataset.listenerAdded = 'true';
+        }
+
     } catch (error) {
         console.error("绘制工作流时出错:", error);
     }
@@ -2041,3 +2052,185 @@ function updateConnectedLinks(node) {
         });
     });
 }
+
+/**
+ * Finds leaf nodes in the current workflow graph.
+ * A leaf node is a node that is not a parent to any other node.
+ * @returns {Array} An array of leaf node objects, sorted by position.
+ */
+function findLeafNodes() {
+    if (!window.nodeMap) return [];
+    
+    const parentIds = new Set();
+    Object.values(window.nodeMap).forEach(node => {
+        if (node.children && node.children.length > 0) {
+            node.children.forEach(child => parentIds.add(child.nodeId));
+        }
+    });
+
+    const allNodeIds = new Set(Object.keys(window.nodeMap));
+    const leafNodeIds = new Set([...allNodeIds].filter(id => !parentIds.has(id)));
+    
+    // Also consider nodes that have children but are not parents to any *other* node in the main flow
+    // This handles cases where a loop closes on itself.
+    Object.values(window.nodeMap).forEach(node => {
+        if (node.children && node.children.length > 0) {
+            const isOnlyParentToSelfOrNonExistent = node.children.every(child => {
+                return child.nodeId === node.id || !window.nodeMap[child.nodeId];
+            });
+            if (isOnlyParentToSelfOrNonExistent) {
+                leafNodeIds.add(node.id);
+            }
+        }
+    });
+
+
+    return Array.from(leafNodeIds)
+        .map(id => window.nodeMap[id])
+        .filter(node => node && node.type !== 'start' && node.type !== 'end') // Exclude start/end nodes
+        .sort((a, b) => b.x - a.x || b.y - a.y); // Right-most and bottom-most first
+}
+
+
+// New functions for prediction rendering
+function renderPredictedNodes(predictedTools) {
+    console.log('[DEBUG] renderPredictedNodes called with tools:', predictedTools);
+
+    if (!svg || !zoomGroup) {
+        console.error('[DEBUG] SVG or zoomGroup context is not available for rendering predicted nodes.');
+        return;
+    }
+
+    clearPredictedNodes(); // Clear any previous predictions
+
+    const leafNodes = findLeafNodes();
+    if (leafNodes.length === 0) {
+        console.warn('[DEBUG] No leaf nodes found to attach predictions to. Aborting.');
+        return;
+    }
+    const lastNode = leafNodes[0]; // Use the right-most, bottom-most leaf node
+    console.log('[DEBUG] Attaching predictions to last leaf node:', lastNode);
+
+    const lastNodeX = lastNode.x;
+    const lastNodeY = lastNode.y;
+    const lastNodeHeight = lastNode.height || 60;
+
+    const nodeGroup = zoomGroup.select('.nodes');
+    const linkGroup = zoomGroup.select('.links');
+
+    if (nodeGroup.empty() || linkGroup.empty()) {
+        console.error("[DEBUG] Node or Link group not found in zoomGroup.");
+        return;
+    }
+
+    predictedTools.forEach((tool, index) => {
+        const newNodeId = `predicted-node-${index}`;
+        const nodeWidth = 320;
+        const nodeHeight = 60;
+        const newX = lastNodeX + nodeWidth + 100; // Position to the right with a gap
+        const newY = lastNodeY + (index * (nodeHeight + 40)) - ((predictedTools.length - 1) * (nodeHeight + 40) / 2);
+
+        console.log(`[DEBUG] Creating predicted node #${index} for tool '${tool.name}' at (x:${newX}, y:${newY})`);
+
+        const newNodeGroup = nodeGroup.append('g')
+            .attr('id', newNodeId)
+            .attr('class', 'node predicted-node')
+            .attr('transform', `translate(${newX}, ${newY})`);
+
+        newNodeGroup.append('rect')
+            .attr('class', 'node-shape')
+            .attr('width', nodeWidth)
+            .attr('height', nodeHeight)
+            .attr('rx', 14)
+            .attr('ry', 14);
+        
+        newNodeGroup.append('text')
+            .attr('x', nodeWidth / 2)
+            .attr('y', nodeHeight / 2)
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'middle')
+            .style('fill', '#333')
+            .style('font-weight', '500')
+            .text(tool.name_zh || tool.name);
+
+        newNodeGroup.on('click', function() {
+            console.log(`[DEBUG] Predicted node for '${tool.name}' clicked.`);
+
+            // 1. Find the full tool template from the global list
+            const toolTemplate = window.allToolboxItems.find(item => item.template.tool.name === tool.name);
+            if (!toolTemplate) {
+                console.error(`[DEBUG] Could not find template for tool: ${tool.name}`);
+                return;
+            }
+
+            // 2. Add the new node to the workflow
+            // We need to determine the position for the new node.
+            const newActualNode = window.addNewNodeToWorkflow(toolTemplate, newX, newY);
+            if (!newActualNode) {
+                console.error("[DEBUG] Failed to create a new node from the template.");
+                return;
+            }
+            
+            console.log(`[DEBUG] New node ${newActualNode.id} created from prediction.`);
+
+            // 3. Connect the last leaf node to this new node
+            const currentLeafNodes = findLeafNodes(); // Re-find to be safe
+            if (currentLeafNodes.length > 0) {
+                const leafNodeToConnect = currentLeafNodes[0];
+                console.log(`[DEBUG] Connecting leaf node ${leafNodeToConnect.id} to new node ${newActualNode.id}`);
+                
+                // Update the data model
+                workflowData.nodes[leafNodeToConnect.id].next = newActualNode.id;
+            }
+
+            // 4. Clear all predictions
+            clearPredictedNodes();
+
+            // 5. Re-build the map and redraw the entire workflow
+            buildNodeMap();
+            calculateLayout();
+            drawWorkflow();
+            
+            console.log("[DEBUG] Workflow updated and redrawn after adding predicted node.");
+        });
+
+        // Draw predicted link
+        const sourceX = lastNodeX + nodeWidth;
+        const sourceY = lastNodeY + (lastNodeHeight / 2);
+        const targetX = newX;
+        const targetY = newY + (nodeHeight / 2);
+        
+        console.log(`[DEBUG] Drawing predicted link from (${sourceX}, ${sourceY}) to (${targetX}, ${targetY})`);
+
+        const linkPath = d3.path();
+        linkPath.moveTo(sourceX, sourceY);
+        const midX = sourceX + (targetX - sourceX) / 2;
+        linkPath.bezierCurveTo(midX, sourceY, midX, targetY, targetX, targetY);
+
+        linkGroup.insert('path', ':first-child')
+            .attr('class', 'link predicted-link')
+            .attr('d', linkPath.toString());
+    });
+    console.log(`[DEBUG] Finished rendering ${predictedTools.length} predicted nodes.`);
+}
+
+
+function clearPredictedNodes() {
+    console.log('[DEBUG] clearPredictedNodes called.');
+    if (zoomGroup) {
+        const selection = zoomGroup.selectAll('.predicted-node, .predicted-link');
+        const count = selection.size();
+        selection.remove();
+        console.log(`[DEBUG] Removed ${count} predicted elements.`);
+    } else {
+        console.warn('[DEBUG] zoomGroup not available, cannot clear predicted nodes.');
+    }
+}
+
+// Make sure the renderer object exists and attach the functions
+if (!window.workflowRenderer) {
+    window.workflowRenderer = {};
+}
+// Bind the functions to the window scope so `this` is not an issue
+window.workflowRenderer.renderPredictedNodes = renderPredictedNodes;
+window.workflowRenderer.clearPredictedNodes = clearPredictedNodes;

@@ -310,6 +310,69 @@ async function saveWorkflow() {
     }
 }
 
+// 新增：导出为快捷指令格式（支持自动下载）
+async function exportWorkflow() {
+    try {
+        if (!currentWorkflowFilename) {
+            alert("错误：没有当前工作流，无法导出。");
+            return;
+        }
+
+        // 1. 生成带时间戳的默认文件名
+        const originalName = currentWorkflowFilename.replace(/\.json$/, '');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/[-T:]/g, ''); // 格式: YYYYMMDDHHMMSS
+        const defaultFilename = `${originalName}-${timestamp}.shortcut`;
+
+        // 2. 提示用户确认或修改文件名 (不含.json后缀)
+        const finalName = prompt("请确认导出的快捷指令文件名:", defaultFilename);
+
+        if (!finalName) {
+            alert("导出已取消。");
+            return;
+        }
+
+        // 3. 向新的后端端点发送请求
+        const response = await fetch('/export_for_download', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                data: workflowData // 只需发送工作流数据
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || '导出失败，服务器返回错误');
+        }
+
+        // 4. 处理返回的Blob数据并触发下载
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        // 最终下载的文件名需要包含 .json 后缀，以便浏览器正确处理
+        a.download = `${finalName}.json`; 
+        document.body.appendChild(a);
+        a.click();
+        
+        // 清理
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+        // 5. 提示用户
+        alert(`快捷指令已开始下载！
+
+重要提示：下载完成后，请手动将文件名末尾的 ".json" 去掉，即可得到可导入的快捷指令文件。`);
+
+    } catch (error) {
+        console.error('导出工作流失败:', error);
+        alert('导出工作流失败: ' + error.message);
+    }
+}
+
 // 处理工作流文件上传
 async function handleWorkflowFileUpload(event) {
     const file = event.target.files[0];
@@ -435,3 +498,16 @@ function processRawNodeData(rawNodeData) {
 
     return cleanNodeData;
 }
+
+// ================= 暴露给全局的函数 =================
+/**
+ * 获取当前工作流的完整数据。
+ * @returns {object} 当前的 workflowData 对象。
+ */
+function getWorkflowData() {
+    console.log("[DEBUG] getWorkflowData() called, returning:", workflowData);
+    return workflowData;
+}
+
+// 将需要全局访问的函数附加到 window 对象
+window.getWorkflowData = getWorkflowData;
