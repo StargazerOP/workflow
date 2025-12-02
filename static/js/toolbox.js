@@ -1,4 +1,3 @@
-
 const categories = [
     {
     "id": "Recommended Actions",
@@ -1208,53 +1207,76 @@ async function initToolbox() {
 
     toolboxContainer.appendChild(itemsContainer);
     
-    // 添加功能块开关到底部（使用Flex布局自动推到底部）
-    console.log("Adding function block control to toolbox...");
-    const functionBlockControl = createFunctionBlockControl();
-    toolboxContainer.appendChild(functionBlockControl);
-    
-    // 等待DOM更新后检查元素位置
-    setTimeout(() => {
-        const rect = functionBlockControl.getBoundingClientRect();
-        const containerRect = toolboxContainer.getBoundingClientRect();
-        console.log("Function block control added. Total children:", toolboxContainer.children.length);
-        console.log("Function block control element:", functionBlockControl);
-        console.log("Function block control position:", {
-            top: rect.top,
-            left: rect.left,
-            width: rect.width,
-            height: rect.height,
-            bottom: rect.bottom,
-            visible: rect.height > 0 && rect.width > 0
-        });
-        console.log("Toolbox container position:", {
-            top: containerRect.top,
-            left: containerRect.left,
-            width: containerRect.width,
-            height: containerRect.height,
-            bottom: containerRect.bottom
-        });
-        console.log("Function block control is inside container:", 
-            rect.top >= containerRect.top && 
-            rect.bottom <= containerRect.bottom &&
-            rect.left >= containerRect.left &&
-            rect.right <= containerRect.right
-        );
-        const computedStyle = window.getComputedStyle(functionBlockControl);
-        console.log("Function block control computed style (key properties):", {
-            display: computedStyle.display,
-            visibility: computedStyle.visibility,
-            opacity: computedStyle.opacity,
-            height: computedStyle.height,
-            width: computedStyle.width,
-            position: computedStyle.position,
-            zIndex: computedStyle.zIndex,
-            marginTop: computedStyle.marginTop,
-            flexShrink: computedStyle.flexShrink
-        });
-    }, 100);
+    // 创建底部控制区域容器
+    const bottomControls = document.createElement('div');
+    bottomControls.className = 'toolbox-bottom-controls';
 
+    // 1. 添加预测开关 (Prediction Switch)
+    const predictionControl = createToggleControl(
+        'prediction-switch',
+        '开启预测',
+        '开启后，AI将根据当前节点推荐下一步操作',
+        (e) => {
+            // 事件处理逻辑主要在 initPredictionSwitch 中绑定
+        }
+    );
+    
+    // 恢复预测开关状态
+    if (window.isPredictionEnabled) {
+        const input = predictionControl.querySelector('input');
+        if (input) input.checked = true;
+    }
+
+    bottomControls.appendChild(predictionControl);
+
+    // 2. 添加功能块开关 (Function Block Control)
+    console.log("Adding function block control to toolbox...");
+    const functionBlockControl = createToggleControl(
+        'function-block-toggle',
+        '功能块模式',
+        '开启后，AI将自动分析工作流并进行功能分组',
+        async (e) => {
+            const enabled = e.target.checked;
+            const loader = document.getElementById('function-block-loader');
+            
+            console.log('Function Block Toggle clicked, new state:', enabled);
+            
+            if (loader) loader.style.display = 'block';
+            
+            try {
+                if (window.FunctionBlocks) {
+                    await window.FunctionBlocks.toggle(enabled);
+                } else {
+                    console.error('FunctionBlocks模块未加载');
+                    alert('功能块模块未加载，请刷新页面重试');
+                    e.target.checked = !enabled; // Revert switch
+                }
+            } catch (error) {
+                console.error('Error toggling function blocks:', error);
+                alert('切换功能块模式失败，请查看控制台日志');
+                e.target.checked = !enabled; // Revert switch
+            } finally {
+                if (loader) loader.style.display = 'none';
+            }
+        }
+    );
+    // 检查初始状态
+    setTimeout(() => {
+        const fbSwitch = document.getElementById('function-block-toggle');
+        if (fbSwitch && window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
+            fbSwitch.checked = true;
+        }
+    }, 0);
+    
+    bottomControls.appendChild(functionBlockControl);
+
+    // 将底部控制区域添加到工具箱
+    toolboxContainer.appendChild(bottomControls);
+    
     console.log("New sidebar initialized.");
+
+    // Add event listener for the prediction switch
+    initPredictionSwitch();
 
     // 在工具箱完全初始化后，加载持久化的推荐工具
     try {
@@ -1269,42 +1291,6 @@ async function initToolbox() {
     } catch (error) {
         console.error('Error loading last recommended tools:', error);
     }
-
-    // Add Prediction Toggle Switch
-    const predictionContainer = document.createElement('div');
-    predictionContainer.className = 'prediction-switch-container';
-
-    const predictionLabel = document.createElement('span');
-    predictionLabel.className = 'prediction-switch-label';
-    predictionLabel.textContent = '开启预测';
-    
-    const switchLabel = document.createElement('label');
-    switchLabel.className = 'switch';
-    
-    const switchInput = document.createElement('input');
-    switchInput.type = 'checkbox';
-    switchInput.id = 'prediction-switch';
-    
-    const switchSlider = document.createElement('span');
-    switchSlider.className = 'slider round';
-    
-    switchLabel.appendChild(switchInput);
-    switchLabel.appendChild(switchSlider);
-    
-    predictionContainer.appendChild(predictionLabel);
-    predictionContainer.appendChild(switchLabel);
-
-    // Add loader
-    const loader = document.createElement('div');
-    loader.className = 'loader';
-    loader.id = 'prediction-loader';
-    loader.style.display = 'none'; // Initially hidden
-    predictionContainer.appendChild(loader);
-    
-    toolboxContainer.appendChild(predictionContainer);
-
-    // Add event listener for the prediction switch
-    initPredictionSwitch();
 }
 
 function toggleSidebarCollapse() {
@@ -1652,63 +1638,69 @@ function updateRecommendedTools(toolNames) {
 window.updateRecommendedTools = updateRecommendedTools;
 
 /**
-<<<<<<< HEAD
- * 创建功能块控制开关
+ * 创建通用的切换控制组件
+ * @param {string} id - 开关的ID
+ * @param {string} labelText - 显示的文本
+ * @param {string} hintText - 提示文本（可选）
+ * @param {Function} onChange - 状态改变时的回调函数
  */
-function createFunctionBlockControl() {
+function createToggleControl(id, labelText, hintText, onChange) {
     const controlDiv = document.createElement('div');
-    controlDiv.className = 'function-block-control';
-    // CSS类已定义样式，这里仅保留必要的内联样式作为保险
-    
-    const label = document.createElement('div'); 
-    label.className = 'function-block-control-label';
-    
-    const labelText = document.createElement('span');
-    labelText.textContent = '功能块模式';
+    controlDiv.className = 'function-block-control'; // 复用现有的类名以保持一致性
 
-    // 添加提示图标
-    const hintIcon = document.createElement('i');
-    hintIcon.className = 'fas fa-question-circle function-block-hint-icon';
-    hintIcon.title = '开启后，AI将自动分析工作流并进行功能分组';
-    
-    label.appendChild(labelText);
-    label.appendChild(hintIcon);
-    
+    // 左侧：标签和提示图标
+    const label = document.createElement('div');
+    label.className = 'function-block-control-label';
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = labelText;
+    label.appendChild(textSpan);
+
+    if (hintText) {
+        const hintIcon = document.createElement('i');
+        hintIcon.className = 'fas fa-question-circle function-block-hint-icon';
+        hintIcon.title = hintText;
+        label.appendChild(hintIcon);
+    }
+
+    // 右侧容器：加载动画和开关
+    const rightContainer = document.createElement('div');
+    rightContainer.style.display = 'flex';
+    rightContainer.style.alignItems = 'center';
+    rightContainer.style.gap = '8px'; // 开关和loader之间的间距
+    rightContainer.style.marginLeft = 'auto'; // 确保推到最右侧
+
+    // 加载动画 (Loader)
+    const loader = document.createElement('div');
+    loader.className = 'loader';
+    // 根据 ID 区分 loader ID
+    loader.id = id === 'prediction-switch' ? 'prediction-loader' : 'function-block-loader';
+    loader.style.cssText = 'width: 16px; height: 16px; border-width: 2px; display: none;'; // 默认隐藏
+    rightContainer.appendChild(loader);
+
+    // 开关组件
     const toggleContainer = document.createElement('label');
     toggleContainer.className = 'toggle-switch';
-    // 保留关键内联样式确保对齐
-    toggleContainer.style.cssText = 'position: relative; display: inline-block; width: 40px; height: 20px; margin-left: auto; cursor: pointer;';
-    
+    toggleContainer.style.cssText = 'position: relative; display: inline-block; width: 40px; height: 20px; cursor: pointer; margin: 0;';
+
     const toggleInput = document.createElement('input');
     toggleInput.type = 'checkbox';
-    toggleInput.id = 'function-block-toggle';
+    toggleInput.id = id;
     toggleInput.style.cssText = 'opacity: 0; width: 0; height: 0; position: absolute;';
-    
-    // 检查当前状态
-    if (window.FunctionBlocks && window.FunctionBlocks.isEnabled()) {
-        toggleInput.checked = true;
-    }
-    
+
     const toggleSlider = document.createElement('span');
     toggleSlider.className = 'toggle-slider';
-    
-    toggleInput.addEventListener('change', async (e) => {
-        const enabled = e.target.checked;
-        console.log('Toggle clicked, new state:', enabled);
-        if (window.FunctionBlocks) {
-            await window.FunctionBlocks.toggle(enabled);
-        } else {
-            console.error('FunctionBlocks模块未加载');
-            alert('功能块模块未加载，请刷新页面重试');
-        }
-    });
-    
+
+    toggleInput.addEventListener('change', onChange);
+
     toggleContainer.appendChild(toggleInput);
     toggleContainer.appendChild(toggleSlider);
-    
+    rightContainer.appendChild(toggleContainer);
+
+    // 组装到主容器
     controlDiv.appendChild(label);
-    controlDiv.appendChild(toggleContainer);
-    
+    controlDiv.appendChild(rightContainer);
+
     return controlDiv;
 }
 
@@ -1722,11 +1714,20 @@ function initPredictionSwitch() {
         return;
     }
 
-    switchInput.addEventListener('change', async (event) => {
-        console.log('[DEBUG] Prediction switch toggled. Checked:', event.target.checked);
+    // Global variable to store current predictions
+    if (!window.currentPredictions) {
+        window.currentPredictions = [];
+    }
+
+    // 定义预测逻辑函数，以便复用
+    const runPrediction = async (isChecked) => {
+        console.log('[DEBUG] Running prediction logic. Checked:', isChecked);
         const loader = document.getElementById('prediction-loader');
         
-        if (event.target.checked) {
+        // 更新全局状态
+        window.isPredictionEnabled = isChecked;
+
+        if (isChecked) {
             if (loader) loader.style.display = 'block';
             try {
                 const currentWorkflow = window.getWorkflowData();
@@ -1734,7 +1735,10 @@ function initPredictionSwitch() {
 
                 if (!currentWorkflow || !currentWorkflow.nodes || Object.keys(currentWorkflow.nodes).length <= 1) {
                     console.log('[DEBUG] Workflow is empty or contains only a start node. No prediction will be made.');
-                    if (window.clearPredictedNodes) window.clearPredictedNodes();
+                    if (window.workflowRenderer && typeof window.workflowRenderer.clearPredictedNodes === 'function') {
+                         window.workflowRenderer.clearPredictedNodes();
+                    }
+                    window.currentPredictions = [];
                     return;
                 }
 
@@ -1750,12 +1754,16 @@ function initPredictionSwitch() {
                                 console.warn(`[DEBUG] Predicted tool with identifier "${name}" not found in allToolboxItems.`);
                                 return null;
                             }
-                            // The renderer expects a simple object with name and name_zh
-                            return { name: tool.template.tool.name, name_zh: tool.name_zh };
+                            // The renderer and addNewNodeToWorkflow expect the full tool object (template, etc.)
+                            // But we ensure it has the name properties at top level for the renderer to use
+                            return tool;
                         })
                         .filter(item => item); // Filter out nulls
                     
                     console.log('[DEBUG] Found full tool objects for rendering:', predictedTools);
+                    
+                    // Store predictions
+                    window.currentPredictions = predictedTools;
 
                     if (window.workflowRenderer && typeof window.workflowRenderer.renderPredictedNodes === 'function') {
                         console.log('[DEBUG] Calling window.workflowRenderer.renderPredictedNodes...');
@@ -1768,6 +1776,7 @@ function initPredictionSwitch() {
                     if (window.workflowRenderer && typeof window.workflowRenderer.clearPredictedNodes === 'function') {
                         window.workflowRenderer.clearPredictedNodes();
                     }
+                    window.currentPredictions = [];
                 }
             } catch (error) {
                 console.error('[DEBUG] Error during prediction or rendering process:', error);
@@ -1782,9 +1791,33 @@ function initPredictionSwitch() {
             } else {
                 console.error('[DEBUG] FATAL: clearPredictedNodes function not found on window.workflowRenderer.');
             }
+            window.currentPredictions = [];
         }
+    };
+
+    switchInput.addEventListener('change', (event) => {
+        runPrediction(event.target.checked);
     });
+
+    // 如果初始化时开关已经是开启状态（恢复状态），则执行一次预测
+    if (switchInput.checked) {
+        runPrediction(true);
+    }
 }
+
+/**
+ * 刷新预测节点显示
+ * 如果预测开关开启且有缓存的预测数据，则重新渲染
+ */
+window.refreshPredictions = function() {
+    const switchInput = document.getElementById('prediction-switch');
+    if (switchInput && switchInput.checked && window.currentPredictions && window.currentPredictions.length > 0) {
+        console.log('[DEBUG] Refreshing predictions...');
+        if (window.workflowRenderer && typeof window.workflowRenderer.renderPredictedNodes === 'function') {
+            window.workflowRenderer.renderPredictedNodes(window.currentPredictions);
+        }
+    }
+};
 
 
 /**

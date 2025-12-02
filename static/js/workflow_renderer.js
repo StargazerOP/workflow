@@ -74,6 +74,11 @@ function drawWorkflow() {
             predictionSwitch.dataset.listenerAdded = 'true';
         }
 
+        // 尝试恢复预测节点显示
+        if (window.refreshPredictions) {
+            window.refreshPredictions();
+        }
+
     } catch (error) {
         console.error("绘制工作流时出错:", error);
     }
@@ -2055,40 +2060,27 @@ function updateConnectedLinks(node) {
 
 /**
  * Finds leaf nodes in the current workflow graph.
- * A leaf node is a node that is not a parent to any other node.
+ * A leaf node is a node that has no outgoing connections (children), or only back-loops.
  * @returns {Array} An array of leaf node objects, sorted by position.
  */
 function findLeafNodes() {
     if (!window.nodeMap) return [];
     
-    const parentIds = new Set();
-    Object.values(window.nodeMap).forEach(node => {
-        if (node.children && node.children.length > 0) {
-            node.children.forEach(child => parentIds.add(child.nodeId));
-        }
-    });
+    return Object.values(window.nodeMap).filter(node => {
+        // Exclude start node, and end node (unless we want to predict after end node? usually not)
+        if (node.type === 'start' || node.type === 'end') return false;
 
-    const allNodeIds = new Set(Object.keys(window.nodeMap));
-    const leafNodeIds = new Set([...allNodeIds].filter(id => !parentIds.has(id)));
-    
-    // Also consider nodes that have children but are not parents to any *other* node in the main flow
-    // This handles cases where a loop closes on itself.
-    Object.values(window.nodeMap).forEach(node => {
-        if (node.children && node.children.length > 0) {
-            const isOnlyParentToSelfOrNonExistent = node.children.every(child => {
-                return child.nodeId === node.id || !window.nodeMap[child.nodeId];
-            });
-            if (isOnlyParentToSelfOrNonExistent) {
-                leafNodeIds.add(node.id);
-            }
-        }
-    });
+        // If no children, it's a leaf
+        if (!node.children || node.children.length === 0) return true;
 
+        // If it has children, check if they are all 'back' links (loops)
+        // or if they point to non-existent nodes (dangling pointers)
+        const hasRealOutgoingLink = node.children.some(child => {
+            return child.type !== 'back' && window.nodeMap[child.nodeId];
+        });
 
-    return Array.from(leafNodeIds)
-        .map(id => window.nodeMap[id])
-        .filter(node => node && node.type !== 'start' && node.type !== 'end') // Exclude start/end nodes
-        .sort((a, b) => b.x - a.x || b.y - a.y); // Right-most and bottom-most first
+        return !hasRealOutgoingLink;
+    }).sort((a, b) => b.x - a.x || b.y - a.y); // Right-most and bottom-most first
 }
 
 
@@ -2156,10 +2148,11 @@ function renderPredictedNodes(predictedTools) {
         newNodeGroup.on('click', function() {
             console.log(`[DEBUG] Predicted node for '${tool.name}' clicked.`);
 
-            // 1. Find the full tool template from the global list
-            const toolTemplate = window.allToolboxItems.find(item => item.template.tool.name === tool.name);
-            if (!toolTemplate) {
-                console.error(`[DEBUG] Could not find template for tool: ${tool.name}`);
+            // 1. Use the tool object directly (it's already the full template from toolbox.js)
+            const toolTemplate = tool;
+            
+            if (!toolTemplate || !toolTemplate.template) {
+                console.error(`[DEBUG] Invalid tool template for: ${tool.name}`, toolTemplate);
                 return;
             }
 
@@ -2174,22 +2167,27 @@ function renderPredictedNodes(predictedTools) {
             console.log(`[DEBUG] New node ${newActualNode.id} created from prediction.`);
 
             // 3. Connect the last leaf node to this new node
-            const currentLeafNodes = findLeafNodes(); // Re-find to be safe
-            if (currentLeafNodes.length > 0) {
-                const leafNodeToConnect = currentLeafNodes[0];
-                console.log(`[DEBUG] Connecting leaf node ${leafNodeToConnect.id} to new node ${newActualNode.id}`);
+            // Note: addNewNodeToWorkflow might have triggered a redraw/rebuild, so we should be careful with nodeMap
+            // But since we haven't yielded execution, window.nodeMap should still be valid or we can rebuild it.
+            
+            // We use the ID of the leaf node we identified *before* adding the new one.
+            // But we should verify it still exists in the workflow data.
+            if (workflowData.nodes[lastNode.id]) {
+                console.log(`[DEBUG] Connecting leaf node ${lastNode.id} to new node ${newActualNode.id}`);
                 
-                // Update the data model
-                workflowData.nodes[leafNodeToConnect.id].next = newActualNode.id;
+                // Update the data model directly
+                workflowData.nodes[lastNode.id].next = newActualNode.id;
+            } else {
+                 console.warn(`[DEBUG] Previous leaf node ${lastNode.id} not found in workflowData.`);
             }
 
             // 4. Clear all predictions
             clearPredictedNodes();
 
-            // 5. Re-build the map and redraw the entire workflow
-            buildNodeMap();
-            calculateLayout();
-            drawWorkflow();
+            // 5. Re-build the map and redraw the entire workflow to reflect the connection
+            if (window.buildNodeMap) window.buildNodeMap();
+            if (window.calculateLayout) window.calculateLayout();
+            if (window.drawWorkflow) window.drawWorkflow();
             
             console.log("[DEBUG] Workflow updated and redrawn after adding predicted node.");
         });
