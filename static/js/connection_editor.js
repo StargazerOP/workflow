@@ -22,9 +22,17 @@ const CONNECTOR_TYPES = {
 // 初始化连接编辑器
 function initConnectionEditor() {
     console.log("初始化连接编辑器...");
-    
-    // 确保SVG元素存在
+
+    // 确保SVG元素存在，如果不存在则等待d3加载完成
     if (!svg) {
+        console.log("SVG元素不存在，等待d3加载完成...");
+        if (!window.d3Loaded) {
+            window.addEventListener('d3Loaded', function() {
+                console.log("d3加载完成，重新初始化连接编辑器");
+                initConnectionEditor();
+            }, { once: true });
+            return;
+        }
         console.error("SVG元素不存在，无法初始化连接编辑器");
         return;
     }

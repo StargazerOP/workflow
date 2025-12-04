@@ -2083,8 +2083,9 @@ function findLeafNodes() {
     }).sort((a, b) => b.x - a.x || b.y - a.y); // Right-most and bottom-most first
 }
 
-
-// New functions for prediction rendering
+/**
+ * 渲染预测节点（精准对齐垂直位置）
+ */
 function renderPredictedNodes(predictedTools) {
     console.log('[DEBUG] renderPredictedNodes called with tools:', predictedTools);
 
@@ -2093,19 +2094,20 @@ function renderPredictedNodes(predictedTools) {
         return;
     }
 
-    clearPredictedNodes(); // Clear any previous predictions
+    clearPredictedNodes();
 
     const leafNodes = findLeafNodes();
     if (leafNodes.length === 0) {
         console.warn('[DEBUG] No leaf nodes found to attach predictions to. Aborting.');
         return;
     }
-    const lastNode = leafNodes[0]; // Use the right-most, bottom-most leaf node
+    const lastNode = leafNodes[0];
     console.log('[DEBUG] Attaching predictions to last leaf node:', lastNode);
 
     const lastNodeX = lastNode.x;
     const lastNodeY = lastNode.y;
     const lastNodeHeight = lastNode.height || 60;
+    const lastNodeWidth = lastNode.width || 330;
 
     const nodeGroup = zoomGroup.select('.nodes');
     const linkGroup = zoomGroup.select('.links');
@@ -2115,88 +2117,138 @@ function renderPredictedNodes(predictedTools) {
         return;
     }
 
+    const NODE_WIDTH = 320;
+    const NODE_HEIGHT = 60;
+    // 🔥 可全局调整的垂直补偿值（核心！）
+    const VERTICAL_OFFSET = 10; // 调整这个值：0~20之间，直到视觉对齐
+
     predictedTools.forEach((tool, index) => {
         const newNodeId = `predicted-node-${index}`;
-        const nodeWidth = 320;
-        const nodeHeight = 60;
-        const newX = lastNodeX + nodeWidth + 100; // Position to the right with a gap
-        const newY = lastNodeY + (index * (nodeHeight + 40)) - ((predictedTools.length - 1) * (nodeHeight + 40) / 2);
+        const gap = 150;
+        const newX = lastNodeX + lastNodeWidth + gap;
+        const newY = lastNodeY + (index * (NODE_HEIGHT + 40)) - ((predictedTools.length - 1) * (NODE_HEIGHT + 40) / 2);
 
         console.log(`[DEBUG] Creating predicted node #${index} for tool '${tool.name}' at (x:${newX}, y:${newY})`);
 
+        const isPrimary = index === 0;
+        const nodeClass = isPrimary ? 'node predicted-node predicted-node-primary' : 'node predicted-node';
+
         const newNodeGroup = nodeGroup.append('g')
             .attr('id', newNodeId)
-            .attr('class', 'node predicted-node')
+            .attr('class', nodeClass)
             .attr('transform', `translate(${newX}, ${newY})`);
 
         newNodeGroup.append('rect')
             .attr('class', 'node-shape')
-            .attr('width', nodeWidth)
-            .attr('height', nodeHeight)
+            .attr('width', NODE_WIDTH)
+            .attr('height', NODE_HEIGHT)
             .attr('rx', 14)
             .attr('ry', 14);
         
         newNodeGroup.append('text')
-            .attr('x', nodeWidth / 2)
-            .attr('y', nodeHeight / 2)
+            .attr('x', NODE_WIDTH / 2)
+            .attr('y', NODE_HEIGHT / 2)
             .attr('text-anchor', 'middle')
             .attr('dominant-baseline', 'middle')
             .style('fill', '#333')
             .style('font-weight', '500')
             .text(tool.name_zh || tool.name);
 
+        if (isPrimary) {
+            const badgeFO = newNodeGroup.append('foreignObject')
+                .attr('x', -12)
+                .attr('y', -12)
+                .attr('width', 24)
+                .attr('height', 24);
+
+            const badgeDiv = badgeFO.append('xhtml:div')
+                .attr('class', 'predicted-node-badge')
+                .html('⭐');
+        }
+
+        // ====================== 终极修复的点击事件 ======================
         newNodeGroup.on('click', function() {
             console.log(`[DEBUG] Predicted node for '${tool.name}' clicked.`);
 
-            // 1. Use the tool object directly (it's already the full template from toolbox.js)
             const toolTemplate = tool;
-            
             if (!toolTemplate || !toolTemplate.template) {
                 console.error(`[DEBUG] Invalid tool template for: ${tool.name}`, toolTemplate);
                 return;
             }
 
-            // 2. Add the new node to the workflow
-            // We need to determine the position for the new node.
-            const newActualNode = window.addNewNodeToWorkflow(toolTemplate, newX, newY);
-            if (!newActualNode) {
-                console.error("[DEBUG] Failed to create a new node from the template.");
+            // 精准对齐：末尾节点Y + 全局补偿值
+            const targetRealY = lastNodeY + VERTICAL_OFFSET;
+            const targetRealX = lastNodeX + lastNodeWidth + 50;
+
+            // 反向计算传入坐标
+            let inputX = targetRealX;
+            let inputY = targetRealY;
+            if (svg && !svg.empty()) {
+                try {
+                    const transform = d3.zoomTransform(svg.node());
+                    inputX = targetRealX * transform.k + transform.x;
+                    inputY = targetRealY * transform.k + transform.y;
+                    inputX += NODE_WIDTH / 2;
+                    inputY += NODE_HEIGHT / 2;
+                } catch (e) {
+                    console.warn("[DEBUG] 计算画布坐标失败，使用默认值:", e);
+                }
+            }
+            inputX = !isNaN(inputX) ? inputX : targetRealX;
+            inputY = !isNaN(inputY) ? inputY : targetRealY;
+            console.log(`[DEBUG] 目标实际坐标: (${targetRealX}, ${targetRealY})，传入坐标: (${inputX}, ${inputY})`);
+
+            // 临时跳过布局计算
+            const originalCalculateLayout = window.calculateLayout;
+            window.calculateLayout = function() {
+                console.log("[DEBUG] 临时跳过calculateLayout，避免节点垂直错位");
+            };
+
+            // 创建新节点
+            const newActualNode = window.addNewNodeToWorkflow(toolTemplate, inputX, inputY);
+
+            // 恢复原布局方法
+            window.calculateLayout = originalCalculateLayout;
+
+            if (!newActualNode || !newActualNode.id) {
+                console.error("[DEBUG] Failed to create a new node from the template or node is invalid.");
                 return;
             }
-            
-            console.log(`[DEBUG] New node ${newActualNode.id} created from prediction.`);
 
-            // 3. Connect the last leaf node to this new node
-            // Note: addNewNodeToWorkflow might have triggered a redraw/rebuild, so we should be careful with nodeMap
-            // But since we haven't yielded execution, window.nodeMap should still be valid or we can rebuild it.
-            
-            // We use the ID of the leaf node we identified *before* adding the new one.
-            // But we should verify it still exists in the workflow data.
+            // 锁定新节点位置
+            newActualNode.x = targetRealX;
+            newActualNode.y = targetRealY;
+            newActualNode.manuallyPositioned = true;
+            if (workflowData.nodes[newActualNode.id]) {
+                workflowData.nodes[newActualNode.id].x = targetRealX;
+                workflowData.nodes[newActualNode.id].y = targetRealY;
+                workflowData.nodes[newActualNode.id].manuallyPositioned = true;
+            }
+            console.log(`[DEBUG] New node ${newActualNode.id} locked at (${newActualNode.x}, ${newActualNode.y})`);
+
+            // 关联节点
             if (workflowData.nodes[lastNode.id]) {
-                console.log(`[DEBUG] Connecting leaf node ${lastNode.id} to new node ${newActualNode.id}`);
-                
-                // Update the data model directly
                 workflowData.nodes[lastNode.id].next = newActualNode.id;
+                console.log(`[DEBUG] Connecting leaf node ${lastNode.id} to new node ${newActualNode.id}`);
             } else {
-                 console.warn(`[DEBUG] Previous leaf node ${lastNode.id} not found in workflowData.`);
+                console.warn(`[DEBUG] Previous leaf node ${lastNode.id} not found in workflowData. Cannot create connection.`);
             }
 
-            // 4. Clear all predictions
+            // 清除预测节点
             clearPredictedNodes();
 
-            // 5. Re-build the map and redraw the entire workflow to reflect the connection
+            // 仅重建映射+重绘
             if (window.buildNodeMap) window.buildNodeMap();
-            if (window.calculateLayout) window.calculateLayout();
             if (window.drawWorkflow) window.drawWorkflow();
-            
-            console.log("[DEBUG] Workflow updated and redrawn after adding predicted node.");
+
+            console.log("[DEBUG] Workflow updated and redrawn after adding and connecting predicted node.");
         });
 
-        // Draw predicted link
-        const sourceX = lastNodeX + nodeWidth;
+        // 绘制预测连线
+        const sourceX = lastNodeX + lastNodeWidth;
         const sourceY = lastNodeY + (lastNodeHeight / 2);
         const targetX = newX;
-        const targetY = newY + (nodeHeight / 2);
+        const targetY = newY + (NODE_HEIGHT / 2);
         
         console.log(`[DEBUG] Drawing predicted link from (${sourceX}, ${sourceY}) to (${targetX}, ${targetY})`);
 
@@ -2205,13 +2257,108 @@ function renderPredictedNodes(predictedTools) {
         const midX = sourceX + (targetX - sourceX) / 2;
         linkPath.bezierCurveTo(midX, sourceY, midX, targetY, targetX, targetY);
 
+        const linkClass = isPrimary ? 'link predicted-link predicted-link-primary' : 'link predicted-link';
+
         linkGroup.insert('path', ':first-child')
-            .attr('class', 'link predicted-link')
+            .attr('class', linkClass)
             .attr('d', linkPath.toString());
     });
     console.log(`[DEBUG] Finished rendering ${predictedTools.length} predicted nodes.`);
 }
 
+function clearPredictedNodes() {
+    console.log("[DEBUG] clearPredictedNodes called.");
+    if (!zoomGroup) return;
+    const removedNodes = zoomGroup.select('.nodes').selectAll('.predicted-node').remove();
+    const removedLinks = zoomGroup.select('.links').selectAll('.predicted-link').remove();
+    console.log(`[DEBUG] Removed ${removedNodes.size()} predicted nodes and ${removedLinks.size()} predicted links.`);
+}
+
+// 初始化时标记所有节点为手动定位
+function markAllNodesAsManuallyPositioned() {
+    if (typeof workflowData === 'object' && workflowData.nodes) {
+        Object.values(workflowData.nodes).forEach(node => {
+            node.manuallyPositioned = true;
+        });
+    }
+    if (typeof nodeMap === 'object') {
+        Object.values(nodeMap).forEach(node => {
+            node.manuallyPositioned = true;
+        });
+    }
+    console.log("[DEBUG] 所有节点已标记为手动定位");
+}
+markAllNodesAsManuallyPositioned();
+
+function clearPredictedNodes() {
+    console.log("[DEBUG] clearPredictedNodes called.");
+    if (!zoomGroup) return;
+    const removedNodes = zoomGroup.select('.nodes').selectAll('.predicted-node').remove();
+    const removedLinks = zoomGroup.select('.links').selectAll('.predicted-link').remove();
+    console.log(`[DEBUG] Removed ${removedNodes.size()} predicted nodes and ${removedLinks.size()} predicted links.`);
+}
+
+// 初始化时标记所有节点为手动定位（兜底）
+function markAllNodesAsManuallyPositioned() {
+    if (typeof workflowData === 'object' && workflowData.nodes) {
+        Object.values(workflowData.nodes).forEach(node => {
+            node.manuallyPositioned = true;
+        });
+    }
+    if (typeof nodeMap === 'object') {
+        Object.values(nodeMap).forEach(node => {
+            node.manuallyPositioned = true;
+        });
+    }
+    console.log("[DEBUG] 所有节点已标记为手动定位");
+}
+markAllNodesAsManuallyPositioned();
+
+function clearPredictedNodes() {
+    console.log("[DEBUG] clearPredictedNodes called.");
+    if (!zoomGroup) return;
+    const removedNodes = zoomGroup.select('.nodes').selectAll('.predicted-node').remove();
+    const removedLinks = zoomGroup.select('.links').selectAll('.predicted-link').remove();
+    console.log(`[DEBUG] Removed ${removedNodes.size()} predicted nodes and ${removedLinks.size()} predicted links.`);
+}
+
+// 可选：初始化时标记所有节点为手动定位
+function markAllNodesAsManuallyPositioned() {
+    if (typeof workflowData === 'object' && workflowData.nodes) {
+        Object.values(workflowData.nodes).forEach(node => {
+            node.manuallyPositioned = true;
+        });
+    }
+    if (typeof nodeMap === 'object') {
+        Object.values(nodeMap).forEach(node => {
+            node.manuallyPositioned = true;
+        });
+    }
+    console.log("[DEBUG] 所有节点已标记为手动定位");
+}
+// 页面加载后调用
+markAllNodesAsManuallyPositioned();
+
+// 确保clearPredictedNodes能正确清除预测元素
+function clearPredictedNodes() {
+    console.log("[DEBUG] clearPredictedNodes called.");
+    if (!zoomGroup) return;
+    const removedNodes = zoomGroup.select('.nodes').selectAll('.predicted-node').remove();
+    const removedLinks = zoomGroup.select('.links').selectAll('.predicted-link').remove();
+    console.log(`[DEBUG] Removed ${removedNodes.size()} predicted nodes and ${removedLinks.size()} predicted links.`);
+}
+
+/**
+ * 补充：修复clearPredictedNodes可能的漏清问题（确保预测节点被正确移除）
+ */
+function clearPredictedNodes() {
+    console.log("[DEBUG] clearPredictedNodes called.");
+    if (!zoomGroup) return;
+    // 移除所有预测节点和连线
+    const removedNodes = zoomGroup.select('.nodes').selectAll('.predicted-node').remove();
+    const removedLinks = zoomGroup.select('.links').selectAll('.predicted-link').remove();
+    console.log(`[DEBUG] Removed ${removedNodes.size()} predicted nodes and ${removedLinks.size()} predicted links.`);
+}
 
 function clearPredictedNodes() {
     console.log('[DEBUG] clearPredictedNodes called.');

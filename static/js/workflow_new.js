@@ -143,13 +143,13 @@ let currentWorkflowFilename = null;
 
 
  // 获取节点与连接的尺寸参数
-const NODE_WIDTH = 330; // 增加节点宽度以容纳更多内容
-const NODE_HEIGHT = 150; // 增加节点高度以容纳详细信息
-const CONDITION_NODE_HEIGHT = 150; // 增加条件节点高度以容纳详细信息
-const LEVEL_WIDTH = 450; // 增加水平层级间距以适应更大的节点
-const LEVEL_HEIGHT = 350; // 增加垂直层级间距以适应更大的节点
-const NODE_MARGIN = 120; // 增加节点间距以适应更大的节点
-const GRID_SIZE = 20; // 网格大小，用于拖拽吸附对齐
+const NODE_WIDTH = 320;
+const NODE_HEIGHT = 100;
+const CONDITION_NODE_HEIGHT = 120;
+const LEVEL_WIDTH = 400;
+const LEVEL_HEIGHT = 200;
+const NODE_MARGIN = 100; //节点之间的间距
+const GRID_SIZE = 20;
 
 // 页面加载后初始化
 document.addEventListener('DOMContentLoaded', function() 
@@ -3950,28 +3950,28 @@ function processRawNodeData(rawNodeData) {
 
 // 保存工作流
 async function saveWorkflow() {
-    try {
+    try {
         // 检查是否有当前文件名，没有则无法保存
         if (!currentWorkflowFilename) {
             alert("错误：没有当前工作流，无法保存。");
             return;
         }
 
-        const response = await fetch('/save_workflow', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+        const response = await fetch('/save_workflow', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json'
+            },
             // **关键：将文件名和数据一起打包发送**
-            body: JSON.stringify({
+            body: JSON.stringify({
                 filename: currentWorkflowFilename,
                 data: workflowData
             })
-        });
-        
-        if (!response.ok) {
-            throw new Error('保存失败，服务器返回错误');
-        }
+        });
+               
+        if (!response.ok) {
+            throw new Error('保存失败，服务器返回错误');
+        }
         
         const result = await response.json();
         
@@ -4107,10 +4107,15 @@ function addNewNodeToWorkflow(template, x, y) {
         if (window.HistoryManager) {
             window.HistoryManager.push();
         }
+
+        // 返回新创建的节点对象，以便调用者可以立即使用它
+        return newNode;
+
     } catch (error) {
         // 重置添加节点标志
         isAddingNode = false;
         console.error('添加节点时出错:', error);
+        return null; // 在出错时返回 null
     }
 }
 

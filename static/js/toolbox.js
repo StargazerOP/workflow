@@ -1246,6 +1246,15 @@ async function initToolbox() {
             try {
                 if (window.FunctionBlocks) {
                     await window.FunctionBlocks.toggle(enabled);
+                    // 如果功能块模式被开启，则关闭预测模式
+                    if (enabled) {
+                        const predictionSwitch = document.getElementById('prediction-switch');
+                        if (predictionSwitch && predictionSwitch.checked) {
+                            predictionSwitch.checked = false;
+                            // 手动触发change事件以确保UI和逻辑状态同步
+                            predictionSwitch.dispatchEvent(new Event('change'));
+                        }
+                    }
                 } else {
                     console.error('FunctionBlocks模块未加载');
                     alert('功能块模块未加载，请刷新页面重试');

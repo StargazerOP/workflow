@@ -129,7 +129,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "3821479B-C438-4953-9139-7912A4D759FB",
+                "GroupingIdentifier": "85394CD9-46BD-48D0-A850-6294F1F03D6B",
                 "UUID": "EF0987E8-7338-4AC6-A276-6F0C441D0DCB",
                 "WFControlFlowMode": 0,
                 "WFInput": {
@@ -190,8 +190,15 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.repeat.each",
             "WFWorkflowActionParameters": {
-                "CustomOutputName": "所有照片",
-                "GroupingIdentifier": "3821479B-C438-4953-9139-7912A4D759FB",
+                "CustomOutputName": {
+                    "Value": {
+                        "OutputUUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
+                        "OutputName": "所有照片",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "GroupingIdentifier": "85394CD9-46BD-48D0-A850-6294F1F03D6B",
                 "UUID": "72037D32-CEB3-4AC2-9598-9006542427CF",
                 "WFControlFlowMode": 2
             }
@@ -221,7 +228,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
+                "GroupingIdentifier": "952935A5-95FB-4B5C-A052-FFCAD9FAD2EB",
                 "UUID": "6775C69F-5E15-4ABF-B0DC-13F392EDDA8E",
                 "WFCondition": 2,
                 "WFControlFlowMode": 0,
@@ -272,7 +279,7 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
+                "GroupingIdentifier": "952935A5-95FB-4B5C-A052-FFCAD9FAD2EB",
                 "UUID": "1470869F-B13F-4820-845A-F2211CF8B3F4",
                 "WFControlFlowMode": 1
             }
@@ -303,8 +310,15 @@
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "CustomOutputName": "选择的照片",
-                "GroupingIdentifier": "D96DCF30-CE7A-47BC-B317-07719CC916CB",
+                "CustomOutputName": {
+                    "Value": {
+                        "OutputUUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
+                        "OutputName": "选择的照片",
+                        "Type": "ActionOutput"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment"
+                },
+                "GroupingIdentifier": "952935A5-95FB-4B5C-A052-FFCAD9FAD2EB",
                 "UUID": "25E6F19F-A15A-4CB5-9DD5-A9308F9D4726",
                 "WFControlFlowMode": 2
             }
@@ -321,6 +335,22 @@
                     },
                     "WFSerializationType": "WFTextTokenAttachment"
                 }
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.runapplescript",
+            "WFWorkflowActionParameters": {
+                "Input": {
+                    "Value": {
+                        "Type": "ActionOutput",
+                        "OutputName": "search_result"
+                    },
+                    "WFSerializationType": "WFTextTokenAttachment",
+                    "description": "输入内容，将作为AppleScript中`on run`函数的input参数传入",
+                    "format": "支持基础类型（字符串、整数、布尔等），也可引用前序动作的输出（ActionOutput）、系统变量（如Clipboard、CurrentDate）或用户输入（Ask）"
+                },
+                "Script": "on run {input, parameters}\n\ttell application \"System Events\"\n\t\tkeystroke \"a\" using command down\n\tend tell\n\treturn input\nend run",
+                "UUID": "134967F9-F964-4D2D-A1A5-8D1654B4BE18"
             }
         }
     ]

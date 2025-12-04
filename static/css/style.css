@@ -3882,12 +3882,12 @@ select.input:focus {
     border-radius: 50%;
 }
 
-#function-block-toggle:checked + .toggle-slider,
+.toggle-switch input:checked + .toggle-slider,
 .switch input:checked + .slider {
     background-color: #2970FF;
 }
 
-#function-block-toggle:checked + .toggle-slider::before,
+.toggle-switch input:checked + .toggle-slider::before,
 .switch input:checked + .slider:before {
     transform: translateX(20px) translateY(-50%);
 }
@@ -3918,19 +3918,26 @@ select.input:focus {
     z-index: 1001;
 }
 
-/* Predicted Node Style */
+/* Predicted Node Style - All nodes are now dashed */
 .predicted-node .node-shape {
-    stroke-dasharray: 5, 5 !important;
-    stroke: #2970FF !important;
+    stroke-dasharray: 6, 6 !important;
+    stroke: #666 !important; /* Neutral gray for secondary options */
     stroke-width: 2px !important;
-    fill: rgba(239, 246, 255, 0.8) !important; /* Slightly more opaque for better visibility */
-    filter: drop-shadow(0 0 5px rgba(41, 112, 255, 0.2));
+    fill: #ffffff !important;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
 }
 
 .predicted-node:hover .node-shape {
-    fill: rgba(239, 246, 255, 1) !important;
-    stroke: #155aef !important;
+    stroke: #2970FF !important; /* Blue on hover */
+    fill: #f8faff !important;
     cursor: pointer;
+}
+
+/* Primary prediction specific styles (optional highlight) */
+.predicted-node-primary .node-shape {
+    stroke: #2970FF !important; /* Blue dashed border for primary */
+    fill: #f0f7ff !important;
+    stroke-width: 2px !important;
 }
 
 .predicted-link {
@@ -3938,4 +3945,58 @@ select.input:focus {
     stroke: #2970FF;
     opacity: 0.6;
     pointer-events: none;
+}
+
+/* --- Redesigned Primary Predicted Node Styles - simplified --- */
+.predicted-node-primary:hover .node-shape {
+    stroke: #155aef !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(41, 112, 255, 0.15);
+}
+
+.predicted-link-primary {
+    stroke: #2970FF !important; 
+    stroke-width: 2px !important;
+    opacity: 1 !important;
+    stroke-dasharray: 5, 5 !important;
+    /* animation: marching-ants 1s infinite linear; */
+}
+
+.predicted-node-badge {
+    /* position: absolute; */
+    /* top: -8px; */
+    /* left: -8px; */
+    background: linear-gradient(135deg, #6366f1, #818cf8);
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex; /* Changed from grid to flex for better centering in foreignObject */
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    border: 2px solid white;
+}
+
+@keyframes breathing-glow {
+    0% {
+        filter: drop-shadow(0 0 3px rgba(99, 102, 241, 0.3));
+    }
+    50% {
+        filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.5));
+    }
+    100% {
+        filter: drop-shadow(0 0 3px rgba(99, 102, 241, 0.3));
+    }
+}
+
+@keyframes marching-ants {
+  from {
+    stroke-dashoffset: 15;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
