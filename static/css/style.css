@@ -3502,7 +3502,6 @@ select.input:focus {
     flex-shrink: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
     position: relative; /* Make this a positioning context for the switch */
-    padding-bottom: 48px; /* 为底部的功能块开关留出空间 */
     box-sizing: border-box;
     color: #252529; /* 确保文字颜色可见 */
     height: 100%; /* 占满父容器高度 */
@@ -3577,39 +3576,6 @@ select.input:focus {
     /* flex-grow and overflow will handle the height and scrolling */
 }
 
-/* 功能块控制栏样式 */
-.function-block-control {
-    position: absolute; /* 绝对定位 */
-    bottom: 0; /* 固定在底部 */
-    left: 0;
-    width: 100%;
-    height: 48px; /* 固定高度 */
-    flex-shrink: 0;
-    padding: 12px 16px;
-    border-top: 1px solid #e5e7eb;
-    background-color: #f9fafb;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-sizing: border-box;
-    z-index: 10; /* 确保在其他内容之上 */
-}
-
-.function-block-control-label {
-    display: flex;
-    align-items: center;
-    cursor: default;
-    font-size: 14px;
-    color: #252529; /* 与工具栏文字颜色一致 */
-    font-weight: 500;
-}
-
-.function-block-hint-icon {
-    font-size: 12px;
-    color: #9ca3af;
-    cursor: help;
-    margin-left: 6px;
-}
 
 
 .sidebar-category, .sidebar-subcategory {
@@ -3797,19 +3763,31 @@ select.input:focus {
    功能块 (Function Blocks) 样式
    ========================================================================== */
 
+/* 底部控制区域容器 */
+.toolbox-bottom-controls {
+    width: 100%;
+    background-color: #f7f7f8;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    margin-top: auto; /* 自动推到底部 */
+    position: relative;
+    z-index: 10;
+}
+
 /* 功能块控制开关 */
 .function-block-control {
-    flex-shrink: 0; /* 防止被压缩 */
-    padding: 12px 14px; /* 与工具栏其他元素的内边距一致 */
-    border-top: 1px solid #e5e5e5; /* 与工具栏边框颜色一致 */
-    background-color: #f7f7f8; /* 与工具栏背景色一致 */
+    flex-shrink: 0;
+    padding: 12px 14px;
+    border-top: 1px solid #e5e5e5; /* 作为内部分隔线 */
+    background-color: transparent;
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
     box-sizing: border-box;
-    min-height: 48px; /* 最小高度 */
-    margin-top: auto; /* 自动推到底部 */
+    min-height: 48px;
 }
 
 .function-block-control-label {
@@ -3839,13 +3817,12 @@ select.input:focus {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 15px;
-    background-color: #f7f7f7;
-    border-top: 1px solid #e0e0e0;
-    position: absolute;
-    bottom: 0;
+    padding: 12px 14px; /* 与功能块保持一致 */
+    background-color: transparent;
+    border-top: none; /* 不需要上边框，因为它是第一项 */
     width: 100%;
     box-sizing: border-box;
+    min-height: 48px;
 }
 
 .loader {
@@ -3943,14 +3920,22 @@ select.input:focus {
 
 /* Predicted Node Style */
 .predicted-node .node-shape {
-    stroke-dasharray: 5, 5;
-    stroke: #2970FF;
-    stroke-width: 2px;
-    fill: rgba(239, 246, 255, 0.5); /* Light blue fill */
+    stroke-dasharray: 5, 5 !important;
+    stroke: #2970FF !important;
+    stroke-width: 2px !important;
+    fill: rgba(239, 246, 255, 0.8) !important; /* Slightly more opaque for better visibility */
+    filter: drop-shadow(0 0 5px rgba(41, 112, 255, 0.2));
+}
+
+.predicted-node:hover .node-shape {
+    fill: rgba(239, 246, 255, 1) !important;
+    stroke: #155aef !important;
+    cursor: pointer;
 }
 
 .predicted-link {
     stroke-dasharray: 5, 5;
     stroke: #2970FF;
     opacity: 0.6;
+    pointer-events: none;
 }

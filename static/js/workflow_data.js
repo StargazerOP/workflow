@@ -128,10 +128,12 @@ function updateNodeIdCounter() {
 
 // 构建节点映射，方便查找
 function buildNodeMap() {
-    buildUuidToNameMap(); // Scan for all UUID->OutputName relationships first
+    if (typeof buildUuidToNameMap === 'function') {
+        buildUuidToNameMap(); // Scan for all UUID->OutputName relationships first
+    }
     const nodePositions = {};
-    if (!isInitialLoading) {
-        Object.values(nodeMap).forEach(node => {
+    if (!isInitialLoading && window.nodeMap) {
+        Object.values(window.nodeMap).forEach(node => {
             if (node.x !== undefined && node.y !== undefined) {
                 nodePositions[node.id] = {
                     x: node.x,
@@ -143,7 +145,8 @@ function buildNodeMap() {
         });
     }
 
-    nodeMap = {};
+    window.nodeMap = {};
+    const nodeMap = window.nodeMap;
 
     Object.entries(workflowData.nodes).forEach(([nodeId, nodeData]) => {
         // --- 修改：如果节点包含 tool.name，则尝试从 apiNameSummary 获取中文名称和描述 ---

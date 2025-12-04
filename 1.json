@@ -1,0 +1,50 @@
+{
+    "WFWorkflowMinimumClientVersionString": "1113",
+    "WFWorkflowMinimumClientVersion": 1113,
+    "WFWorkflowIcon": {
+        "WFWorkflowIconStartColor": 4282601983,
+        "WFWorkflowIconGlyphNumber": 59784
+    },
+    "WFWorkflowClientVersion": "1505.3.0.2",
+    "WFWorkflowOutputContentItemClasses": [],
+    "WFWorkflowNoInputBehavior": {
+        "Name": "WFWorkflowNoInputBehaviorGetClipboard",
+        "Parameters": {}
+    },
+    "WFWorkflowInputContentItemClasses": [
+        "WFURLContentItem",
+        "WFSafariWebPageContentItem",
+        "WFStringContentItem"
+    ],
+    "WFWorkflowImportQuestions": [],
+    "WFQuickActionSurfaces": [],
+    "WFWorkflowTypes": [
+        "Watch",
+        "ActionExtension"
+    ],
+    "WFWorkflowHasShortcutInputVariables": true,
+    "WFWorkflowActions": [
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.selectphoto",
+            "WFWorkflowActionParameters": {
+                "WFSelectMultiplePhotos": true,
+                "UUID": "7BD82DF5-A85C-44B8-8AAC-8758CF0FA0D9"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.image.convert",
+            "WFWorkflowActionParameters": {
+                "WFImageCompressionQuality": 0.6413333415985107,
+                "WFImageFormat": "Match Input",
+                "WFImagePreserveMetadata": false,
+                "UUID": "5102FDB4-6DF9-47B5-A4D8-0E755F0F5B11"
+            }
+        },
+        {
+            "WFWorkflowActionIdentifier": "is.workflow.actions.share",
+            "WFWorkflowActionParameters": {
+                "UUID": "58868E2B-25A6-4E0A-863F-A54AE7127C9F"
+            }
+        }
+    ]
+}
