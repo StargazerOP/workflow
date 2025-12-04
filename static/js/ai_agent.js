@@ -82,13 +82,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    historyBtn.addEventListener('click', () => {
-        chatHistoryPanel.classList.toggle('hidden');
-    });
+    if (historyBtn) {
+        historyBtn.addEventListener('click', () => {
+            if (chatHistoryPanel) {
+                chatHistoryPanel.classList.toggle('hidden');
+            }
+        });
+    }
 
-    closeChatBtn.addEventListener('click', () => {
-        chatHistoryPanel.classList.add('hidden');
-    });
+    if (closeChatBtn) {
+        closeChatBtn.addEventListener('click', () => {
+            if (chatHistoryPanel) {
+                chatHistoryPanel.classList.add('hidden');
+            }
+        });
+    }
 
     aiSubmitBtn.addEventListener('click', async () => {
         const message = aiInput.value.trim();

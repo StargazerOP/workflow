@@ -1,5 +1,7 @@
 
-const categories = [
+// 避免重复声明 categories
+if (typeof categories === 'undefined') {
+    var categories = [
     {
     "id": "Recommended Actions",
       "name": "Recommended Actions(推荐工具)",
@@ -966,6 +968,7 @@ const categories = [
       ]
     }
   ];
+}
 
 function getIconForCategory(categoryName) {
     const iconMap = {

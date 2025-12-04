@@ -1054,52 +1054,61 @@ def ai_group_workflow():
             })
         
         system_prompt = """
-你是一个专业的自动化工作流分析助手。你的任务是根据用户提供的工作流节点信息，智能地将相关节点分组为"功能块"（Function Blocks）。
-每个功能块应该代表工作流中的一个逻辑单元或子流程。
+你是一个帮助将 workflow 节点分组成功能块的智能助手。请基于用户提供的节点信息生成 JSON 数组，回答时只输出 JSON，不要添加额外的解释文字。
 
-# 核心规则（非常重要）
-1.  **必须包含所有节点**：你返回的分组结果必须包含工作流中的每一个节点（除了"开始"节点node_1）。每个节点必须且只能出现在一个功能块中。
-2.  **逻辑分组**：根据节点的名称、类型、工具名称以及它们之间的连接关系（next, true_branch, false_branch, next_in_loop等）进行分组。
-   -   "开始"节点（node_1）通常不应单独成组，而是作为其所属功能块的边界。
-   -   控制流节点（如"条件"、"循环"）应与其内部的节点一起分组。
-3.  **简洁描述**：为每个功能块提供一个简洁、准确的中文描述，概括其功能。
-4.  **输出格式**：严格按照JSON数组格式输出，每个元素是一个功能块对象。
-5.  **颜色分配**：为每个功能块分配一个唯一的颜色（从提供的颜色列表中选择），以区分不同的功能块。
+【核心规则 - 必须严格遵守】：
+1. **严禁节点重复**：每个节点必须且只能出现在一个功能块的 node_ids 中，绝对不允许同一个节点出现在多个功能块中。这是最重要的规则！
+2. **完整覆盖**：必须包含所有节点（node_1 可以加入，也可忽略），不能遗漏任何节点。
+3. **顺序分组**：功能块应按照工作流的执行顺序（从上游到下游）进行分组，每个功能块包含连续的节点，不允许交叉、重叠或跳跃。
+4. **控制流处理**：控制流节点（如条件判断、循环）应与其内部的所有节点归为同一个功能块。
+5. **避免“一个大块吃掉全部”**：除非整个工作流本身只有 1–3 个节点，否则不要把几乎所有节点都放进同一个功能块。通常应拆分成 2–5 个有明确阶段意义的功能块。
+6. **避免大量单节点功能块**：不要把每个节点都单独放在一个功能块里。单节点功能块只在节点确实是独立阶段（例如“最终发送结果通知”）时使用，整体上应以 2–8 个节点的中等大小功能块为主。
+7. **输出格式**：每个功能块必须包含 id、description、detail、node_ids、color 字段。
+8. **文案要求**：description 不超过 15 个汉字的短标题；detail 是一句话的详细说明（说明本阶段做什么、接收/输出是什么），适合在折叠态展示。
+9. **颜色统一**：颜色统一使用 rgba(33, 150, 243, 0.15)。
 
-# 可用颜色列表 (请循环使用这些颜色，确保每个功能块颜色不同)
--   rgba(33, 150, 243, 0.15)  // 蓝色（统一使用蓝色）
-
-# 输出格式示例
-[
-    {
-        "id": "block_1",
-        "description": "初始化数据并获取用户输入",
-        "node_ids": ["node_1", "node_2", "node_3"],
-        "color": "rgba(33, 150, 243, 0.15)"
-    },
-    {
-        "id": "block_2",
-        "description": "处理条件分支逻辑",
-        "node_ids": ["node_4", "node_5", "node_6", "node_7"],
-        "color": "rgba(33, 150, 243, 0.15)"
-    }
-]
-
-# 重要提醒
-- 请仔细检查你返回的分组结果，确保所有节点都被包含在内
-- 如果某个节点没有被分组，请将其添加到最相关的功能块中
-- 不要遗漏任何节点
+【重要检查步骤】：
+在输出 JSON 之前，请仔细检查：
+- 是否每个节点都只出现在一个功能块中？
+- 是否有节点被遗漏？
+- 功能块是否按照执行顺序排列，没有交叉重叠？
+- 是否避免了“一个功能块几乎包含全部节点”？
+- 是否避免了大量只包含 1 个节点的功能块？
 """
         
+        # 统计节点数量
+        total_nodes = len(nodes_info)
+        
+        # 收集所有节点ID用于验证
+        all_node_ids = [node['id'] for node in nodes_info]
+        
         user_prompt = f"""
-请根据以下工作流节点信息，将其分组为功能块。
+请根据以下工作流节点列表，将其分组为功能块。工作流共有 {total_nodes} 个节点。
 
-## 工作流节点信息
+节点列表：
 ```json
 {json.dumps(nodes_info, indent=2, ensure_ascii=False)}
 ```
 
-请严格按照指定的JSON格式输出功能块分组结果。
+【严格要求】：
+1. **绝对禁止节点重复**：每个节点只能出现在一个功能块的 node_ids 中。如果发现某个节点出现在多个功能块中，这是严重错误，必须修正。
+2. **必须覆盖所有节点**：所有 {total_nodes} 个节点都必须被分配到某个功能块中，不能遗漏。
+3. **按顺序分组**：功能块应按照工作流的执行顺序（从 node_1 开始，沿着 next、true_branch、false_branch、next_in_loop 等连接关系）进行分组，每个功能块包含连续的节点段，不允许交叉、重叠。
+4. **控制流处理**：如果节点包含控制流（如条件判断、循环），控制流节点应与其内部的所有节点归为同一个功能块。
+5. **输出格式**：每个功能块必须包含以下字段：
+   - id: 功能块ID（如 "block_1"）
+   - description: 短标题（不超过15个汉字）
+   - detail: 详细说明（一句话，说明该阶段做什么、输入输出是什么）
+   - node_ids: 节点ID数组（必须确保没有重复）
+   - color: "rgba(33, 150, 243, 0.15)"
+
+【输出前自检】：
+在返回 JSON 之前，请确认：
+✓ 每个节点都只出现在一个功能块的 node_ids 中
+✓ 所有节点都被包含在内
+✓ 功能块按执行顺序排列，没有交叉重叠
+
+输出时仅返回 JSON 数组，无需额外说明。
 """
         
         response = client.chat.completions.create(
@@ -1112,14 +1121,45 @@ def ai_group_workflow():
         )
         ai_response_text = response.choices[0].message.content.strip()
         
-        # 清理AI响应中的markdown代码块标记
+        # 清理AI响应中的markdown代码块标记和额外文本
         cleaned_response = ai_response_text
         
-        # 使用正则表达式去除markdown代码块标记（更健壮的方法）
-        # 匹配开头的 ```json 或 ``` 及其后的换行符
-        cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.MULTILINE)
-        # 匹配结尾的 ``` 及其前的换行符
-        cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response, flags=re.MULTILINE)
+        # 首先尝试提取JSON数组部分（可能被包裹在代码块中）
+        # 方法1: 查找第一个 [ 到匹配的 ] 之间的内容
+        json_start = cleaned_response.find('[')
+        if json_start != -1:
+            # 找到第一个 [，然后找到匹配的 ]
+            bracket_count = 0
+            json_end = json_start
+            for i in range(json_start, len(cleaned_response)):
+                if cleaned_response[i] == '[':
+                    bracket_count += 1
+                elif cleaned_response[i] == ']':
+                    bracket_count -= 1
+                    if bracket_count == 0:
+                        json_end = i + 1
+                        break
+            if bracket_count == 0:
+                # 找到了完整的JSON数组
+                cleaned_response = cleaned_response[json_start:json_end]
+            else:
+                # 如果没找到匹配的 ]，尝试其他方法
+                # 使用正则表达式去除markdown代码块标记
+                cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.MULTILINE)
+                cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response, flags=re.MULTILINE)
+                # 尝试找到第一个完整的JSON数组
+                match = re.search(r'\[[\s\S]*?\]', cleaned_response)
+                if match:
+                    cleaned_response = match.group(0)
+        else:
+            # 如果没有找到 [，尝试使用正则表达式提取
+            match = re.search(r'\[[\s\S]*?\]', cleaned_response)
+            if match:
+                cleaned_response = match.group(0)
+            else:
+                # 使用正则表达式去除markdown代码块标记
+                cleaned_response = re.sub(r'^```(?:json)?\s*\n?', '', cleaned_response, flags=re.MULTILINE)
+                cleaned_response = re.sub(r'\n?```\s*$', '', cleaned_response, flags=re.MULTILINE)
         
         # 再次去除首尾空白
         cleaned_response = cleaned_response.strip()
@@ -1129,10 +1169,89 @@ def ai_group_workflow():
             function_blocks_data = json.loads(cleaned_response)
             if not isinstance(function_blocks_data, list):
                 raise ValueError("AI响应不是一个JSON数组")
-            # 验证每个block的结构
+            
+            # 验证每个block的结构（detail 也要求返回，如果缺失则稍后用 description 兜底）
+            required_keys = ["id", "description", "node_ids", "color"]
             for block in function_blocks_data:
-                if not all(k in block for k in ["id", "description", "node_ids", "color"]):
+                if not all(k in block for k in required_keys):
                     raise ValueError("AI响应中的功能块缺少必要字段")
+            
+            # 收集所有已分组的节点ID，并清理重复分组：
+            # 同一个节点只保留第一次出现的功能块归属，后续重复归属将被移除。
+            cleaned_blocks = []
+            grouped_node_ids = set()
+            for block in function_blocks_data:
+                # 兼容 node_ids / nodeIds 两种命名
+                raw_ids = block.get("node_ids")
+                if raw_ids is None:
+                    raw_ids = block.get("nodeIds")
+                if raw_ids is None:
+                    raw_ids = []
+                node_ids = list(raw_ids) if isinstance(raw_ids, list) else []
+
+                unique_ids_for_block = []
+                for node_id in node_ids:
+                    if node_id in grouped_node_ids:
+                        logging.warning(f"节点 {node_id} 被重复分组，将保留第一次出现的分组，其余归属将被移除")
+                        # 跳过该节点在当前块中的重复归属
+                        continue
+                    grouped_node_ids.add(node_id)
+                    unique_ids_for_block.append(node_id)
+
+                block["node_ids"] = unique_ids_for_block
+                # 如果存在旧的 nodeIds 字段，清理掉，统一使用 node_ids
+                if "nodeIds" in block:
+                    del block["nodeIds"]
+
+                # 若该功能块在去重后仍然包含节点，则保留；否则丢弃空块
+                if unique_ids_for_block:
+                    cleaned_blocks.append(block)
+
+            function_blocks_data = cleaned_blocks
+            
+            # 获取所有应该被分组的节点ID（排除开始节点node_1，但如果有其他节点包含它也可以）
+            all_node_ids = set(workflow_data['nodes'].keys())
+            # node_1（开始节点）可以包含在分组中，但不强制要求
+            
+            # 找出未分组的节点
+            ungrouped_node_ids = all_node_ids - grouped_node_ids
+            
+            # 如果有未分组的节点，将它们添加到最后一个功能块或创建新功能块
+            if ungrouped_node_ids:
+                logging.warning(f"发现 {len(ungrouped_node_ids)} 个未分组的节点: {ungrouped_node_ids}")
+                
+                # 将未分组的节点添加到最后一个功能块
+                if function_blocks_data:
+                    last_block = function_blocks_data[-1]
+                    existing_node_ids = last_block.get("node_ids", [])
+                    if not isinstance(existing_node_ids, list):
+                        existing_node_ids = []
+                    
+                    # 添加未分组的节点
+                    last_block["node_ids"] = existing_node_ids + list(ungrouped_node_ids)
+                    logging.info(f"已将未分组的节点添加到功能块 {last_block.get('id')}: {ungrouped_node_ids}")
+                else:
+                    # 如果没有功能块，创建一个新功能块包含所有未分组的节点
+                    function_blocks_data.append({
+                        "id": "block_ungrouped",
+                        "description": "未分组节点",
+                        "node_ids": list(ungrouped_node_ids),
+                        "color": "rgba(33, 150, 243, 0.15)"
+                    })
+                    logging.info(f"创建新功能块包含未分组的节点: {ungrouped_node_ids}")
+            
+            # 验证：确保所有节点都被分组（node_1可以例外）
+            final_grouped_nodes = set()
+            for block in function_blocks_data:
+                node_ids = block.get("node_ids", [])
+                if isinstance(node_ids, list):
+                    final_grouped_nodes.update(node_ids)
+            
+            missing_nodes = all_node_ids - final_grouped_nodes
+            if missing_nodes and 'node_1' not in missing_nodes:
+                logging.warning(f"仍有节点未被分组: {missing_nodes}")
+            
+            logging.info(f"分组完成：共 {len(function_blocks_data)} 个功能块，包含 {len(final_grouped_nodes)} 个节点")
             
             return jsonify({"success": True, "blocks": function_blocks_data})
         except json.JSONDecodeError as e:
