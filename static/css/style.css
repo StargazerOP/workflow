@@ -4000,3 +4000,150 @@ select.input:focus {
     stroke-dashoffset: 0;
   }
 }
+
+/* ==========================================================================
+   10. AI Generated Workflow Card
+   ========================================================================== */
+
+.generated-workflow-card {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 10px;
+}
+
+.generated-workflow-card h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 8px 0;
+}
+
+.generated-workflow-card h4 .icon {
+    width: 18px;
+    height: 18px;
+    color: #6366f1;
+}
+
+.workflow-summary {
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.workflow-steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.workflow-step {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+.workflow-step:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #eef2ff;
+    color: #4338ca;
+    font-weight: 600;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.step-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.step-details {
+    padding-left: 34px; /* Align with step name */
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1.7;
+}
+
+.step-details p {
+    margin: 4px 0;
+}
+
+.step-details code {
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #1d4ed8;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.decision-reasoning {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #e5e7eb;
+    padding-left: 34px; /* Align with step name */
+}
+
+.toggle-reasoning {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4f46e5;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.toggle-reasoning:hover {
+    background-color: #eef2ff;
+}
+
+.toggle-reasoning .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.reasoning-details {
+    margin-top: 8px;
+    padding: 10px;
+    background-color: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #f3f4f6;
+    font-size: 12px;
+    color: #374151;
+    line-height: 1.6;
+}
+
+.reasoning-details p {
+    margin: 0 0 6px 0;
+}
+.reasoning-details p:last-child {
+    margin-bottom: 0;
+}
