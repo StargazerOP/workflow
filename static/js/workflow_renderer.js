@@ -1874,59 +1874,167 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
             const text = textGroup.append('text')
                 .attr('x', block.bounds.x + 15)
                 .attr('y', block.bounds.y + 20)
+                .attr('data-edit-type', 'description')
+                .attr('data-block-id', block.id)
                 .style('font-size', '14px')
                 .style('font-weight', '500')
-                .style('fill', '#252529') // 与工具栏文字颜色一致
-                .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif') // 与工具栏字体一致
-                .style('pointer-events', 'none')
+                .style('fill', '#252529')
+                .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
+                .style('cursor', 'pointer')
                 .style('user-select', 'none')
                 .text(block.description || '功能块');
         } else {
-            // 折叠状态：文本在中间，并添加二级说明
+            // 折叠状态：文本在中间，展示标题 + 详细说明 + 节点数
             const centerX = block.bounds.x + block.bounds.width / 2;
             const centerY = block.bounds.y + block.bounds.height / 2;
             
-            // 主标题（居中）
+            // 主标题（居中，可编辑）
             const mainText = textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY - 8)
+                .attr('y', centerY - 10)
                 .attr('text-anchor', 'middle')
+                .attr('data-edit-type', 'description')
+                .attr('data-block-id', block.id)
                 .style('font-size', '15px')
                 .style('font-weight', '600')
                 .style('fill', '#252529')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
-                .style('pointer-events', 'none')
+                .style('cursor', 'pointer')
                 .style('user-select', 'none')
                 .text(block.description || '功能块');
             
-            // 二级说明（显示节点数量等信息）
+            // 第二行：详细说明（始终显示，可编辑，如果没有则显示占位符）
+            const hasDetail = block.detail && block.detail.trim().length > 0;
             const detailText = textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY + 12)
+                .attr('y', centerY + 6)
+                .attr('text-anchor', 'middle')
+                .attr('data-edit-type', 'detail')
+                .attr('data-block-id', block.id)
+                .style('font-size', '12px')
+                .style('font-weight', '400')
+                .style('fill', hasDetail ? '#6b7280' : '#9ca3af')
+                .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
+                .style('cursor', 'pointer')
+                .style('user-select', 'none')
+                .style('font-style', hasDetail ? 'normal' : 'italic')
+                .text(hasDetail ? block.detail.trim() : '双击添加详细说明...');
+
+            // 第三行：节点数量（始终展示，不可编辑）
+            const countY = hasDetail ? (centerY + 22) : (centerY + 6);
+            textGroup.append('text')
+                .attr('x', centerX)
+                .attr('y', countY)
                 .attr('text-anchor', 'middle')
                 .style('font-size', '12px')
                 .style('font-weight', '400')
-                .style('fill', '#6b7280') // 灰色，作为次要信息
+                .style('fill', '#9ca3af')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('pointer-events', 'none')
                 .style('user-select', 'none')
                 .text(`包含 ${nodeCount} 个节点`);
         }
         
-        // 添加编辑功能（双击编辑描述）
-        blockGroup.on('dblclick', function(event) {
+        // 双击文本时启动内联编辑
+        textGroup.selectAll('text[data-edit-type]').on('dblclick', function(event) {
             event.stopPropagation();
-            if (window.FunctionBlocks && window.FunctionBlocks.editDescription) {
-                window.FunctionBlocks.editDescription(block.id, block.description);
+            const textElement = d3.select(this);
+            const editType = textElement.attr('data-edit-type');
+            const blockId = textElement.attr('data-block-id');
+            const currentText = textElement.text();
+            
+            if (!blockId || !editType) return;
+            
+            // 获取文本位置和样式
+            const x = parseFloat(textElement.attr('x'));
+            const y = parseFloat(textElement.attr('y'));
+            const textAnchor = textElement.attr('text-anchor') || 'start';
+            const fontSize = textElement.style('font-size');
+            const fontWeight = textElement.style('font-weight');
+            const fill = textElement.style('fill');
+            
+            // 计算输入框位置（考虑 text-anchor）
+            let inputX = x;
+            let inputY = y;
+            const textWidth = textElement.node().getBBox().width;
+            if (textAnchor === 'middle') {
+                inputX = x - textWidth / 2;
             }
-        });
-        
-        // 文本也可以双击编辑（对所有文本）
-        textGroup.selectAll('text').on('dblclick', function(event) {
-            event.stopPropagation();
-            if (window.FunctionBlocks && window.FunctionBlocks.editDescription) {
-                window.FunctionBlocks.editDescription(block.id, block.description);
-            }
+            inputY = y - parseFloat(fontSize) * 0.35; // 调整垂直对齐
+            
+            // 隐藏原文本
+            textElement.style('display', 'none');
+            
+            // 创建输入框
+            const foreignObject = textGroup.append('foreignObject')
+                .attr('x', inputX - 5)
+                .attr('y', inputY - 15)
+                .attr('width', Math.max(textWidth + 20, 200))
+                .attr('height', 30);
+            
+            const input = document.createElementNS('http://www.w3.org/1999/xhtml', 'input');
+            input.type = 'text';
+            // 如果是占位符文本，输入框初始为空
+            input.value = (currentText === '双击添加详细说明...') ? '' : currentText;
+            input.style.cssText = `
+                width: 100%;
+                height: 100%;
+                padding: 4px 8px;
+                border: 2px solid #3b82f6;
+                border-radius: 4px;
+                font-size: ${fontSize};
+                font-weight: ${fontWeight};
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                color: ${fill};
+                background: white;
+                outline: none;
+                box-sizing: border-box;
+            `;
+            
+            foreignObject.node().appendChild(input);
+            input.focus();
+            // 将光标定位到文本末尾，而不是选中全部文本
+            input.setSelectionRange(input.value.length, input.value.length);
+            
+            // 保存函数
+            const saveEdit = () => {
+                let newValue = input.value.trim();
+                // 如果是详细说明且输入的是占位符文本，则清空
+                if (editType === 'detail' && (newValue === '双击添加详细说明...' || newValue === '')) {
+                    newValue = '';
+                }
+                if (newValue !== currentText && !(editType === 'detail' && currentText === '双击添加详细说明...' && newValue === '')) {
+                    if (editType === 'description') {
+                        if (window.FunctionBlocks && window.FunctionBlocks.updateDescription) {
+                            window.FunctionBlocks.updateDescription(blockId, newValue);
+                        }
+                    } else if (editType === 'detail') {
+                        if (window.FunctionBlocks && window.FunctionBlocks.updateDetail) {
+                            window.FunctionBlocks.updateDetail(blockId, newValue);
+                        }
+                    }
+                }
+                foreignObject.remove();
+                textElement.style('display', null);
+            };
+            
+            // 取消编辑函数
+            const cancelEdit = () => {
+                foreignObject.remove();
+                textElement.style('display', null);
+            };
+            
+            // 绑定事件
+            input.addEventListener('blur', saveEdit);
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    input.blur();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                }
+            });
         });
         
         // 右键菜单（在矩形和文本上）

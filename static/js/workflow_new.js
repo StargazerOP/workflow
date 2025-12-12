@@ -272,8 +272,21 @@ async function initializeEditor() {
         selector.value = last_saved;
 
         // 为下拉框添加"改变"事件监听，当用户选择新文件时加载它
-        selector.addEventListener('change', (event) => {
-            loadWorkflowByName(event.target.value);
+        selector.addEventListener('change', async (event) => {
+            const filename = event.target.value;
+            // 1. 加载选中的工作流
+            await loadWorkflowByName(filename);
+
+            // 2. 如果功能块模式处于开启状态，则在新工作流上重新调用分块接口
+            try {
+                if (window.FunctionBlocks && typeof window.FunctionBlocks.isEnabled === 'function' && window.FunctionBlocks.isEnabled()) {
+                    console.log('[FunctionBlocks] Workflow changed, re-running AI grouping for new workflow:', filename);
+                    // 再次传入 true，不会改变开关状态，但会触发重新分块
+                    await window.FunctionBlocks.toggle(true);
+                }
+            } catch (e) {
+                console.error('[FunctionBlocks] 重新分块失败:', e);
+            }
         });
 
         // 初始加载最后保存的工作流

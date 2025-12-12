@@ -39,6 +39,26 @@ async function toggleFunctionBlocks(enabled) {
 }
 
 /**
+ * 显示功能块加载提示
+ */
+function showFunctionBlockLoadingToast() {
+    const toast = document.getElementById('function-block-toast');
+    if (toast) {
+        toast.classList.add('show');
+    }
+}
+
+/**
+ * 隐藏功能块加载提示
+ */
+function hideFunctionBlockLoadingToast() {
+    const toast = document.getElementById('function-block-toast');
+    if (toast) {
+        toast.classList.remove('show');
+    }
+}
+
+/**
  * 调用AI自动分组工作流
  */
 async function autoGroupWorkflow() {
@@ -48,6 +68,17 @@ async function autoGroupWorkflow() {
         if (!window.workflowData || !window.workflowData.nodes) {
             console.error('[FunctionBlocks] 工作流数据为空或无效');
             return;
+        }
+
+        // 显示加载提示
+        showFunctionBlockLoadingToast();
+
+        // 清空旧的功能块并立即重绘，避免在等待新结果时仍展示上一份工作流的分块
+        functionBlocks = [];
+        if (typeof window.drawWorkflow === 'function') {
+            window.drawWorkflow();
+        } else if (typeof drawWorkflow === 'function') {
+            drawWorkflow();
         }
 
         const payload = {
@@ -88,11 +119,15 @@ async function autoGroupWorkflow() {
                     return;
                 }
 
-                // 统一使用 node_ids 字段（下划线命名）
+                // 统一使用 node_ids 字段（下划线命名），并支持可选的详细说明 detail
+                const shortDesc = blockData.description || `功能块 ${index + 1}`;
+                const longDetail = blockData.detail || blockData.long_description || '';
+
                 functionBlocks.push({
                     id: blockData.id || `block_${functionBlockIdCounter++}`,
-                    node_ids: nodeIds, // 统一使用 node_ids
-                    description: blockData.description || `功能块 ${index + 1}`,
+                    node_ids: nodeIds,
+                    description: shortDesc,
+                    detail: longDetail,
                     isExpanded: true,
                     color: blockData.color || getBlockColor(index)
                 });
@@ -100,7 +135,8 @@ async function autoGroupWorkflow() {
                 console.log(`[FunctionBlocks] 创建功能块 ${functionBlocks.length}:`, {
                     id: functionBlocks[functionBlocks.length - 1].id,
                     node_ids: nodeIds,
-                    description: blockData.description
+                    description: shortDesc,
+                    detail: longDetail
                 });
             });
             
@@ -118,6 +154,9 @@ async function autoGroupWorkflow() {
         // 失败时使用简单的启发式分组
         // fallbackGrouping(); 
     } finally {
+        // 隐藏加载提示
+        hideFunctionBlockLoadingToast();
+        
         // 确保重新绘制
         if (typeof window.drawWorkflow === 'function') {
             console.log('[FunctionBlocks] 触发重绘 drawWorkflow()');
@@ -404,6 +443,24 @@ function updateBlockDescription(blockId, description) {
 }
 
 /**
+ * 更新功能块详细说明
+ * @param {string} blockId - 功能块ID
+ * @param {string} detail - 新的详细说明
+ */
+function updateBlockDetail(blockId, detail) {
+    const block = functionBlocks.find(b => b.id === blockId);
+    if (block) {
+        block.detail = detail;
+        console.log('[FunctionBlocks] 更新功能块详细说明:', blockId, detail);
+
+        // 重新绘制工作流以反映文案变化
+        if (typeof drawWorkflow === 'function') {
+            drawWorkflow();
+        }
+    }
+}
+
+/**
  * 检查节点是否属于某个功能块
  * @param {string} nodeId - 节点ID
  * @returns {Object|null} 功能块对象，如果不存在则返回null
@@ -437,15 +494,23 @@ function shouldShowNode(nodeId) {
 }
 
 /**
- * 编辑功能块描述
+ * 编辑功能块描述（保留用于右键菜单，但实际使用内联编辑）
  * @param {string} blockId - 功能块ID
  * @param {string} currentDescription - 当前描述
  */
 function editBlockDescription(blockId, currentDescription) {
-    const newDescription = prompt('编辑功能块描述:', currentDescription);
-    if (newDescription !== null && newDescription !== currentDescription) {
-        updateBlockDescription(blockId, newDescription);
-    }
+    // 内联编辑已通过双击文本实现，此函数保留用于兼容
+    console.log('[FunctionBlocks] editBlockDescription 已废弃，请使用双击文本进行内联编辑');
+}
+
+/**
+ * 编辑功能块详细说明（保留用于兼容，但实际使用内联编辑）
+ * @param {string} blockId - 功能块ID
+ * @param {string} currentDetail - 当前详细说明
+ */
+function editBlockDetail(blockId, currentDetail) {
+    // 内联编辑已通过双击文本实现，此函数保留用于兼容
+    console.log('[FunctionBlocks] editBlockDetail 已废弃，请使用双击文本进行内联编辑');
 }
 
 /**
@@ -480,8 +545,14 @@ function showFunctionBlockContextMenu(x, y, blockId) {
         { label: block.isExpanded ? '折叠当前功能块' : '展开当前功能块', action: 'toggle_current', blockId: blockId },
         { label: '全部展开', action: 'expand_all' },
         { label: '全部折叠', action: 'collapse_all' },
-        { label: '编辑描述', action: 'edit_description', blockId: blockId }
+        { label: '编辑标题', action: 'edit_description', blockId: blockId }
     ];
+    
+    // 只有在存在详细说明时才显示"编辑详细说明"菜单项
+    const hasDetail = block.detail && block.detail.trim().length > 0;
+    if (hasDetail) {
+        items.push({ label: '编辑详细说明', action: 'edit_detail', blockId: blockId });
+    }
 
     items.forEach(item => {
         const menuItem = document.createElement('div');
@@ -509,7 +580,18 @@ function showFunctionBlockContextMenu(x, y, blockId) {
                     collapseAllBlocks();
                     break;
                 case 'edit_description':
-                    editBlockDescription(item.blockId, block.description);
+                    // 触发标题文本的内联编辑
+                    const titleText = d3.select(`text[data-block-id="${item.blockId}"][data-edit-type="description"]`);
+                    if (!titleText.empty()) {
+                        titleText.dispatch('dblclick');
+                    }
+                    break;
+                case 'edit_detail':
+                    // 触发详细说明文本的内联编辑（现在始终存在，即使没有详细说明也有占位符）
+                    const detailText = d3.select(`text[data-block-id="${item.blockId}"][data-edit-type="detail"]`);
+                    if (!detailText.empty()) {
+                        detailText.dispatch('dblclick');
+                    }
                     break;
             }
         };
@@ -564,7 +646,9 @@ window.FunctionBlocks = {
     expandAll: expandAllBlocks,
     collapseAll: collapseAllBlocks,
     updateDescription: updateBlockDescription,
+    updateDetail: updateBlockDetail,
     editDescription: editBlockDescription,
+    editDetail: editBlockDetail,
     showContextMenu: showFunctionBlockContextMenu,
     getBlockForNode, // 导出以便 drawLinks 可以调用
     shouldShowNode,
