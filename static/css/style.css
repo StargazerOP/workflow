@@ -724,6 +724,7 @@ header h1 {
     white-space: pre-line;
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -2334,22 +2335,22 @@ select.input:focus {
 /* ==========================================================================
    8.5. 新 AI 聊天面板样式
    ========================================================================== */
-
 #ai-chat-panel-container {
     position: fixed;
     top: 50%;
     left: 50%;
-    width: 550px; /* 增加宽度 */
-    height: 700px; /* 增加高度 */
-    background-color: var(--sc-bg, #fff);
-    border-radius: 16px; /* 更大的圆角 */
-    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+    width: 550px; /* 保留后定义的合理宽度 */
+    max-height: 80vh; /* 保留弹性高度，替换固定 height: 700px */
+    background-color: var(--background, #ffffff); /* 改用已定义的 --background */
+    border: 1px solid var(--border, rgba(0, 0, 0, 0.1)); /* 改用已定义的 --border */
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     z-index: 1050;
     display: flex;
     flex-direction: column;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 14px;
-    color: var(--sc-fg, #0f172a);
+    color: var(--foreground, #252529); /* 改用已定义的 --foreground */
     transform: translate(-50%, -50%) scale(0.95);
     transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
     opacity: 0;
@@ -2470,9 +2471,6 @@ select.input:focus {
     gap: 8px;
 }
 
-.ai-chat-message-group.user .message-bubble-wrapper {
-    flex-direction: row-reverse;
-}
 
 .message-bubble {
     padding: 10px 14px;
@@ -2482,9 +2480,15 @@ select.input:focus {
 }
 
 .ai-chat-message-group.user .message-bubble {
-    background-color: var(--sc-primary, #2563eb);
-    color: var(--sc-primary-fg, #fff);
+    background-color: var(--sc-primary, #2563eb); /* 保留原背景色（蓝色） */
+    color: #333333 !important; /* 改为深灰色，!important 确保覆盖其他样式 */
+    /* 或改为黑色 color: #000000 !important; */
     border-bottom-right-radius: 4px;
+}
+
+
+.ai-chat-message-group.user .message-bubble-wrapper {
+    flex-direction: row-reverse;
 }
 
 .ai-chat-message-group.assistant .message-bubble {
@@ -4146,4 +4150,133 @@ select.input:focus {
 }
 .reasoning-details p:last-child {
     margin-bottom: 0;
+}
+
+/* ==========================================================================
+   11. Markdown渲染样式 (Markdown Rendering Styles)
+   ========================================================================== */
+
+/* AI消息中的Markdown内容样式 */
+.message-content h1,
+.message-content h2,
+.message-content h3,
+.message-content h4,
+.message-content h5,
+.message-content h6 {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.message-content h1 { font-size: 1.5em; }
+.message-content h2 { font-size: 1.3em; }
+.message-content h3 { font-size: 1.15em; }
+.message-content h4 { font-size: 1em; }
+.message-content h5 { font-size: 0.9em; }
+.message-content h6 { font-size: 0.85em; }
+
+.message-content p {
+    margin-top: 0;
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.message-content ul,
+.message-content ol {
+    margin-top: 0;
+    margin-bottom: 10px;
+    padding-left: 24px;
+}
+
+.message-content li {
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+.message-content code {
+    background-color: rgba(0, 0, 0, 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+/* 用户消息中的代码块样式 */
+.ai-chat-message-group.user .message-content code {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.message-content pre {
+    background-color: #f6f8fa;
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    margin: 10px 0;
+}
+
+.message-content pre code {
+    background-color: transparent;
+    padding: 0;
+    font-size: 0.85em;
+    line-height: 1.45;
+}
+
+.message-content blockquote {
+    border-left: 4px solid #d1d5db;
+    padding-left: 12px;
+    margin: 10px 0;
+    color: #6b7280;
+    font-style: italic;
+}
+
+.message-content a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.message-content a:hover {
+    color: #1d4ed8;
+}
+
+.message-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+}
+
+.message-content table th,
+.message-content table td {
+    border: 1px solid #e5e7eb;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.message-content table th {
+    background-color: #f9fafb;
+    font-weight: 600;
+}
+
+.message-content hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 16px 0;
+}
+
+.message-content strong {
+    font-weight: 600;
+}
+
+.message-content em {
+    font-style: italic;
+}
+
+.message-content del {
+    text-decoration: line-through;
+}
+
+/* 任务列表样式 */
+.message-content input[type="checkbox"] {
+    margin-right: 6px;
 }

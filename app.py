@@ -1,6 +1,6 @@
 # app.py  目前：进出结果一致，但是中间过程流程图不对
 
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, Response, stream_with_context
 import json  
 import os
 import glob # 导入glob库
@@ -429,11 +429,20 @@ def convert_workflow_to_shortcut(workflow_data):
         if node.get('type') not in ['start', 'end']:
             tool = node.get('tool', {})
             output_var = tool.get('output_var')
+            
+            # 添加类型检查和转换：确保 output_var 是字符串
+            if isinstance(output_var, dict):
+                # 如果是字典，尝试提取字符串值或使用默认值
+                output_var = output_var.get('Value') or output_var.get('value') or f"{node_id}_output"
+                tool['output_var'] = output_var  # 更新为字符串
+                logging.warning(f"节点 {node_id} 的 output_var 是字典类型，已转换为字符串: {output_var}")
+            
             if 'params' not in tool: tool['params'] = {}
             if 'UUID' not in tool['params']:
                 tool['params']['UUID'] = str(uuid.uuid4()).upper()
             
-            if output_var:
+            # 确保 output_var 是字符串后再使用
+            if output_var and isinstance(output_var, str):
                 output_var_to_uuid[output_var] = tool['params']['UUID']
 
     def find_end_node(start_node_id):
@@ -796,18 +805,73 @@ def filter_tools(query, tools, max_count=20):
     return dict(list(filtered_tools.items())[:max_count])
 
 
+@app.route('/find_similar_template', methods=['POST'])
+def find_similar_template():
+    """
+    根据用户输入查找最相似的工作流模板。
+    """
+    try:
+        data = request.json
+        user_input = data.get('input', '').lower()
+        
+        if not user_input:
+            return jsonify({"template": None, "score": 0})
+
+        workflow_files = glob.glob('*.json')
+        
+        # 排除的文件列表
+        excluded_files = ['blank_workflow.json', 'workflow_custom.json', 'workflow_default.json', 'last_recommended_tools.json']
+        
+        best_match = None
+        highest_score = 0
+
+        for filename in workflow_files:
+            if filename in excluded_files:
+                continue
+            
+            template_name = os.path.splitext(filename)[0].replace('_', ' ').replace('-', ' ').lower()
+            user_words = set(user_input.split())
+            template_words = set(template_name.split())
+            
+            common_words = user_words.intersection(template_words)
+            score = len(common_words)
+            
+            if template_name in user_input or user_input in template_name:
+                score += 5
+
+            if score > highest_score:
+                highest_score = score
+                best_match = filename
+
+        # 设定一个阈值，只有得分大于0才认为找到了匹配
+        threshold = 1
+        
+        if highest_score > threshold:
+            print(f'🔍 [分支1-模板查找] 找到相似模板: "{best_match}" (得分: {highest_score})')
+            result = {"template": best_match, "score": highest_score}
+        else:
+            print(f'🔍 [分支1-模板查找] 未找到相似模板，将使用AI生成')
+            result = {"template": None, "score": 0}
+        
+        return jsonify(result)
+
+    except Exception as e:
+        logging.error(f"查找相似模板时出错: {e}", exc_info=True)
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/ai_analysis', methods=['POST'])
 def ai_analysis():
-    print("--- AI Analysis endpoint was called ---", file=sys.stderr) # 添加了调试打印
+    """AI分析接口 - 支持流式输出"""
     try:
         data = request.json
         user_input = data.get('input', '')
-        mode = data.get('mode', 'tool-suggestion') # 默认模式
+        mode = data.get('mode', 'tool-suggestion')
         selected_node_ids = data.get('selected_node_ids', [])
         workflow_data = data.get('workflow_data', {})
+        stream = data.get('stream', False)  # 是否使用流式输出
 
         # --- 动态构建System Prompt ---
-        system_prompt = f"""
+        system_prompt = """
 你是一个专业的、严格的自动化工作流构建助手。你的核心任务是根据用户提供的上下文和工具集，来完成指定模式下的任务。
 
 # 核心规则
@@ -840,17 +904,30 @@ def ai_analysis():
 
 ## 模式: Generate (生成工作流)
 -   目标: 根据用户的最终需求，利用“可用工具列表”从零开始设计一个完整、逻辑连贯的工作流方案。
--   输出格式:
-    1.  方案概述: 用一两句话总结这个工作流的整体设计思路和目标。
-    2.  步骤列表:
-        -   步骤 [编号]: [使用工具的中文名称]
-            -   工具ID: `[工具的ID]`
-            -   目的: 简要说明此步骤要完成的任务。
-            -   关键参数建议: 列出需要用户关注或填写的关键参数及其建议值或说明。
-            -   数据流: 清晰说明此步骤的输入来自哪里（例如，上一步的输出、用户输入等），以及其输出将用于哪个步骤。
-            -   决策理由:
-                -   选择原因: [解释为什么选择这个工具来完成本步骤的任务]
-                -   备选方案: [列出1-2个曾考虑过但最终未选择的工具，并简要说明排除原因。如果无备选，请写“无”]
+-   输出格式: **必须**返回一个单一的、完整的JSON对象，该对象包含一个`steps`数组。不要在JSON前后添加任何解释性文本或markdown标记。
+    ```json
+    {
+      "steps": [
+        {
+          "tool_id": "is.workflow.actions.gettext",
+          "purpose": "获取初始文本内容",
+          "parameters": {
+            "WFTextActionText": "用户输入的文本"
+          },
+          "data_flow": "输入来自用户指定。"
+        },
+        {
+          "tool_id": "is.workflow.actions.text.replace",
+          "purpose": "替换文本中的特定字符",
+          "parameters": {
+            "WFReplaceTextFind": "旧字符",
+            "WFReplaceTextReplace": "新字符"
+          },
+          "data_flow": "输入来自上一步的输出。"
+        }
+      ]
+    }
+    ```
 
 ## 模式: Next Step Prediction (下一步预测)
 -   目标: 基于当前工作流的最后一个节点，从“可用工具列表”中推荐最可能使用的3个工具。
@@ -961,12 +1038,23 @@ def ai_analysis():
 """
                 print("[DEBUG] 最终生成的【修改模式】提示:\n" + final_user_prompt, file=sys.stderr)
         elif mode == 'generate':
+            print('\n┌─────────────────────────────────────────────────────┐')
+            print('│ 🤖 [后端-Generate模式] 开始构建Generate提示词      │')
+            print('└─────────────────────────────────────────────────────┘')
+            
             # 为生成模式添加当前工作流的摘要
             workflow_summary = "当前工作流为空。"
             if workflow_data and 'nodes' in workflow_data and len(workflow_data['nodes']) > 1:
                 node_count = len(workflow_data['nodes'])
                 node_names = [f"{node.get('name', '未知节点')}" for nid, node in workflow_data['nodes'].items() if nid != 'node_1']
                 workflow_summary = f"当前工作流已有 {node_count-1} 个有效节点，依次为：{' -> '.join(node_names)}。"
+                print(f'📊 [后端-Generate] 当前工作流状态: {node_count-1} 个节点')
+                print(f'📋 [后端-Generate] 节点列表: {" -> ".join(node_names)}')
+            else:
+                print(f'📊 [后端-Generate] 当前工作流状态: 空工作流')
+
+            print(f'🔧 [后端-Generate] 过滤相关工具，最多 40 个')
+            print(f'📦 [后端-Generate] 实际过滤到 {len(relevant_tools)} 个相关工具')
 
             final_user_prompt = f"""
 # 任务上下文
@@ -978,8 +1066,9 @@ def ai_analysis():
 {tool_list_str}
 
 ---
-请根据我的需求，并严格从“可用工具列表”中选择工具，按照系统指令中定义的“Generate”模式的输出格式，为我设计一个完整的工作流。如果当前工作流不为空，请考虑在现有基础上进行扩展或修改。
+请根据我的需求，并严格从"可用工具列表"中选择工具，按照系统指令中定义的"Generate"模式的输出格式，为我设计一个完整的工作流。如果当前工作流不为空，请考虑在现有基础上进行扩展或修改。
 """
+            print(f'✅ [后端-Generate] 提示词构建完成，长度: {len(final_user_prompt)} 字符')
         else:  # 'tool-suggestion'
             final_user_prompt = f"""
 # 任务上下文
@@ -993,22 +1082,51 @@ def ai_analysis():
 请根据我的需求，严格按照系统指令中定义的“Tool Suggestion”模式的输出格式，为我推荐3-5个最相关的工具，注意工具要用''括起来，比如： "  工具ID: 'is.workflow.actions.savetocameraroll' "
 """
 
-        # 调用大语言模型API
-        response = client.chat.completions.create(
-            model=LLM_MODEL,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": final_user_prompt}
-            ],
-            temperature=TEMPERATURE,
-        )
-        ai_response_text = response.choices[0].message.content.strip()
-        
-        return jsonify({'response': ai_response_text})
+        # 调用大语言模型API - 支持流式输出
+        if stream:
+            # 流式输出
+            def generate():
+                try:
+                    response = client.chat.completions.create(
+                        model=LLM_MODEL,
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": final_user_prompt}
+                        ],
+                        temperature=TEMPERATURE,
+                        stream=True,
+                    )
+                    
+                    for chunk in response:
+                        if chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            yield f"data: {json.dumps({'content': content}, ensure_ascii=False)}\n\n"
+                    
+                    yield "data: [DONE]\n\n"
+                except Exception as e:
+                    logging.error(f"流式输出错误: {str(e)}", exc_info=True)
+                    yield f"data: {json.dumps({'error': str(e)}, ensure_ascii=False)}\n\n"
+            
+            return Response(stream_with_context(generate()), mimetype='text/event-stream')
+        else:
+            # 非流式输出（保持向后兼容）
+            response = client.chat.completions.create(
+                model=LLM_MODEL,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": final_user_prompt}
+                ],
+                temperature=TEMPERATURE,
+            )
+            ai_response_text = response.choices[0].message.content.strip()
+            
+            return jsonify({'response': ai_response_text})
 
     except Exception as e:
         logging.error(f"AI分析时发生严重错误: {str(e)}", exc_info=True)
         return jsonify({'error': f'AI分析失败，服务器内部错误: {str(e)}'}), 500
+
+
 
 @app.route('/save_recommended_tools', methods=['POST'])
 def save_recommended_tools():

@@ -1,0 +1,87 @@
+{
+    "metadata": {
+        "name": "AI Generated Workflow"
+    },
+    "nodes": {
+        "node_1": {
+            "name": "开始",
+            "type": "start",
+            "next": "node_2"
+        },
+        "node_2": {
+            "tool": {
+                "name": "is.workflow.actions.geturlcomponent",
+                "params": {
+                    "WFURL": {
+                        "string": "￼",
+                        "attachmentsByRange": {
+                            "{0, 1}": {
+                                "Type": "Variable",
+                                "VariableName": "my_url"
+                            }
+                        },
+                        "description": "要解析的URL。可以是字符串、变量引用或前序动作输出。",
+                        "format": "字符串类型，支持变量引用和系统输入，格式为包含attachmentsByRange的对象。"
+                    },
+                    "WFURLComponent": "Scheme",
+                    "CustomOutputName": "url_scheme",
+                    "WFURLComponentType": "Image",
+                    "UUID": "B1DA84AA-69EE-4586-A07B-FAF32B435D13"
+                },
+                "outputs": [
+                    "url_scheme",
+                    "host_name",
+                    "query_params"
+                ]
+            },
+            "name": "从给定的URL中提取图片链接",
+            "next": "node_3"
+        },
+        "node_3": {
+            "tool": {
+                "name": "is.workflow.actions.url",
+                "params": {
+                    "WFURLActionURL": {
+                        "Value": {
+                            "string": "https://example.com",
+                            "attachmentsByRange": {}
+                        },
+                        "description": "URL参数，表示要传递的网址。可以是纯字符串、变量引用或字典属性提取组合而成。",
+                        "format": "对象类型，结构为{Value: {string: String, attachmentsByRange: Dict}}, 其中attachmentsByRange可包含VariableName（变量名）、Type（类型）、OutputName（前序输出名）以及Aggrandizements（属性提取）等字段。"
+                    },
+                    "CustomOutputName": "url_output",
+                    "UUID": "4B26D3C3-04DB-4FBB-A0EE-D799A688EEE1"
+                },
+                "outputs": [
+                    "url_output",
+                    "constructed_link",
+                    "dynamic_url"
+                ]
+            },
+            "name": "将提取到的图片链接传递给下一个操作",
+            "next": "node_4"
+        },
+        "node_4": {
+            "tool": {
+                "name": "is.workflow.actions.savetocameraroll",
+                "params": {
+                    "WFCameraRollSelectedGroup": "旅行照片",
+                    "WFInput": {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "image_result"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment",
+                        "description": "要保存的媒体内容，可以是前序动作输出的图片、视频或音频",
+                        "format": "对象引用（ActionOutput），结构为 {Type: \"ActionOutput\", OutputName: \"xxx\"}"
+                    },
+                    "WFSaveToCameraRollActionAlbumName": "小红书图片",
+                    "UUID": "D29C6625-78B3-401B-B564-872FBD36A0B4"
+                },
+                "outputs": []
+            },
+            "name": "将图片保存到相册"
+        }
+    },
+    "variables": {}
+}

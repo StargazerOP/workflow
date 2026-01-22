@@ -123,6 +123,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             }
 
+            // 渲染消息内容 - 支持Markdown
+            let renderedContent = message.content;
+            if (message.role === 'assistant' && typeof showdown !== 'undefined') {
+                try {
+                    const converter = new showdown.Converter({
+                        tables: true,
+                        strikethrough: true,
+                        tasklists: true,
+                        simpleLineBreaks: true,
+                        openLinksInNewWindow: true
+                    });
+                    renderedContent = converter.makeHtml(message.content);
+                } catch (e) {
+                    console.error('Markdown渲染失败:', e);
+                    // 如果渲染失败，使用原始内容
+                    renderedContent = message.content.replace(/\n/g, '<br>');
+                }
+            } else {
+                // 用户消息保持纯文本，只替换换行符
+                renderedContent = message.content.replace(/\n/g, '<br>');
+            }
+
             const relatedNodesHTML = (message.relatedNodes && message.relatedNodes.length > 0)
                 ? `<div class="related-nodes">
                      <span class="related-nodes-label">引用节点:</span>
@@ -136,9 +158,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="message-mode" style="color: ${this.getModeColor(message.mode)}">${message.mode}</span>
                     </div>
                     <div class="message-bubble-wrapper">
-                        <div class="message-bubble">
+                        <div class="message-bubble ${message.role}">
                             <div class="message-role">${message.role === 'user' ? '您' : 'AI Assistant'}</div>
-                            <div>${message.content}</div>
+                            <div class="message-content">${renderedContent}</div>
                             ${relatedNodesHTML}
                         </div>
                         <span class="message-timestamp">${formattedTime}</span>
@@ -432,106 +454,208 @@ document.addEventListener('DOMContentLoaded', () => {
         
             const userMessageContent = this.inputValue.trim();
             const currentMode = this.currentMode;
-            const selectedNodes = [...persistentSelectedNodes];
         
-            this.addMessage('user', userMessageContent, currentMode, false, selectedNodes);
+            if (currentMode === 'Generate') {
+                this.handleGenerateClick(userMessageContent);
+            } else {
+                // 使用流式输出处理其他模式
+                const selectedNodes = [...persistentSelectedNodes];
+                this.addMessage('user', userMessageContent, currentMode, false, selectedNodes);
+                this.inputValue = '';
+                this.isAiResponding = true;
+                this.addMessage('assistant', '', currentMode, true);
+                this.render();
+        
+                try {
+                    const workflowData = window.workflowData || {};
+                    const requestBody = {
+                        input: userMessageContent,
+                        mode: currentMode,
+                        selected_node_ids: selectedNodes.map(n => n.id),
+                        workflow_data: workflowData,
+                        stream: true  // 启用流式输出
+                    };
+        
+                    const response = await fetch('/ai_analysis', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody),
+                    });
+        
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'AI服务连接失败');
+                    }
+        
+                    // 处理流式响应
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let accumulatedContent = '';
+        
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+        
+                        const chunk = decoder.decode(value, { stream: true });
+                        const lines = chunk.split('\n');
+        
+                        for (const line of lines) {
+                            if (line.startsWith('data: ')) {
+                                const data = line.slice(6);
+                                
+                                if (data === '[DONE]') {
+                                    break;
+                                }
+        
+                                try {
+                                    const parsed = JSON.parse(data);
+                                    if (parsed.content) {
+                                        accumulatedContent += parsed.content;
+                                        // 实时更新消息内容
+                                        this.updateLastMessageStreaming(accumulatedContent, selectedNodes);
+                                    } else if (parsed.error) {
+                                        throw new Error(parsed.error);
+                                    }
+                                } catch (e) {
+                                    console.error('解析流式数据失败:', e);
+                                }
+                            }
+                        }
+                    }
+        
+                    // 流式输出完成后的处理
+                    if (currentMode === 'Tool Suggestion') {
+                        const toolNameRegex = /(?:`|')([a-zA-Z0-9\._-]+)(?:`|')/g;
+                        let matches;
+                        const recommendedToolNames = [];
+                        while ((matches = toolNameRegex.exec(accumulatedContent)) !== null) {
+                            recommendedToolNames.push(matches[1]);
+                        }
+                        const validToolNames = recommendedToolNames.filter(name => 
+                            window.toolboxItems.some(item => item.template.tool.name === name)
+                        );
+                        if (window.updateRecommendedTools) {
+                            window.updateRecommendedTools(validToolNames);
+                        }
+                        if (validToolNames.length > 0) {
+                            fetch('/save_recommended_tools', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ tool_names: validToolNames }),
+                            });
+                        }
+                    }
+                } catch (error) {
+                    console.error('AI分析请求失败:', error);
+                    this.updateLastMessage(`> **错误:** ${error.message}`);
+                } finally {
+                    this.isAiResponding = false;
+                }
+            }
+        },
+
+        async handleGenerateClick(userMessageContent) {
+            console.log('=== [Generate] 开始处理Generate请求 ===');
+            console.log('[Generate] 用户输入:', userMessageContent);
+            
+            this.addMessage('user', userMessageContent, 'Generate', false);
             this.inputValue = '';
             this.isAiResponding = true;
-            this.addMessage('assistant', '', currentMode, true);
+            this.addMessage('assistant', '正在分析您的需求，请稍候...', 'Generate', true);
             this.render();
         
             try {
-                // 1. 获取当前工作流数据
-                // 假设工作流数据存储在全局或可访问的作用域中
-                const workflowData = window.workflowData || {}; 
-        
-                // 2. 构建请求体
-                const requestBody = {
-                    input: userMessageContent,
-                    mode: currentMode, // 直接传递 "Explain"，无需转换
-                    selected_node_ids: selectedNodes.map(n => n.id),
-                    workflow_data: workflowData
-                };
-        
-                // 3. 发送 Fetch 请求
-                const response = await fetch('/ai_analysis', {
+                // Branch 1: Find similar template
+                console.log('[Generate] 步骤1: 开始查找相似模板...');
+                const templateResponse = await fetch('/find_similar_template', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(requestBody),
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input: userMessageContent }),
                 });
         
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.error || 'AI服务连接失败');
+                if (templateResponse.ok) {
+                    const templateData = await templateResponse.json();
+                    console.log('[Generate] 模板查找结果:', templateData);
+                    
+                    if (templateData.template) {
+                        console.log(`[Generate] ✓ 找到相似模板: "${templateData.template}", 相似度得分: ${templateData.score}`);
+                        
+                        const userConfirmed = confirm(`我们找到了一个相似的模板 "${templateData.template}"，您想直接使用它吗？
+点击"确定"将加载模板，点击"取消"将由AI从零开始生成。`);
+                        
+                        if (userConfirmed) {
+                            console.log('[Generate] 用户选择: 使用模板');
+                            console.log('[Generate] → 执行分支1: 复制模板');
+                            
+                            if (window.workflowManager && typeof window.workflowManager.loadWorkflowInNewTab === 'function') {
+                                window.workflowManager.loadWorkflowInNewTab(templateData.template);
+                                this.updateLastMessage(`✓ 已在新标签页中为您加载模板: ${templateData.template}`);
+                                console.log('[Generate] ✓ 模板加载成功');
+                                console.log('=== [Generate] 处理完成 (使用模板) ===\n');
+                                this.isAiResponding = false;
+                                return;
+                            } else {
+                                throw new Error('Workflow manager is not available to load the template.');
+                            }
+                        } else {
+                            console.log('[Generate] 用户选择: 拒绝模板，继续AI生成');
+                        }
+                    } else {
+                        console.log('[Generate] ✗ 未找到相似模板 (得分过低或无匹配)');
+                    }
+                } else {
+                    console.warn('[Generate] 模板查找请求失败:', templateResponse.status);
                 }
         
-                const data = await response.json();
+                // Branch 2: Generate from scratch
+                console.log('[Generate] 步骤2: 开始AI从零生成工作流...');
+                console.log('[Generate] → 执行分支2: AI生成');
                 
-                // 4. 处理响应 (新逻辑：无依赖)
-                this.updateLastMessage(data.response, selectedNodes);
-
-                // 如果是工具推荐模式，则解析、验证并更新UI
-                if (currentMode === 'Tool Suggestion') {
-                    const aiResponseText = data.response;
-                    console.log("AI Response for Tool Suggestion:", aiResponseText);
-
-                    // 更新正则表达式以同时匹配单引号和反引号
-                    const toolNameRegex = /(?:`|')([a-zA-Z0-9\._-]+)(?:`|')/g;
-                    let matches;
-                    const recommendedToolNames = [];
-                    while ((matches = toolNameRegex.exec(aiResponseText)) !== null) {
-                        recommendedToolNames.push(matches[1]);
-                    }
-                    console.log("Parsed tool names:", recommendedToolNames);
-
-                    // 验证工具名称是否存在
-                    const validToolNames = recommendedToolNames.filter(name => 
-                        window.toolboxItems.some(item => item.template.tool.name === name)
-                    );
-                    console.log("Validated tool names:", validToolNames);
-
-                    // 更新UI中的推荐工具部分
-                    if (window.updateRecommendedTools) {
-                        window.updateRecommendedTools(validToolNames);
+                this.updateLastMessage('正在为您从零开始构建工作流...', []);
+        
+                const aiResponse = await fetch('/ai_analysis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input: userMessageContent, mode: 'generate' }),
+                });
+        
+                if (!aiResponse.ok) {
+                    const errorData = await aiResponse.json();
+                    throw new Error(errorData.error || 'AI生成服务失败');
+                }
+        
+                const aiData = await aiResponse.json();
+                console.log('[Generate] AI响应接收成功');
+                
+                try {
+                    const parsedResponse = JSON.parse(aiData.response);
+                    console.log('[Generate] AI生成的步骤数量:', parsedResponse.steps?.length || 0);
+                    
+                    if (parsedResponse.steps && Array.isArray(parsedResponse.steps)) {
+                        if (window.workflowManager && typeof window.workflowManager.generateWorkflowFromAI === 'function') {
+                            console.log('[Generate] 调用workflowManager.generateWorkflowFromAI创建工作流...');
+                            window.workflowManager.generateWorkflowFromAI(parsedResponse.steps);
+                            this.updateLastMessage('✓ 已根据您的需求，在新标签页中生成了新的工作流。');
+                            console.log('[Generate] ✓ AI工作流生成成功');
+                            console.log('=== [Generate] 处理完成 (AI生成) ===\n');
+                        } else {
+                            throw new Error('Workflow manager is not available to generate the workflow.');
+                        }
                     } else {
-                        console.error("updateRecommendedTools function not found on window.");
+                        throw new Error('AI返回的数据格式不正确。');
                     }
-
-                    // 保存到后端
-                    if (validToolNames.length > 0) {
-                        console.log('Attempting to save recommended tools:', validToolNames);
-                        fetch('/save_recommended_tools', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({ tool_names: validToolNames }),
-                        })
-                        .then(response => {
-                            if (!response.ok) {
-                                throw new Error(`HTTP error! status: ${response.status}`);
-                            }
-                            return response.json();
-                        })
-                        .then(data => {
-                            if (data.success) {
-                                console.log('Successfully saved recommended tools to the backend.');
-                            } else {
-                                console.error('Backend failed to save recommended tools:', data.error);
-                            }
-                        })
-                        .catch(error => console.error('Error sending request to save recommended tools:', error));
-                    }
+                 } catch (parseError) {
+                     console.error('[Generate] ✗ 解析AI响应失败:', parseError);
+                     console.error('[Generate] 原始响应:', aiData.response);
+                     throw new Error('AI返回的生成数据格式无效，无法构建工作流。');
                 }
         
             } catch (error) {
-                console.error('AI分析请求失败:', error);
+                console.error('[Generate] ✗ 生成工作流失败:', error);
+                console.log('=== [Generate] 处理失败 ===\n');
                 this.updateLastMessage(`> **错误:** ${error.message}`);
             } finally {
                 this.isAiResponding = false;
-                // 在这里我们不清除 selectedNodes，让它在 Explain 模式下持久
             }
         },
 
@@ -809,6 +933,59 @@ document.addEventListener('DOMContentLoaded', () => {
                     this.render();
                     this.saveCurrentSession();
                 }
+            }
+        },
+
+        updateLastMessageStreaming(newContent, nodes = []) {
+            if (this.messages.length > 0) {
+                const lastMessage = this.messages[this.messages.length - 1];
+                
+                // 使用Markdown渲染内容
+                let renderedContent = newContent;
+                if (typeof showdown !== 'undefined') {
+                    try {
+                        const converter = new showdown.Converter({
+                            tables: true,
+                            strikethrough: true,
+                            tasklists: true,
+                            simpleLineBreaks: true,
+                            openLinksInNewWindow: true
+                        });
+                        renderedContent = converter.makeHtml(newContent);
+                    } catch (e) {
+                        console.error('Markdown渲染失败:', e);
+                        renderedContent = newContent.replace(/\n/g, '<br>');
+                    }
+                } else {
+                    renderedContent = newContent.replace(/\n/g, '<br>');
+                }
+
+                lastMessage.content = newContent; // 保存原始内容
+                lastMessage.isLoading = false;
+                lastMessage.relatedNodes = [...nodes];
+                
+                // 直接更新DOM，避免完整重新渲染
+                const lastMessageBubble = this.container.querySelector('.ai-chat-message-group.assistant:last-child .message-bubble');
+                if (lastMessageBubble) {
+                    // 移除loading指示器
+                    const loadingIndicator = lastMessageBubble.querySelector('.loading-indicator');
+                    if (loadingIndicator) {
+                        loadingIndicator.remove();
+                    }
+                    
+                    // 确保有message-content容器
+                    let messageContent = lastMessageBubble.querySelector('.message-content');
+                    if (!messageContent) {
+                        messageContent = document.createElement('div');
+                        messageContent.className = 'message-content';
+                        lastMessageBubble.appendChild(messageContent);
+                    }
+                    
+                    // 更新内容
+                    messageContent.innerHTML = renderedContent;
+                }
+                
+                this.scrollToBottom();
             }
         },
 

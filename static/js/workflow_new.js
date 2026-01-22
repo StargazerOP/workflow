@@ -5429,3 +5429,148 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// ==========================================================================
+// AI Workflow Generation
+// ==========================================================================
+
+const workflowManager = {
+    /**
+     * Loads an existing workflow as a template into a new tab/file.
+     * It creates a new file by copying the template and then loads it.
+     * @param {string} templateFilename - The filename of the workflow to use as a template.
+     */
+    async loadWorkflowInNewTab(templateFilename) {
+        try {
+            console.log(`Loading template ${templateFilename} in a new tab...`);
+            
+            // 1. Load the template data
+            const response = await fetch(`/load_workflow?filename=${encodeURIComponent(templateFilename)}`);
+            if (!response.ok) {
+                throw new Error(`Failed to load template file ${templateFilename}`);
+            }
+            const templateData = await response.json();
+
+            // 2. Create a new filename
+            const newFilename = `Copy of ${templateFilename.replace('.json', '')} - ${Date.now()}.json`;
+
+            // 3. Save the template data to the new file
+            const saveResponse = await fetch('/save_workflow', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    filename: newFilename,
+                    data: templateData,
+                    export_as_shortcut: false // Save in internal format
+                })
+            });
+
+            if (!saveResponse.ok) {
+                throw new Error('Failed to save the new workflow file.');
+            }
+
+            // 4. Reload the editor to show the new file in the dropdown and load it
+            await initializeEditor(); // This re-fetches the list and loads the last saved
+            
+            // 5. Explicitly load the new file
+            await loadWorkflowByName(newFilename);
+
+            alert(`Template "${templateFilename}" loaded into a new workflow "${newFilename}".`);
+
+        } catch (error) {
+            console.error('Error loading workflow in new tab:', error);
+            alert(`Error: ${error.message}`);
+        }
+    },
+
+    /**
+     * Generates a new workflow from AI-provided steps.
+     * @param {Array<Object>} steps - An array of step objects from the AI.
+     */
+    async generateWorkflowFromAI(steps) {
+        try {
+            console.log("Generating workflow from AI steps:", steps);
+
+            // 1. Create a new workflow structure
+            let newNodeIdCounter = 2; // Start after node_1
+            const newWorkflow = {
+                metadata: { name: "AI Generated Workflow" },
+                nodes: {
+                    "node_1": { name: "开始", type: "start" }
+                },
+                variables: {}
+            };
+            const nodeOrder = ["node_1"];
+
+            // 2. Create nodes from AI steps
+            for (const step of steps) {
+                const toolId = step.tool_id;
+                const toolTemplateItem = window.toolboxItems.find(item => item.template.tool.name === toolId);
+
+                if (!toolTemplateItem) {
+                    console.warn(`Tool with ID "${toolId}" not found in toolbox. Skipping.`);
+                    continue;
+                }
+
+                const nodeId = `node_${newNodeIdCounter++}`;
+                nodeOrder.push(nodeId);
+
+                // Create a clean node from the template
+                const newNodeData = processRawNodeData(toolTemplateItem.template);
+                
+                // Merge AI-provided parameters
+                if (step.parameters && typeof step.parameters === 'object') {
+                    Object.assign(newNodeData.tool.params, step.parameters);
+                }
+                
+                // Add other AI info
+                newNodeData.name = step.purpose || newNodeData.name;
+                
+                // Ensure UUID
+                if (!newNodeData.tool.params.UUID) {
+                    newNodeData.tool.params.UUID = generateUUID();
+                }
+
+                newWorkflow.nodes[nodeId] = newNodeData;
+            }
+
+            // 3. Connect the nodes
+            for (let i = 0; i < nodeOrder.length - 1; i++) {
+                const currentNodeId = nodeOrder[i];
+                const nextNodeId = nodeOrder[i + 1];
+                if (newWorkflow.nodes[currentNodeId]) {
+                    newWorkflow.nodes[currentNodeId].next = nextNodeId;
+                }
+            }
+
+            // 4. Save the new workflow to a file
+            const newFilename = `AI Workflow - ${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+            const saveResponse = await fetch('/save_workflow', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    filename: newFilename,
+                    data: newWorkflow,
+                    export_as_shortcut: false
+                })
+            });
+
+            if (!saveResponse.ok) {
+                throw new Error('Failed to save the AI-generated workflow file.');
+            }
+
+            // 5. Reload the editor to show the new file and load it
+            await initializeEditor();
+            await loadWorkflowByName(newFilename);
+
+            alert(`AI-generated workflow has been created and loaded as "${newFilename}".`);
+
+        } catch (error) {
+            console.error('Error generating workflow from AI:', error);
+            alert(`Error: ${error.message}`);
+        }
+    }
+};
+
+// Expose the manager to the global scope
+window.workflowManager = workflowManager;
