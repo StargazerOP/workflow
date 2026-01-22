@@ -5501,9 +5501,11 @@ const workflowManager = {
                 variables: {}
             };
             const nodeOrder = ["node_1"];
+            const loopStartMap = {}; // 映射 loop_start_id 到实际的 nodeId
 
             // 2. Create nodes from AI steps
-            for (const step of steps) {
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
                 const toolId = step.tool_id;
                 const toolTemplateItem = window.toolboxItems.find(item => item.template.tool.name === toolId);
 
@@ -5531,15 +5533,83 @@ const workflowManager = {
                     newNodeData.tool.params.UUID = generateUUID();
                 }
 
+                // 处理控制流标记
+                if (step.control_flow) {
+                    if (step.control_flow === 'loop_start') {
+                        newNodeData.type = 'loop';
+                        // 记录循环开始节点的ID，用于后续的back连接
+                        if (step.loop_start_id) {
+                            loopStartMap[step.loop_start_id] = nodeId;
+                        }
+                    } else if (step.control_flow === 'loop_end') {
+                        newNodeData.type = 'loop_end';
+                        // 如果有 back_to 参数，设置 back 连接
+                        if (step.back_to && loopStartMap[step.back_to]) {
+                            newNodeData.back = loopStartMap[step.back_to];
+                            console.log(`设置循环回路: ${nodeId} -> ${loopStartMap[step.back_to]}`);
+                        }
+                    } else if (step.control_flow === 'if_start') {
+                        newNodeData.type = 'condition';
+                    } else if (step.control_flow === 'else') {
+                        newNodeData.type = 'condition_else';
+                    } else if (step.control_flow === 'if_end') {
+                        newNodeData.type = 'condition_end';
+                    }
+                }
+
                 newWorkflow.nodes[nodeId] = newNodeData;
             }
 
-            // 3. Connect the nodes
+            // 3. Connect the nodes (处理普通连接和控制流)
             for (let i = 0; i < nodeOrder.length - 1; i++) {
                 const currentNodeId = nodeOrder[i];
                 const nextNodeId = nodeOrder[i + 1];
-                if (newWorkflow.nodes[currentNodeId]) {
-                    newWorkflow.nodes[currentNodeId].next = nextNodeId;
+                const currentNode = newWorkflow.nodes[currentNodeId];
+                const nextNode = newWorkflow.nodes[nextNodeId];
+                
+                if (!currentNode) continue;
+
+                // 根据节点类型决定连接方式
+                if (currentNode.type === 'loop') {
+                    // 循环开始节点：设置循环体入口
+                    currentNode.next_in_loop = nextNodeId;
+                    // 查找循环结束节点，设置循环后继续的节点
+                    for (let j = i + 1; j < nodeOrder.length; j++) {
+                        const futureNode = newWorkflow.nodes[nodeOrder[j]];
+                        if (futureNode && futureNode.type === 'loop_end' && futureNode.back === currentNodeId) {
+                            // 找到对应的循环结束节点
+                            if (j + 1 < nodeOrder.length) {
+                                currentNode.next_after_loop = nodeOrder[j + 1];
+                            }
+                            break;
+                        }
+                    }
+                } else if (currentNode.type === 'condition') {
+                    // 条件判断节点：设置true分支
+                    currentNode.true_branch = nextNodeId;
+                    // 查找else或end节点设置false分支
+                    for (let j = i + 1; j < nodeOrder.length; j++) {
+                        const futureNode = newWorkflow.nodes[nodeOrder[j]];
+                        if (futureNode && (futureNode.type === 'condition_else' || futureNode.type === 'condition_end')) {
+                            if (futureNode.type === 'condition_else') {
+                                currentNode.false_branch = nodeOrder[j];
+                            } else {
+                                currentNode.false_branch = nodeOrder[j];
+                            }
+                            break;
+                        }
+                    }
+                } else if (currentNode.type === 'loop_end') {
+                    // 循环结束节点：next指向循环后的节点（已在loop处理中设置）
+                    if (!currentNode.next) {
+                        currentNode.next = nextNodeId;
+                    }
+                } else if (currentNode.type === 'condition_end') {
+                    // 条件结束节点
+                    currentNode.next = nextNodeId;
+                } else {
+                    // 普通节点：简单的next连接
+                    currentNode.next = nextNodeId;
                 }
             }
 

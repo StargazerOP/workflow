@@ -903,31 +903,113 @@ def ai_analysis():
         3.  理由阐述: 简要解释为什么提出这些建议。
 
 ## 模式: Generate (生成工作流)
--   目标: 根据用户的最终需求，利用“可用工具列表”从零开始设计一个完整、逻辑连贯的工作流方案。
+-   目标: 根据用户的最终需求，利用"可用工具列表"从零开始设计一个完整、逻辑连贯的工作流方案。
 -   输出格式: **必须**返回一个单一的、完整的JSON对象，该对象包含一个`steps`数组。不要在JSON前后添加任何解释性文本或markdown标记。
-    ```json
+
+### 控制流语法规则（重要！）
+
+#### 1. 循环结构 (Loop)
+循环由三个步骤组成：循环开始 → 循环体 → 循环结束
+**重要**：循环结束节点必须有 `back` 参数指向循环开始节点的ID（例如 "node_7"），形成回路。
+```json
+{
+  "tool_id": "is.workflow.actions.repeat.each",
+  "purpose": "遍历列表中的每个项目",
+  "control_flow": "loop_start",
+  "node_id": "node_7",
+  "parameters": {
+    "WFControlFlowMode": 0,
+    "GroupingIdentifier": "唯一ID"
+  }
+}
+// ... 循环体中的步骤 ...
+{
+  "tool_id": "is.workflow.actions.repeat.each",
+  "purpose": "循环结束",
+  "control_flow": "loop_end",
+  "back": "node_7",
+  "parameters": {
+    "WFControlFlowMode": 2,
+    "GroupingIdentifier": "与开始相同的ID"
+  }
+}
+```
+
+#### 2. 条件判断结构 (If-Else)
+条件判断由三个或四个步骤组成：If开始 → True分支 → (可选)Else → If结束
+```json
+{
+  "tool_id": "is.workflow.actions.conditional",
+  "purpose": "判断条件",
+  "control_flow": "if_start",
+  "parameters": {
+    "WFControlFlowMode": 0,
+    "WFCondition": 2,
+    "GroupingIdentifier": "唯一ID"
+  }
+}
+// ... True分支的步骤 ...
+{
+  "tool_id": "is.workflow.actions.conditional",
+  "purpose": "Else分支",
+  "control_flow": "else",
+  "parameters": {
+    "WFControlFlowMode": 1,
+    "GroupingIdentifier": "与开始相同的ID"
+  }
+}
+// ... False分支的步骤 ...
+{
+  "tool_id": "is.workflow.actions.conditional",
+  "purpose": "条件判断结束",
+  "control_flow": "if_end",
+  "parameters": {
+    "WFControlFlowMode": 2,
+    "GroupingIdentifier": "与开始相同的ID"
+  }
+}
+```
+
+### 完整示例
+```json
+{
+  "steps": [
     {
-      "steps": [
-        {
-          "tool_id": "is.workflow.actions.gettext",
-          "purpose": "获取初始文本内容",
-          "parameters": {
-            "WFTextActionText": "用户输入的文本"
-          },
-          "data_flow": "输入来自用户指定。"
-        },
-        {
-          "tool_id": "is.workflow.actions.text.replace",
-          "purpose": "替换文本中的特定字符",
-          "parameters": {
-            "WFReplaceTextFind": "旧字符",
-            "WFReplaceTextReplace": "新字符"
-          },
-          "data_flow": "输入来自上一步的输出。"
-        }
-      ]
+      "tool_id": "is.workflow.actions.gettext",
+      "purpose": "获取初始文本",
+      "parameters": {"WFTextActionText": "示例文本"}
+    },
+    {
+      "tool_id": "is.workflow.actions.repeat.each",
+      "purpose": "开始循环",
+      "control_flow": "loop_start",
+      "parameters": {"WFControlFlowMode": 0, "GroupingIdentifier": "LOOP-001"}
+    },
+    {
+      "tool_id": "is.workflow.actions.conditional",
+      "purpose": "判断条件",
+      "control_flow": "if_start",
+      "parameters": {"WFControlFlowMode": 0, "WFCondition": 2, "GroupingIdentifier": "IF-001"}
+    },
+    {
+      "tool_id": "is.workflow.actions.showresult",
+      "purpose": "True分支：显示结果"
+    },
+    {
+      "tool_id": "is.workflow.actions.conditional",
+      "purpose": "条件结束",
+      "control_flow": "if_end",
+      "parameters": {"WFControlFlowMode": 2, "GroupingIdentifier": "IF-001"}
+    },
+    {
+      "tool_id": "is.workflow.actions.repeat.each",
+      "purpose": "循环结束",
+      "control_flow": "loop_end",
+      "parameters": {"WFControlFlowMode": 2, "GroupingIdentifier": "LOOP-001"}
     }
-    ```
+  ]
+}
+```
 
 ## 模式: Next Step Prediction (下一步预测)
 -   目标: 基于当前工作流的最后一个节点，从“可用工具列表”中推荐最可能使用的3个工具。
@@ -1039,7 +1121,7 @@ def ai_analysis():
                 print("[DEBUG] 最终生成的【修改模式】提示:\n" + final_user_prompt, file=sys.stderr)
         elif mode == 'generate':
             print('\n┌─────────────────────────────────────────────────────┐')
-            print('│ 🤖 [后端-Generate模式] 开始构建Generate提示词      │')
+            print('│ 🤖 [后端-Generate模式] 开始两阶段生成流程          │')
             print('└─────────────────────────────────────────────────────┘')
             
             # 为生成模式添加当前工作流的摘要
@@ -1053,34 +1135,114 @@ def ai_analysis():
             else:
                 print(f'📊 [后端-Generate] 当前工作流状态: 空工作流')
 
-            print(f'🔧 [后端-Generate] 过滤相关工具，最多 40 个')
-            print(f'📦 [后端-Generate] 实际过滤到 {len(relevant_tools)} 个相关工具')
+            # ========== 第一阶段：工具筛选（初筛30个） ==========
+            print('\n🔍 [第一阶段] 开始工具初筛（目标：30个工具）...')
+            
+            # 准备所有工具的简化列表（只包含ID和中文名称）
+            all_tools_simple = {name: info.get('中文名称', 'N/A') for name, info in AVAILABLE_TOOLS.items()}
+            tools_simple_str = "\n".join([f"- {tool_id}: {cn_name}" for tool_id, cn_name in list(all_tools_simple.items())[:100]])
+            
+            stage1_prompt = f"""
+                            # 任务：工具初筛
+                            请根据用户需求，从以下工具列表中选择最相关的 **30个** 工具。这是初筛阶段，请尽可能覆盖完成任务可能需要的各类工具。
+
+                            ## 用户需求
+                            "{user_input}"
+
+                            ## 可用工具列表（共 {len(all_tools_simple)} 个）
+                            {tools_simple_str}
+
+                            ## 输出要求
+                            只返回一个 JSON 数组，包含选中的 **30个** 工具 ID。例如：
+                            ["is.workflow.actions.gettext", "is.workflow.actions.text.replace", "is.workflow.actions.showresult", ...]
+
+                            不要添加任何解释文字，只返回 JSON 数组。
+                            """
+            
+            # 调用 LLM 进行第一阶段筛选
+            stage1_response = client.chat.completions.create(
+                model=LLM_MODEL,
+                messages=[
+                    {"role": "system", "content": "你是一个工具筛选助手，根据用户需求选择最相关的工具。请严格返回30个工具。"},
+                    {"role": "user", "content": stage1_prompt}
+                ],
+                temperature=0.2,
+            )
+            stage1_text = stage1_response.choices[0].message.content.strip()
+            print(f'📝 [第一阶段] LLM 原始响应: {stage1_text[:200]}...')
+            
+            # 解析第一阶段的结果
+            try:
+                # 清理可能的 markdown 代码块标记
+                stage1_text = re.sub(r'^```(?:json)?\s*\n?', '', stage1_text, flags=re.MULTILINE)
+                stage1_text = re.sub(r'\n?```\s*$', '', stage1_text, flags=re.MULTILINE)
+                selected_tool_ids = json.loads(stage1_text.strip())
+                if not isinstance(selected_tool_ids, list):
+                    raise ValueError("第一阶段返回的不是数组")
+                
+                # 确保至少有30个工具，如果不足则用备用方案补充
+                if len(selected_tool_ids) < 30:
+                    print(f'⚠️ [第一阶段] LLM 只返回了 {len(selected_tool_ids)} 个工具，使用备用方案补充到30个')
+                    backup_tools = list(filter_tools(user_input, AVAILABLE_TOOLS, max_count=30).keys())
+                    # 合并并去重
+                    selected_tool_ids = list(dict.fromkeys(selected_tool_ids + backup_tools))[:30]
+                
+                # 限制最多30个
+                selected_tool_ids = selected_tool_ids[:30]
+                print(f'✅ [第一阶段] 成功初筛出 {len(selected_tool_ids)} 个工具')
+                print(f'🔧 [第一阶段] 选中的工具: {selected_tool_ids[:5]}... (共{len(selected_tool_ids)}个)')
+            except Exception as e:
+                print(f'⚠️ [第一阶段] 解析失败，使用备用方案: {e}')
+                # 备用方案：使用原有的 filter_tools
+                selected_tool_ids = list(filter_tools(user_input, AVAILABLE_TOOLS, max_count=30).keys())
+                print(f'🔧 [第一阶段-备用] 使用字符串匹配筛选出 {len(selected_tool_ids)} 个工具')
+            
+            # ========== 第二阶段：工作流生成 ==========
+            print('\n🎨 [第二阶段] 开始工作流生成...')
+            
+            # 获取筛选出的工具的详细信息
+            selected_tools_detailed = {tid: AVAILABLE_TOOLS.get(tid, {}) for tid in selected_tool_ids if tid in AVAILABLE_TOOLS}
+            detailed_tool_list_str = "\n".join([
+                f"- {name}\n  中文名称: {info.get('中文名称', 'N/A')}\n  描述: {info.get('一句话中文描述', 'N/A')}"
+                for name, info in selected_tools_detailed.items()
+            ])
+            
+            print(f'📦 [第二阶段] 使用 {len(selected_tools_detailed)} 个工具的详细信息')
 
             final_user_prompt = f"""
-# 任务上下文
-- 模式: Generate
-- 我的需求: "{user_input}"
-- {workflow_summary}
+                                # 任务上下文
+                                - 模式: Generate
+                                - 我的需求: "{user_input}"
+                                - {workflow_summary}
 
-## 可用工具列表
-{tool_list_str}
+                                ## 精选工具列表（已根据需求筛选）
+                                {detailed_tool_list_str}
 
----
-请根据我的需求，并严格从"可用工具列表"中选择工具，按照系统指令中定义的"Generate"模式的输出格式，为我设计一个完整的工作流。如果当前工作流不为空，请考虑在现有基础上进行扩展或修改。
-"""
-            print(f'✅ [后端-Generate] 提示词构建完成，长度: {len(final_user_prompt)} 字符')
+                                ## 节点数量控制
+                                - 请根据任务复杂度合理安排节点数量
+                                - 简单任务：5-8 个节点
+                                - 中等任务：8-12 个节点
+                                - 复杂任务：12-15 个节点
+                                - 避免过度复杂化，每个节点应有明确的功能，如果需要你也可以加上一些判断循环分支等控制结构
+
+                                ---
+                                请根据我的需求，并严格从"精选工具列表"中选择工具，按照系统指令中定义的"Generate"模式的输出格式，为我设计一个完整、简洁的工作流。如果当前工作流不为空，请考虑在现有基础上进行扩展或修改。
+                                """
+            print(f'✅ [第二阶段] 提示词构建完成，长度: {len(final_user_prompt)} 字符')
+            
+            
         else:  # 'tool-suggestion'
             final_user_prompt = f"""
-# 任务上下文
-- 模式: Tool Suggestion
-- 我的需求: "{user_input}"
+                                # 任务上下文
+                                - 模式: Tool Suggestion
+                                - 我的需求: "{user_input}"
 
-## 可用工具列表
-{tool_list_str}
+                                ## 可用工具列表
+                                {tool_list_str}
 
----
-请根据我的需求，严格按照系统指令中定义的“Tool Suggestion”模式的输出格式，为我推荐3-5个最相关的工具，注意工具要用''括起来，比如： "  工具ID: 'is.workflow.actions.savetocameraroll' "
-"""
+                                ---
+                                请根据我的需求，严格按照系统指令中定义的“Tool Suggestion”模式的输出格式，为我推荐5个以内最相关的工具，注意工具要用''括起来，比如： "  工具ID: 'is.workflow.actions.savetocameraroll' "
+                                """
 
         # 调用大语言模型API - 支持流式输出
         if stream:
