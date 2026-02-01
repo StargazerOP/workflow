@@ -1,8 +1,9 @@
 {
     "tool_names": [
-        "is.workflow.actions.savetocameraroll",
-        "is.workflow.actions.getlastphoto",
         "is.workflow.actions.detect.images",
-        "is.workflow.actions.documentpicker.save"
+        "is.workflow.actions.getlastphoto",
+        "is.workflow.actions.getlatestlivephotos",
+        "com.sindresorhus.Actions.GetUnsplashImageIntent",
+        "is.workflow.actions.getlatestbursts"
     ]
 }

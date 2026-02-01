@@ -10,6 +10,8 @@ from openai import OpenAI
 import re   # 用于解析变量引用
 import sys # 导入sys模块用于调试打印
 import io # 用于内存文件操作
+import pickle # 用于加载预计算的向量
+from FlagEmbedding import BGEM3FlagModel # 用于语义搜索
 
 # --- 状态管理 ---
 # 这个字典将存储每个已加载文件的原始格式 ('shortcut' 或 'system')
@@ -805,59 +807,265 @@ def filter_tools(query, tools, max_count=20):
     return dict(list(filtered_tools.items())[:max_count])
 
 
+# ==========================================
+# 语义搜索 - LiteSearcher 类
+# ==========================================
+
+class LiteSearcher:
+    """基于BGE-M3模型的语义搜索器"""
+    def __init__(self, data_path, name_vecs_path, desc_vecs_path, model_name):
+        print(">>> 正在初始化 Lite 搜索器...")
+
+        # 1. 加载原始数据 (只为了最后根据 index 取 shortcut 内容)
+        try:
+            with open(data_path, 'r', encoding='utf-8') as f:
+                self.raw_data = json.load(f)
+                # 兼容处理：如果根节点是 dict 且有 shortcut_history_list key
+                if isinstance(self.raw_data, dict) and 'shortcut_history_list' in self.raw_data:
+                    self.shortcuts = self.raw_data['shortcut_history_list']
+                else:
+                    self.shortcuts = self.raw_data
+            print(f"1. 原始数据加载完毕，共 {len(self.shortcuts)} 条")
+        except Exception as e:
+            print(f"Error loading data: {e}")
+            self.shortcuts = []
+
+        # 2. 加载预计算的向量 (PKL)
+        print("2. 正在加载向量缓存...")
+        with open(name_vecs_path, 'rb') as f:
+            self.name_vecs = pickle.load(f)
+        with open(desc_vecs_path, 'rb') as f:
+            self.desc_vecs = pickle.load(f)
+        print(f"   向量加载完毕. Name shape: {self.name_vecs.shape}, Desc shape: {self.desc_vecs.shape}")
+
+        # 3. 初始化 BGE-M3 模型 (仅用于编码 Query)
+        print(f"3. 正在加载模型 {model_name}...")
+        self.model = BGEM3FlagModel(model_name, use_fp16=True)
+        print(">>> 初始化完成")
+
+    def search(self, query, top_k=5, alpha=0.6):
+        """
+        执行语义搜索
+        alpha: 权重系数，越大越看重 name 的匹配度 (0.6 表示 name占60%, desc占40%)
+        """
+        # 1. 编码 Query
+        query_emb = self.model.encode([query],
+                                      batch_size=1,
+                                      max_length=128)['dense_vecs']
+
+        # 2. 计算相似度 (矩阵乘法 / 点积)
+        score_name = self.name_vecs @ query_emb.T
+        score_desc = self.desc_vecs @ query_emb.T
+
+        # 展平为一维数组
+        score_name = score_name.flatten()
+        score_desc = score_desc.flatten()
+
+        # 3. 加权融合分数
+        final_scores = score_name * alpha + score_desc * (1 - alpha)
+
+        # 4. 获取 Top K 的索引
+        top_indices = final_scores.argsort()[::-1][:top_k]
+
+        # 5. 组装结果
+        result_list = []
+        print(f"\n>>> 搜索词: [{query}]")
+        for rank, idx in enumerate(top_indices):
+            item = self.shortcuts[idx]
+            score = final_scores[idx]
+
+            print(f"Rank {rank + 1}: {item.get('NameINStore', '无名称')} (Score: {score:.4f})")
+
+            target_content = item.get("shortcut", "")
+            result_json = {
+                "index": int(idx),
+                "score": float(score),
+                "name": item.get('name'),
+                "shortcut": target_content
+            }
+            result_list.append(result_json)
+
+        return result_list
+
+
+# 全局变量，用于存储搜索器实例
+global_searcher = None
+
+# 语义搜索配置路径
+SEMANTIC_SEARCH_DATA_PATH = '5_shortcuts_len_30_party_1_no_unreadable_feq_above_eq_25_2474.json'
+SEMANTIC_SEARCH_NAME_VEC_PKL = 'name_vecs_2474.pkl'
+SEMANTIC_SEARCH_DESC_VEC_PKL = 'desc_vecs_2474.pkl'
+SEMANTIC_SEARCH_MODEL_PATH = r'C:\\Users\\王凌云\Desktop\\codes\\RAGdata\bge-m3'
+
+def init_semantic_searcher():
+    """初始化语义搜索器"""
+    global global_searcher
+    try:
+        if os.path.exists(SEMANTIC_SEARCH_DATA_PATH) and os.path.exists(SEMANTIC_SEARCH_NAME_VEC_PKL) and os.path.exists(SEMANTIC_SEARCH_DESC_VEC_PKL):
+            global_searcher = LiteSearcher(
+                SEMANTIC_SEARCH_DATA_PATH, 
+                SEMANTIC_SEARCH_NAME_VEC_PKL, 
+                SEMANTIC_SEARCH_DESC_VEC_PKL, 
+                SEMANTIC_SEARCH_MODEL_PATH
+            )
+            logging.info("✅ 语义搜索器初始化成功")
+        else:
+            logging.warning("⚠️ 警告: 语义搜索数据文件不存在，语义搜索功能将不可用")
+            logging.warning(f"   数据文件: {os.path.exists(SEMANTIC_SEARCH_DATA_PATH)}")
+            logging.warning(f"   Name向量: {os.path.exists(SEMANTIC_SEARCH_NAME_VEC_PKL)}")
+            logging.warning(f"   Desc向量: {os.path.exists(SEMANTIC_SEARCH_DESC_VEC_PKL)}")
+    except Exception as e:
+        logging.error(f"❌ 语义搜索器初始化失败: {e}", exc_info=True)
+        global_searcher = None
+
+# 在应用启动时初始化语义搜索器
+init_semantic_searcher()
+
+
 @app.route('/find_similar_template', methods=['POST'])
 def find_similar_template():
     """
-    根据用户输入查找最相似的工作流模板。
+    根据用户输入查找最相似的工作流模板（基于语义搜索）。
+    如果语义搜索不可用，则回退到基于文件名的简单匹配。
     """
     try:
         data = request.json
-        user_input = data.get('input', '').lower()
+        user_input = data.get('input', '').strip()
         
         if not user_input:
             return jsonify({"template": None, "score": 0})
 
-        workflow_files = glob.glob('*.json')
+        # 尝试使用语义搜索
+        if global_searcher is not None:
+            logging.info(f"🔍 [语义搜索] 用户输入: {user_input}")
+            
+            try:
+                # 执行语义搜索，只取最匹配的一个结果
+                results = global_searcher.search(user_input, top_k=1, alpha=0.6)
+                
+                if results:
+                    top_result = results[0]
+                    highest_score = top_result['score']
+                    best_match = top_result['name']
+                    
+                    # 语义搜索的阈值（向量相似度通常在0-1之间）
+                    SEMANTIC_THRESHOLD = 0.45
+                    
+                    if highest_score > SEMANTIC_THRESHOLD:
+                        logging.info(f'✅ [语义搜索-匹配成功] 模板: "{best_match}" (得分: {highest_score:.4f})')
+                        return jsonify({
+                            "template": best_match,
+                            "score": highest_score
+                        })
+                    else:
+                        logging.info(f'❌ [语义搜索-匹配失败] 最高得分 {highest_score:.4f} 低于阈值 {SEMANTIC_THRESHOLD}')
+                        return jsonify({"template": None, "score": 0})
+                else:
+                    logging.warning("⚠️ [语义搜索] 未返回任何结果")
+                    return jsonify({"template": None, "score": 0})
+                    
+            except Exception as e:
+                logging.error(f"❌ [语义搜索] 执行失败: {e}", exc_info=True)
+                # 继续执行下面的回退方案
         
-        # 排除的文件列表
+        # 回退方案：基于文件名的简单匹配
+        logging.info(f"🔍 [回退方案-文件名匹配] 用户输入: {user_input}")
+        
+        workflow_files = glob.glob('*.json')
         excluded_files = ['blank_workflow.json', 'workflow_custom.json', 'workflow_default.json', 'last_recommended_tools.json']
         
         best_match = None
         highest_score = 0
+        user_input_lower = user_input.lower()
 
         for filename in workflow_files:
             if filename in excluded_files:
                 continue
             
             template_name = os.path.splitext(filename)[0].replace('_', ' ').replace('-', ' ').lower()
-            user_words = set(user_input.split())
+            user_words = set(user_input_lower.split())
             template_words = set(template_name.split())
             
             common_words = user_words.intersection(template_words)
             score = len(common_words)
             
-            if template_name in user_input or user_input in template_name:
+            if template_name in user_input_lower or user_input_lower in template_name:
                 score += 5
 
             if score > highest_score:
                 highest_score = score
                 best_match = filename
 
-        # 设定一个阈值，只有得分大于0才认为找到了匹配
         threshold = 1
         
         if highest_score > threshold:
-            print(f'🔍 [分支1-模板查找] 找到相似模板: "{best_match}" (得分: {highest_score})')
+            logging.info(f'✅ [文件名匹配-成功] 模板: "{best_match}" (得分: {highest_score})')
             result = {"template": best_match, "score": highest_score}
         else:
-            print(f'🔍 [分支1-模板查找] 未找到相似模板，将使用AI生成')
+            logging.info(f'❌ [文件名匹配-失败] 未找到匹配，将使用AI生成')
             result = {"template": None, "score": 0}
         
         return jsonify(result)
 
     except Exception as e:
-        logging.error(f"查找相似模板时出错: {e}", exc_info=True)
+        logging.error(f"❌ 查找相似模板时出错: {e}", exc_info=True)
         return jsonify({"error": str(e)}), 500
+
+
+# @app.route('/find_similar_template', methods=['POST'])
+# def find_similar_template():
+#     """
+#     根据用户输入查找最相似的工作流模板。
+#     """
+#     try:
+#         data = request.json
+#         user_input = data.get('input', '').lower()
+        
+#         if not user_input:
+#             return jsonify({"template": None, "score": 0})
+
+#         workflow_files = glob.glob('*.json')
+        
+#         # 排除的文件列表
+#         excluded_files = ['blank_workflow.json', 'workflow_custom.json', 'workflow_default.json', 'last_recommended_tools.json']
+        
+#         best_match = None
+#         highest_score = 0
+
+#         for filename in workflow_files:
+#             if filename in excluded_files:
+#                 continue
+            
+#             template_name = os.path.splitext(filename)[0].replace('_', ' ').replace('-', ' ').lower()
+#             user_words = set(user_input.split())
+#             template_words = set(template_name.split())
+            
+#             common_words = user_words.intersection(template_words)
+#             score = len(common_words)
+            
+#             if template_name in user_input or user_input in template_name:
+#                 score += 5
+
+#             if score > highest_score:
+#                 highest_score = score
+#                 best_match = filename
+
+#         # 设定一个阈值，只有得分大于0才认为找到了匹配
+#         threshold = 1
+        
+#         if highest_score > threshold:
+#             print(f'🔍 [分支1-模板查找] 找到相似模板: "{best_match}" (得分: {highest_score})')
+#             result = {"template": best_match, "score": highest_score}
+#         else:
+#             print(f'🔍 [分支1-模板查找] 未找到相似模板，将使用AI生成')
+#             result = {"template": None, "score": 0}
+        
+#         return jsonify(result)
+
+#     except Exception as e:
+#         logging.error(f"查找相似模板时出错: {e}", exc_info=True)
+#         return jsonify({"error": str(e)}), 500
+
 
 @app.route('/ai_analysis', methods=['POST'])
 def ai_analysis():
@@ -905,9 +1113,8 @@ def ai_analysis():
 ## 模式: Generate (生成工作流)
 -   目标: 根据用户的最终需求，利用"可用工具列表"从零开始设计一个完整、逻辑连贯的工作流方案。
 -   输出格式: **必须**返回一个单一的、完整的JSON对象，该对象包含一个`steps`数组。不要在JSON前后添加任何解释性文本或markdown标记。
-
+-   补充知识：
 ### 控制流语法规则（重要！）
-
 #### 1. 循环结构 (Loop)
 循环由三个步骤组成：循环开始 → 循环体 → 循环结束
 **重要**：循环结束节点必须有 `back` 参数指向循环开始节点的ID（例如 "node_7"），形成回路。
@@ -975,41 +1182,55 @@ def ai_analysis():
 {
   "steps": [
     {
+      "step_index": 0,
       "tool_id": "is.workflow.actions.gettext",
       "purpose": "获取初始文本",
       "parameters": {"WFTextActionText": "示例文本"}
     },
     {
+      "step_index": 1,
       "tool_id": "is.workflow.actions.repeat.each",
       "purpose": "开始循环",
       "control_flow": "loop_start",
+      "loop_start_id": "loop_1",
       "parameters": {"WFControlFlowMode": 0, "GroupingIdentifier": "LOOP-001"}
     },
     {
+      "step_index": 2,
       "tool_id": "is.workflow.actions.conditional",
       "purpose": "判断条件",
       "control_flow": "if_start",
       "parameters": {"WFControlFlowMode": 0, "WFCondition": 2, "GroupingIdentifier": "IF-001"}
     },
     {
+      "step_index": 3,
       "tool_id": "is.workflow.actions.showresult",
       "purpose": "True分支：显示结果"
     },
     {
+      "step_index": 4,
       "tool_id": "is.workflow.actions.conditional",
       "purpose": "条件结束",
       "control_flow": "if_end",
       "parameters": {"WFControlFlowMode": 2, "GroupingIdentifier": "IF-001"}
     },
     {
+      "step_index": 5,
       "tool_id": "is.workflow.actions.repeat.each",
       "purpose": "循环结束",
       "control_flow": "loop_end",
+      "back_to": "loop_1",
       "parameters": {"WFControlFlowMode": 2, "GroupingIdentifier": "LOOP-001"}
     }
   ]
 }
 ```
+
+**重要说明**：
+1. 每个步骤必须包含 `step_index` 字段，从0开始递增
+2. 循环开始节点必须包含 `loop_start_id` 字段（如 "loop_1"）
+3. 循环结束节点必须包含 `back_to` 字段，值为对应循环开始节点的 `loop_start_id`
+4. 所有 tool_id 必须从可用工具列表中选择，不能虚构
 
 ## 模式: Next Step Prediction (下一步预测)
 -   目标: 基于当前工作流的最后一个节点，从“可用工具列表”中推荐最可能使用的3个工具。
@@ -1144,7 +1365,7 @@ def ai_analysis():
             
             stage1_prompt = f"""
                             # 任务：工具初筛
-                            请根据用户需求，从以下工具列表中选择最相关的 **30个** 工具。这是初筛阶段，请尽可能覆盖完成任务可能需要的各类工具。
+                            请根据用户需求，从以下工具列表中选择最相关的30个工具。这是初筛阶段，请尽可能覆盖完成任务可能需要的各类工具。
 
                             ## 用户需求
                             "{user_input}"
@@ -1153,7 +1374,7 @@ def ai_analysis():
                             {tools_simple_str}
 
                             ## 输出要求
-                            只返回一个 JSON 数组，包含选中的 **30个** 工具 ID。例如：
+                            只返回一个 JSON 数组，包含选中的30个 工具 ID。例如：
                             ["is.workflow.actions.gettext", "is.workflow.actions.text.replace", "is.workflow.actions.showresult", ...]
 
                             不要添加任何解释文字，只返回 JSON 数组。
