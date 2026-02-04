@@ -1,9 +1,9 @@
 {
     "tool_names": [
         "is.workflow.actions.detect.images",
-        "is.workflow.actions.getlastphoto",
-        "is.workflow.actions.getlatestlivephotos",
-        "com.sindresorhus.Actions.GetUnsplashImageIntent",
-        "is.workflow.actions.getlatestbursts"
+        "is.workflow.actions.getlatestbursts",
+        "is.workflow.actions.getframesfromimage",
+        "is.workflow.actions.properties.images",
+        "is.workflow.actions.image.resize"
     ]
 }
