@@ -1009,8 +1009,8 @@ def ai_analysis():
                             user_input, selected_node_ids, workflow_data, stream=stream
                         )
                     elif mode_normalized in ['generate']:
-                        # 核心修复！generate 模式不再硬编码 stream=True，动态传递前端参数
-                        gen = ai_assistant.generate_workflow(
+                        # 核心改造：调用统一的三步生成法（内置模板检测）
+                        gen = ai_assistant.generate_workflow_three_steps(
                             user_input=user_input,
                             workflow_data=workflow_data,
                             stream=stream  
@@ -1021,7 +1021,6 @@ def ai_analysis():
                         return
 
                     buffer = ""
-                    # 增大 buffer 阈值，从 6 改为 128，避免返回大量碎片化数据，阈值太小会导致前端频繁解析不完整的 JSON 片段，出现不必要的警告
                     buffer_size_threshold = 128
 
                     for token in gen:
@@ -1047,16 +1046,37 @@ def ai_analysis():
             response_data = None
             if mode_normalized in ['tool-suggestion', 'toolsuggestion']:
                 response_data = ai_assistant.suggest_tools(user_input, stream=False)
+                # 字符串响应，直接返回
+                return jsonify({'response': response_data})
             elif mode_normalized == 'explain':
                 response_data = ai_assistant.explain_workflow(user_input, selected_node_ids, workflow_data, stream=False)
+                # 字符串响应，直接返回
+                return jsonify({'response': response_data})
             elif mode_normalized == 'generate':
-                # 非流式分支已正确传递 stream=False
-                response_data = ai_assistant.generate_workflow(user_input, workflow_data, stream=False)
-            # 增加未知模式的返回处理，避免返回 None
+                # 非流式分支：调用统一的三步生成法
+                # 返回的是字典对象，需要特殊处理
+                result = ai_assistant.generate_workflow_three_steps(
+                    user_input=user_input,
+                    workflow_data=workflow_data,
+                    stream=False
+                )
+                
+                # 如果返回的是字符串（错误信息），直接返回
+                if isinstance(result, str):
+                    return jsonify({'response': result, 'success': False})
+                
+                # 如果返回的是字典，将其作为顶层字段返回（而不是嵌套在 response 中）
+                # 这样前端可以直接访问 filled_steps, plan, selected_tools 等字段
+                return jsonify({
+                    'success': True,
+                    'message': '工作流生成成功',
+                    'filled_steps': result.get('filled_steps', []),
+                    'plan': result.get('plan', {}),
+                    'selected_tools': result.get('selected_tools', []),
+                    'reference_template': result.get('reference_template', '无')
+                })
             else:
                 return jsonify({'error': f'未知模式: {mode}'}), 400
-            
-            return jsonify({'response': response_data})
 
     except Exception as e:
         logging.error(f"AI分析端点发生严重错误: {str(e)}", exc_info=True)

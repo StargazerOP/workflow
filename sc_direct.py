@@ -1,4 +1,3 @@
-#!/user/bin/env python3
 # -*- coding: utf-8 -*-
 # 0) imports & config
 import json
@@ -11,12 +10,11 @@ if DEVELOP_MODE:
 
 # OpenAI-compatible endpoint (你说的代理)
 BASE_URL = "https://api.qingyuntop.top/v1"
-MODEL = "gpt-4o-mini"  # 你后面自己改
+MODEL = "gpt-5.2"  # 你后面自己改
 API_KEY = "sk-Kuihh2KYcNeeuKpLcJLapy9MUq2GGe5vbJOaCVuC0aU3vtHa"  # 这里别放真key：你本地替换
 
 # 数据集路径
-
-ACTION_127_PATH = r"actions/action_126.json"
+ACTION_127_PATH = r"actions/action_127.json"
 REGULAR_FORMAT_PATH = r"actions/regular_format.json"
 SHORTCUT_LIBRARY_PATH = r"5_shortcuts_len_30_party_1_no_unreadable_feq_above_eq_25_2474.json"  # 可选
 
@@ -117,7 +115,7 @@ def step1_prompt(user_query: str, tool_catalog: List[Dict[str, Any]], k: int = 3
     tools_brief = [{"tool_name": t["tool_name"], "doc": t["doc"]} for t in tool_catalog]
     return f"""
 # 任务：工具初筛
-请根据用户需求，从以下工具列表中选择最相关的30个工具。这是初筛阶段，请尽可能覆盖完成任务可能需要的各类工具。
+请根据用户需求，从以下工具列表中选择最相关的{k}个工具。这是初筛阶段，请尽可能覆盖完成任务可能需要的各类工具。
 
 ## 用户需求
 "{user_query}"
@@ -127,7 +125,6 @@ def step1_prompt(user_query: str, tool_catalog: List[Dict[str, Any]], k: int = 3
 ## 输出要求
 只返回一个list，包含选中的{k}个工具ID。例如：
 ["is.workflow.actions.gettext", "is.workflow.actions.text.replace", "is.workflow.actions.showresult", ...]
-
 不要添加任何解释文字，只返回 JSON 数组。
 """.strip()
 
@@ -154,100 +151,114 @@ print(s1)
 # %% 3) Step 2: plan order (a minimal intermediate representation)
 system_prompt_2 = """
 ## 模式: Generate (生成工作流)
--   目标: 根据用户的最终需求，利用"可用工具列表"从零开始设计一个完整、逻辑连贯的工作流方案。
--   输出格式: **必须**返回一个单一的、完整的JSON对象，该对象包含一个`steps`数组。不要在JSON前后添加任何解释性文本或markdown标记。
--   补充知识：
-### 控制流语法规则（重要！）
-#### 1. 循环结构 (Loop)
-循环由三个步骤组成：循环开始 → 循环体 → 循环结束
-**重要**：循环结束节点必须有 `back` 参数指向循环开始节点的ID（例如 "node_7"），形成回路。
-```json
-{
-  "tool_id": "is.workflow.actions.repeat.each",
-  "purpose": "遍历列表中的每个项目",
-  "control_flow": "loop_start",
-  "node_id": "node_7"
-}
-// ... 循环体中的步骤 ...
-{
-  "tool_id": "is.workflow.actions.repeat.each",
-  "purpose": "循环结束",
-  "control_flow": "loop_end",
-  "back": "node_7"
-}
-```
+- 目标: 根据用户的最终需求，利用"可用工具列表"从零开始设计一个完整、逻辑连贯的工作流方案。
+- 输出格式: 必须返回一个单一的、完整的JSON对象，该对象包含一个 steps 数组。不要在JSON前后添加任何解释性文本或markdown标记。
+- 重要: 所有 tool_id 必须从"可用工具列表"中选择，不能虚构。
 
-#### 2. 条件判断结构 (If-Else)
-条件判断由三个或四个步骤组成：If开始 → True分支 → (可选)Else → If结束
-```json
+### 控制流语法规则（规划阶段 IR，用于后续 Step3 填参）
+你需要用 control_flow 字段显式标注控制流结构，并用同一个ID把入口/分支/结束配对起来。
+
+#### 1) 循环结构 Loop（repeat.each / repeat.count）
+循环由两类节点组成：循环入口 →（循环体若干普通步骤）→ 循环结束
+- 循环入口：control_flow="loop_start"，必须提供 loop_id
+- 循环结束：control_flow="loop_end"，必须提供 loop_id_ref，值等于入口的 loop_id
+
+示例：
 {
+  "step_index": 0,
+  "tool_id": "is.workflow.actions.repeat.each",
+  "purpose": "开始循环：遍历列表",
+  "control_flow": "loop_start",
+  "loop_id": "loop_1"
+}
+// ... 循环体中的步骤（不需要 control_flow）...
+{
+  "step_index": 5,
+  "tool_id": "is.workflow.actions.repeat.each",
+  "purpose": "结束循环",
+  "control_flow": "loop_end",
+  "loop_id_ref": "loop_1"
+}
+
+#### 2) 条件判断 If-Else（conditional）
+条件判断由三个节点组成：If开始 →（True分支若干普通步骤）→（可选Else节点+False分支若干普通步骤）→ If结束
+- If开始：control_flow="if_start"，必须提供 group_id
+- Else节点：control_flow="else"，必须提供 group_id_ref，值等于 if_start 的 group_id
+- If结束：control_flow="if_end"，必须提供 group_id_ref，值等于 if_start 的 group_id
+
+示例：
+{
+  "step_index": 0,
   "tool_id": "is.workflow.actions.conditional",
-  "purpose": "判断条件",
-  "control_flow": "if_start"
+  "purpose": "If开始：判断条件",
+  "control_flow": "if_start",
+  "group_id": "if_1"
 }
 // ... True分支的步骤 ...
 {
+  "step_index": 3,
   "tool_id": "is.workflow.actions.conditional",
-  "purpose": "Else分支",
-  "control_flow": "else"
+  "purpose": "Otherwise(Else)分支开始",
+  "control_flow": "else",
+  "group_id_ref": "if_1"
 }
 // ... False分支的步骤 ...
 {
+  "step_index": 6,
   "tool_id": "is.workflow.actions.conditional",
-  "purpose": "条件判断结束",
-  "control_flow": "if_end"
+  "purpose": "If结束",
+  "control_flow": "if_end",
+  "group_id_ref": "if_1"
 }
-```
 
-### 完整示例
-```json
+#### 3) 菜单分支 Choose from Menu（choosefrommenu）
+菜单由三类节点组成：菜单入口 →（多个菜单项分支）→ 菜单结束
+- 菜单入口：control_flow="menu_start"，必须提供 group_id，并提供 menu_items（字符串数组，列出菜单项标题）
+- 菜单项节点：control_flow="menu_item"，必须提供 group_id_ref（对应 menu_start 的 group_id），并提供 menu_item_title（该分支对应的菜单项标题，必须是 menu_items 里的某一个）
+- 菜单结束：control_flow="menu_end"，必须提供 group_id_ref（对应 menu_start 的 group_id）
+
+示例：
 {
-  "steps": [
-    {
-      "step_index": 0,
-      "tool_id": "is.workflow.actions.gettext",
-      "purpose": "获取初始文本"
-    },
-    {
-      "step_index": 1,
-      "tool_id": "is.workflow.actions.repeat.each",
-      "purpose": "开始循环",
-      "control_flow": "loop_start",
-      "loop_start_id": "loop_1"
-    },
-    {
-      "step_index": 2,
-      "tool_id": "is.workflow.actions.conditional",
-      "purpose": "判断条件",
-      "control_flow": "if_start"
-    },
-    {
-      "step_index": 3,
-      "tool_id": "is.workflow.actions.showresult",
-      "purpose": "True分支：显示结果"
-    },
-    {
-      "step_index": 4,
-      "tool_id": "is.workflow.actions.conditional",
-      "purpose": "条件结束",
-      "control_flow": "if_end"
-    },
-    {
-      "step_index": 5,
-      "tool_id": "is.workflow.actions.repeat.each",
-      "purpose": "循环结束",
-      "control_flow": "loop_end",
-      "back_to": "loop_1"
-    }
-  ]
+  "step_index": 0,
+  "tool_id": "is.workflow.actions.choosefrommenu",
+  "purpose": "菜单入口：让用户选择操作",
+  "control_flow": "menu_start",
+  "group_id": "menu_1",
+  "menu_items": ["A方案", "B方案"]
 }
-```
+// ... A方案分支 ...
+{
+  "step_index": 1,
+  "tool_id": "is.workflow.actions.choosefrommenu",
+  "purpose": "菜单项：A方案分支",
+  "control_flow": "menu_item",
+  "group_id_ref": "menu_1",
+  "menu_item_title": "A方案"
+}
+// ... A方案内部步骤（普通步骤）...
+// ... B方案分支 ...
+{
+  "step_index": 4,
+  "tool_id": "is.workflow.actions.choosefrommenu",
+  "purpose": "菜单项：B方案分支",
+  "control_flow": "menu_item",
+  "group_id_ref": "menu_1",
+  "menu_item_title": "B方案"
+}
+// ... B方案内部步骤（普通步骤）...
+{
+  "step_index": 9,
+  "tool_id": "is.workflow.actions.choosefrommenu",
+  "purpose": "菜单结束",
+  "control_flow": "menu_end",
+  "group_id_ref": "menu_1"
+}
 
-**重要说明**：
-1. 每个步骤必须包含 `step_index` 字段，从0开始递增
-2. 循环开始节点必须包含 `loop_start_id` 字段（如 "loop_1"）
-3. 循环结束节点必须包含 `back_to` 字段，值为对应循环开始节点的 `loop_start_id`
-4. 所有 tool_id 必须从可用工具列表中选择，不能虚构
+### 统一要求
+1) 每个步骤必须包含 step_index 字段，从0开始递增
+2) 对于 loop_start/loop_end、if_start/else/if_end、menu_start/menu_item/menu_end，必须按上述规则提供配对ID字段
+3) 普通步骤不需要 control_flow 字段
+4) steps 总步数建议不超过 30（简单任务 1-5，中等 6-15，复杂 15-30）
 """
 
 def step2_prompt(user_query: str, selected_tools: List[str], action_127: Dict[str, Any], max_steps: int = 30) -> str:
@@ -275,16 +286,33 @@ def step2_prompt(user_query: str, selected_tools: List[str], action_127: Dict[st
 - 避免过度复杂化，每个节点应有明确的功能，如果需要你也可以加上一些判断循环分支等控制结构
 
 ---
-请根据我的需求，并严格从"精选工具列表"中选择工具，按照系统指令中定义的"Generate"模式的输出格式，为我设计一个完整、简洁的工作流。如果当前工作流不为空，请考虑在现有基础上进行扩展或修改。
+请根据我的需求，并严格从"精选工具列表"中选择工具，按照系统指令中定义的"Generate"模式的输出格式，为我设计一个完整、简洁的工作流。
 """.strip()
+
+
+def extract_first_json_object(text: str) -> Any:
+    text = text.strip()
+    start = text.find("{")
+    if start == -1:
+        raise ValueError("No '{' found.")
+    for end in range(start + 1, len(text)):
+        if text[end] == "}":
+            chunk = text[start:end+1]
+            try:
+                return json.loads(chunk)
+            except json.JSONDecodeError:
+                pass
+    raise ValueError("Failed to parse JSON object from output.")
 
 
 def run_step2(user_query: str, selected_tools: List[str]) -> Dict[str, Any]:
     out = run_llm(system_prompt + "\n" + system_prompt_2, step2_prompt(user_query, selected_tools, action_127), temperature=0.2)
-    m = re.search(r"\{.*\}", out, flags=re.S)
-    if not m:
-        raise ValueError("Step2输出里没找到JSON")
-    return json.loads(m.group(0))
+    # m = re.search(r"\{.*\}", out, flags=re.S)
+    # if not m:
+    #     raise ValueError("Step2输出里没找到JSON")
+    # return json.loads(m.group(0))
+    return extract_first_json_object(out)
+
 
 # 示例
 s2 = run_step2(user_query, s1["selected_tool_ids"])
@@ -358,7 +386,6 @@ def pick_regular_formats_for_tool(param_rules: Dict[str, Any],
     return {k: regular_format[k] for k in sorted(keep)}
 
 
-
 # summarize rules unchanged
 def summarize_param_rules(tool_name: str, action_127: Dict[str, Any]) -> Dict[str, Any]:
     """
@@ -380,21 +407,68 @@ def summarize_param_rules(tool_name: str, action_127: Dict[str, Any]) -> Dict[st
     return out
 
 
-# step3_prompt: inject filtered regular_format + mention UUID/GroupUUID
-def step3_prompt(user_query: str,
-                 tool_name: str,
-                 plan_context: Dict[str, Any],
-                 action_127: Dict[str, Any],
-                 regular_format: Dict[str, Any],
-                 available_outputs: List[Dict[str, str]]) -> str:
+# step3_prompt: inject filtered regular_format + mention UUID/GroupingIdentifier
+def step3_prompt(
+    user_query: str,
+    tool_name: str,
+    plan_context: Dict[str, Any],
+    action_127: Dict[str, Any],
+    regular_format: Dict[str, Any],
+    available_outputs: List[Dict[str, str]],
+) -> str:
     """
-    available_outputs: [{"OutputName","OutputUUID","GroupUUID","Type"}...]
+    available_outputs: [{"OutputName","OutputUUID","Type"}...]
+    说明：
+    - OutputName 用于在引用模板里给 LLM 选择“引用哪个上游输出”
+    - OutputUUID 是“产出该输出的动作UUID”（也就是该动作 WFWorkflowActionParameters["UUID"]），必须原样复制，不允许生成
     """
     spec = action_127[tool_name]
     param_rules = summarize_param_rules(tool_name, action_127)
-
-    # ✅ 只给当前工具可能会用到的 format 模板
     rf_small = pick_regular_formats_for_tool(param_rules, regular_format)
+
+    grouping_identifier = plan_context.get("grouping_identifier")
+    wf_control_flow_mode = plan_context.get("wf_control_flow_mode")
+    action_uuid = plan_context.get("action_uuid")
+
+    ir_fields_notice = """
+注意：plan_context 中可能包含 control_flow、group_id/loop_id/menu_items 等“规划阶段IR字段”。
+这些字段只用于帮助你理解结构，禁止原样写入 WFWorkflowActionParameters。
+你只能输出 Shortcuts 真实需要的参数键（以 action_127 的 paras 为准）。
+""".strip()
+
+    control_rules = f"""
+控制流强约束（非常重要）：
+- 如果该工具的参数规则中包含 "GroupingIdentifier"，且 plan_context.grouping_identifier 非空：
+  你必须设置 WFWorkflowActionParameters["GroupingIdentifier"] = "{grouping_identifier}"，不要自己生成新的ID。
+- 如果该工具的参数规则中包含 "WFControlFlowMode"，且 plan_context.wf_control_flow_mode 非空：
+  你必须设置 WFWorkflowActionParameters["WFControlFlowMode"] = {wf_control_flow_mode}。
+
+提示：WFControlFlowMode 常见含义（仅供避免填反）：
+- conditional: 0=If开始, 1=Otherwise(Else), 2=If结束
+- choosefrommenu: 0=菜单入口, 1=菜单项分支, 2=菜单结束
+- repeat.each / repeat.count: 0=循环入口, 2=循环结束
+""".strip()
+
+    uuid_rules = f"""
+UUID/引用硬约束（非常重要）：
+- 该动作的 UUID 已经给定为：{action_uuid}
+- 你必须在 WFWorkflowActionParameters 内写入：WFWorkflowActionParameters["UUID"] = "{action_uuid}"
+- 你【禁止】在任何地方“生成/编造/改写”UUID（包括 OutputUUID 等）。
+- 当你需要引用上游输出时：
+  1) 只能从 available_outputs 中选择一个 OutputName
+  2) 并把该条目对应的 OutputUUID【原样复制】到引用结构里
+  3) 不允许使用当前动作的 UUID 去替代引用，不允许 new uuid，不允许留空
+- 如果 available_outputs 里没有你需要的输出，请改用用户常量输入/文本输入等方式，不要乱引用。
+""".strip()
+
+    output_shape_rules = f"""
+输出格式强约束（非常重要）：
+你必须且只能输出一个 JSON 对象，字段必须是：
+- "WFWorkflowActionIdentifier": "{tool_name}"
+- "WFWorkflowActionParameters": {{ ... , "UUID": "{action_uuid}" }}
+
+注意：UUID 必须放在 WFWorkflowActionParameters 里面，不允许放在顶层。
+""".strip()
 
     return f"""
 用户需求：{user_query}
@@ -403,10 +477,10 @@ def step3_prompt(user_query: str,
 工具含义：{spec.get("doc","")}
 默认输出名：{spec.get("default_output_name","")}
 
-已规划上下文（可参考输出名/依赖）：
+已规划上下文（用于理解结构与依赖）：
 {json.dumps(plan_context, ensure_ascii=False)}
 
-可引用的上游输出（引用时用它们的 OutputName；OutputUUID/GroupUUID 用于结构化引用）：
+可引用的上游输出（引用时请从这里挑选，并原样复制 OutputUUID）：
 {json.dumps(available_outputs, ensure_ascii=False)}
 
 参数规则（allowed_types + required/optional + desc）：
@@ -415,64 +489,337 @@ def step3_prompt(user_query: str,
 常用数据类型模板（只保留本工具会用到的类型，详见 regular_format.json）：
 {json.dumps(rf_small, ensure_ascii=False)}
 
-请只输出一个 JSON 对象，字段：
-- "tool_name": "{tool_name}"
-- "params": {{ ... }}
+{ir_fields_notice}
+
+{control_rules}
+
+{uuid_rules}
+
+{output_shape_rules}
 
 要求：
 1) 必填参数不能缺失
-2) 引用上游输出时，优先用 cite_output_as_str / cite_var_as_str 等合适类型
-3) 只输出JSON
+2) 引用上游输出时，必须使用 allowed_types 中合适的引用类型（如 cite_output_as_str / cite_var_as_str / cite_output 等），并且 OutputUUID 必须从 available_outputs 原样复制
+3) 只输出 JSON（不要解释、不要多余文本）
 """.strip()
 
 
-# %% 3) run_step3: add UUID + GroupUUID generation per produced output
+# %% 3) run_step3: ensure each action has top-level "UUID"; OutputUUID must copy producer action UUID from available_outputs
+from tqdm import tqdm
 def run_step3(user_query: str, plan: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
-    逐步填参。
-    - 这里每一步都会生成一个 OutputUUID + GroupUUID（先自生成，后续你可用matcher替换成真实UUID）
-    - available_outputs 里带上这些字段，便于 LLM 引用时写完整结构
-    """
-    filled = []
-    available_outputs = []
+    Step 3: 逐步为 Step2 的“规划 steps”填充 Shortcuts 参数（WFWorkflowActionParameters）。
 
-    for node in plan.get("steps", []):
-        tool_name = node["tool_id"]
+    关键点：
+    1) GroupingIdentifier（控制流绑定）
+       - 只在控制流入口节点生成一次（if_start / loop_start / menu_start）
+       - 分支节点与结束节点（else / menu_item / *_end）必须复用同一个 GroupingIdentifier
+       - 优先用 Step2 规划里的 *_id / *_id_ref 精准配对；缺失则栈顶兜底
+
+    2) available_outputs（数据流引用）
+       - 只存输出引用相关：OutputName / OutputUUID / Type
+       - OutputUUID 必须等于“产出该输出的动作 WFWorkflowActionParameters['UUID']”
+       - 不混入 GroupingIdentifier
+
+    3) 每个动作都必须在 WFWorkflowActionParameters 内包含 "UUID"
+       - 该 UUID 由本函数生成并强制写入（不信任 LLM 自己编 UUID）
+       - 引用上游输出时的 OutputUUID 由 LLM 从 available_outputs 复制，本函数不做“瞎修正”
+    """
+    filled: List[Dict[str, Any]] = []
+    available_outputs: List[Dict[str, str]] = []
+
+    steps: List[Dict[str, Any]] = plan.get("steps", [])
+
+    id_map: Dict[str, str] = {}
+    control_stack: List[Dict[str, str]] = []
+
+    START_TAGS = {"if_start", "loop_start", "menu_start"}
+    END_TAGS = {"if_end", "loop_end", "menu_end"}
+
+    CONTROL_ACTIONS = {
+        "is.workflow.actions.conditional": {"if_start": 0, "else": 1, "if_end": 2},
+        "is.workflow.actions.repeat.each": {"loop_start": 0, "loop_end": 2},
+        "is.workflow.actions.repeat.count": {"loop_start": 0, "loop_end": 2},
+        "is.workflow.actions.choosefrommenu": {"menu_start": 0, "menu_item": 1, "menu_end": 2},
+    }
+
+    def _control_kind(cf: Optional[str]) -> Optional[str]:
+        if not cf:
+            return None
+        if cf.startswith("if_") or cf == "else":
+            return "if"
+        if cf.startswith("loop_"):
+            return "loop"
+        if cf.startswith("menu_"):
+            return "menu"
+        return None
+
+    def _ir_id_from_node(node: Dict[str, Any], kind: str) -> Optional[str]:
+        if kind in ("if", "menu"):
+            return node.get("group_id") or node.get("group_id_ref")
+        if kind == "loop":
+            return node.get("loop_id") or node.get("loop_id_ref")
+        return None
+
+    def _wf_mode(tool_id: str, cf: Optional[str]) -> Optional[int]:
+        if not cf:
+            return None
+        mode_map = CONTROL_ACTIONS.get(tool_id)
+        if not mode_map:
+            return None
+        return mode_map.get(cf)
+
+    def _resolve_grouping_identifier(node: Dict[str, Any]) -> Optional[str]:
+        cf = node.get("control_flow")
+        kind = _control_kind(cf)
+        if not kind:
+            return None
+
+        ir_id = _ir_id_from_node(node, kind)
+
+        if cf in START_TAGS:
+            if not ir_id:
+                ir_id = f"{kind}_{node.get('step_index', len(filled))}"
+            grouping_id = id_map.get(ir_id)
+            if not grouping_id:
+                grouping_id = new_uuid()
+                id_map[ir_id] = grouping_id
+
+            control_stack.append({
+                "kind": kind,
+                "ir_id": ir_id,
+                "grouping_id": grouping_id,
+                "tool_id": node.get("tool_id", ""),
+            })
+            return grouping_id
+
+        if ir_id and ir_id in id_map:
+            return id_map[ir_id]
+
+        for entry in reversed(control_stack):
+            if entry["kind"] == kind:
+                return entry["grouping_id"]
+        return None
+
+    def _maybe_pop_control_stack(node: Dict[str, Any]) -> None:
+        cf = node.get("control_flow")
+        if cf not in END_TAGS:
+            return
+
+        kind = _control_kind(cf)
+        if not kind or not control_stack:
+            return
+
+        ir_id = _ir_id_from_node(node, kind)
+
+        if ir_id:
+            for i in range(len(control_stack) - 1, -1, -1):
+                if control_stack[i]["ir_id"] == ir_id:
+                    control_stack.pop(i)
+                    return
+
+        for i in range(len(control_stack) - 1, -1, -1):
+            if control_stack[i]["kind"] == kind:
+                control_stack.pop(i)
+                return
+
+    def _should_add_output(node: Dict[str, Any]) -> bool:
+        tool_id = node.get("tool_id")
+        cf = node.get("control_flow")
+
+        if tool_id == "is.workflow.actions.conditional":
+            return cf == "if_end"
+        if tool_id in ("is.workflow.actions.repeat.each", "is.workflow.actions.repeat.count"):
+            return cf == "loop_end"
+        if tool_id == "is.workflow.actions.choosefrommenu":
+            return cf == "menu_end"
+
+        default_out = action_127.get(tool_id, {}).get("default_output_name")
+        return bool(default_out)
+
+    for node in steps:
+        tool_id = node.get("tool_id")
+        if not tool_id:
+            raise ValueError(f"Step3计划节点缺少 tool_id: {node}")
+
+        cf = node.get("control_flow")
+
+        grouping_identifier = _resolve_grouping_identifier(node)
+        wf_control_flow_mode = _wf_mode(tool_id, cf)
+
+        # ✅ 当前动作 UUID（只在这里生成一次）
+        action_uuid = new_uuid()
+
         plan_context = {
             "current_step": node,
-            "full_plan": plan.get("steps", []),
+            "full_plan": steps,
+            "grouping_identifier": grouping_identifier,
+            "wf_control_flow_mode": wf_control_flow_mode,
+
+            # ✅ 传给 prompt：要求 LLM 写进 Parameters（但我们仍强制注入）
+            "action_uuid": action_uuid,
+
+            "ir_id_map": id_map,
+            "control_flow_stack": control_stack,
         }
 
         out = run_llm(
             system_prompt,
-            step3_prompt(user_query, tool_name, plan_context, action_127, regular_format, available_outputs),
+            step3_prompt(
+                user_query,
+                tool_id,
+                plan_context,
+                action_127,
+                regular_format,
+                available_outputs,
+            ),
             temperature=0.1
         )
 
-        m = re.search(r"\{.*\}", out, flags=re.S)
-        if not m:
-            raise ValueError(f"Step3输出里没找到JSON: {tool_name}")
-        obj = json.loads(m.group(0))
+        obj = extract_first_json_object(out)
+
+        # ✅ 不信任 LLM：强制正确的 Identifier + Parameters 容器
+        obj["WFWorkflowActionIdentifier"] = tool_id
+        obj.setdefault("WFWorkflowActionParameters", {})
+
+        # ✅ 关键：UUID 必须包在 WFWorkflowActionParameters 里
+        obj["WFWorkflowActionParameters"]["UUID"] = action_uuid
+
+        # ✅ 控制流参数：能确定就强制写（避免 LLM 漏/乱）
+        allowed_keys = set(action_127.get(tool_id, {}).get("paras", {}).keys())
+
+        if grouping_identifier is not None and "GroupingIdentifier" in allowed_keys:
+            obj["WFWorkflowActionParameters"]["GroupingIdentifier"] = grouping_identifier
+
+        if wf_control_flow_mode is not None and "WFControlFlowMode" in allowed_keys:
+            obj["WFWorkflowActionParameters"]["WFControlFlowMode"] = wf_control_flow_mode
+
         filled.append(obj)
 
-        produced_name = action_127.get(tool_name, {}).get("default_output_name") or f"Step{node['step_index']}Output"
+        _maybe_pop_control_stack(node)
 
-        # ✅ 生成 UUID / GroupUUID
-        out_uuid = new_uuid()
-        group_uuid = new_uuid()
-
-        available_outputs.append({
-            "OutputName": produced_name,
-            "OutputUUID": out_uuid,
-            "GroupUUID": group_uuid,
-            "Type": "ActionOutput"
-        })
+        # ✅ 登记默认输出：OutputUUID = 产出者动作 UUID（也就是 Parameters["UUID"]）
+        if _should_add_output(node):
+            produced_name = (
+                action_127.get(tool_id, {}).get("default_output_name")
+                or f"Step{node.get('step_index', len(filled)-1)}Output"
+            )
+            available_outputs.append({
+                "OutputName": produced_name,
+                "OutputUUID": action_uuid,  # ✅ 不再 new_uuid()
+                "Type": "ActionOutput",
+            })
 
     return filled
 
 # 4) example
 # user_query = "离开家100米提醒我带钥匙"
 # s1 = run_step1(user_query, k=12)
-# s2 = run_step2(user_query, s1["selected_tools"])
+# s2 = run_step2(user_query, s1["selected_tool_ids"])
 filled = run_step3(user_query, s2)
 print(json.dumps(filled, ensure_ascii=False, indent=2))
+# %%
+STEP4_KEYS = [
+    "WFWorkflowInputContentItemClasses",
+    "WFWorkflowNoInputBehavior",
+    "WFWorkflowTypes",
+    "WFWorkflowOutputContentItemClasses",
+    "WFWorkflowHasOutputFallback",
+    "WFWorkflowHasShortcutInputVariables",
+]
+
+def step4_prompt(user_query: str, filled_actions: List[Dict[str, Any]]) -> str:
+    """
+    让 LLM 只补齐 workflow-level 的少量元字段。
+    注意：不要让它改 actions；actions 我们直接用 filled 写入。
+    """
+    return """
+你是Apple Shortcuts（快捷指令）工作流元数据标注助手。
+请根据“用户需求”和“动作列表（WFWorkflowActions）”，为该快捷指令补齐 workflow-level 元字段。
+
+用户需求：
+""" + user_query + """
+
+动作列表（WFWorkflowActions）：
+""" + json.dumps(filled_actions, ensure_ascii=False) + """
+
+你需要输出且只输出一个 JSON 对象，必须包含以下6个key（不要多也不要少）：
+1) WFWorkflowInputContentItemClasses: list[str]
+2) WFWorkflowNoInputBehavior: object（可为空对象{{}}，或为指定结构）
+3) WFWorkflowTypes: list[str]
+4) WFWorkflowOutputContentItemClasses: list[str]（无输出一般为空list）
+5) WFWorkflowHasOutputFallback: boolean（true/false）
+6) WFWorkflowHasShortcutInputVariables: boolean（true/false）
+
+以下是各项介绍：
+"WFWorkflowInputContentItemClasses": [
+    "输入内容项类型，以list形式填充，多选，可选内容类型包括：WFAppContentItem、WFAppStoreAppContentItem、WFArticleContentItem、WFContactContentItem、WFDateContentItem、WFEmailAddressContentItem、WFFolderContentItem、WFGenericFileContentItem、WFImageContentItem、WFiTunesProductContentItem、WFLocationContentItem、WFDCMapsLinkContentItem、WFAVAssetContentItem、WFPDFContentItem、WFPhoneNumberContentItem、WFRichTextContentItem、WFSafariWebPageContentItem、WFStringContentItem、WFURLContentItem。设定允许哪些类型的数据作为输入。"
+],
+"WFWorkflowNoInputBehavior": "无输入时的行为配置。可选：1. {\"Name\": \"WFWorkflowNoInputBehaviorGetClipboard\", \"Parameters\": {}}（无输入时从剪贴板获取）；2. {\"Name\": \"WFWorkflowNoInputBehaviorShowError\", \"Parameters\": {\"Error\": \"<提示词>\"}}（无输入时报错并显示提示）；3. {\"Name\": \"WFWorkflowNoInputBehaviorAskForInput\", \"Parameters\": {\"ItemClass\": 从后面单选 \"WFGenericFileContentItem\" | \"WFStringContentItem\" | \"WFPhotoMediaContentItem\" | \"WFContactContentItem\" | \"WFEmailAddressContentItem\" | \"WFMPMediaContentItem\" | \"WFPhoneNumberContentItem\" | \"WFDateContentItem\"}}（无输入时主动请求输入，ItemClass为允许的项）；4. 为空对象{}或省略，代表无输入时直接继续。",
+"WFWorkflowTypes": [
+    "动作可运行的场景类型list。可选值包括：Watch（手表）、MenuBar（允许加入菜单栏）、ActionExtension（mac：动作扩展）、QuickActions（mac：快速操作）、ReceivesOnScreenContent（mac：接收屏幕内容）。决定快捷指令在哪些环境下可触发。"
+],
+"WFWorkflowOutputContentItemClasses": [
+    "输出内容项类型，以list形式填充，只有有输出才写，一般为空，多选，可选内容类型包括：WFAppContentItem、WFAppStoreAppContentItem、WFArticleContentItem、WFContactContentItem、WFDateContentItem、WFEmailAddressContentItem、WFFolderContentItem、WFGenericFileContentItem、WFImageContentItem、WFiTunesProductContentItem、WFLocationContentItem、WFDCMapsLinkContentItem、WFAVAssetContentItem、WFPDFContentItem、WFPhoneNumberContentItem、WFRichTextContentItem、WFSafariWebPageContentItem、WFStringContentItem、WFURLContentItem。设定允许哪些类型的数据作为输入。"
+],
+"WFWorkflowHasOutputFallback": "如果无处可输出有兜底吗，一般为false，必须是布尔值，而非字符串，true或者false",
+"WFWorkflowHasShortcutInputVariables": "是否在动作里使用了“快捷指令输入”（Shortcut Input）这类变量，必须是布尔值，而非字符串，true或者false"
+
+约束与提示：
+- 你只能输出 JSON，不要解释。
+- 不要修改动作列表；只标注 workflow-level 这6个key。
+- 如果该快捷指令不需要输入（动作自己从剪贴板取），则：
+  - WFWorkflowInputContentItemClasses 通常可为空list []
+  - WFWorkflowNoInputBehavior 可设为 {{"Name":"WFWorkflowNoInputBehaviorGetClipboard","Parameters":{{}}}} 或者 {{}}（二选一）
+- 如果动作里没有引用“Shortcut Input/快捷指令输入”变量，则 WFWorkflowHasShortcutInputVariables=false
+""".strip()
+
+
+DEFAULT_WORKFLOW_META = {
+    "WFWorkflowMinimumClientVersionString": "900",
+    "WFWorkflowMinimumClientVersion": 900,
+    "WFWorkflowIcon": {
+        "WFWorkflowIconStartColor": 3679049983,
+        "WFWorkflowIconGlyphNumber": 61440
+    },
+    "WFWorkflowClientVersion": "2510.0.2.1.3",
+    "WFWorkflowImportQuestions": [],
+    "WFQuickActionSurfaces": [],
+}
+
+def run_step4(user_query: str, filled_actions: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    - 让 LLM 返回那6个 workflow-level key
+    - 合并默认字段
+    - 写入 WFWorkflowActions
+    """
+    out = run_llm(system_prompt, step4_prompt(user_query, filled_actions), temperature=0.1)
+
+    # 建议你按我之前说的换成 extract_first_json_object；这里先沿用你的正则也能跑
+    m = re.search(r"\{.*\}", out, flags=re.S)
+    if not m:
+        raise ValueError(f"Step4输出里没找到JSON。\n原始输出:\n{out}")
+    meta = json.loads(m.group(0))
+
+    # 校验一下 key 是否齐全（很重要，避免 LLM 多/少字段）
+    missing = [k for k in STEP4_KEYS if k not in meta]
+    extra = [k for k in meta.keys() if k not in STEP4_KEYS]
+    if missing:
+        raise ValueError(f"Step4缺少字段: {missing}\n返回:\n{meta}")
+    if extra:
+        raise ValueError(f"Step4多余字段: {extra}\n返回:\n{meta}")
+
+    shortcut = {}
+    shortcut.update(DEFAULT_WORKFLOW_META)
+    shortcut.update(meta)
+    shortcut["WFWorkflowActions"] = filled_actions
+    return shortcut
+
+shortcut_obj = run_step4(user_query, filled)
+# %%
+# 保存！
+def save_shortcut_json(shortcut_obj: Dict[str, Any], out_path: str):
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(shortcut_obj, f, ensure_ascii=False, indent=2)
+    print(f"[ok] saved shortcut json: {out_path}")
+save_shortcut_json(shortcut_obj, "my_code/data/my_shortcut.json")

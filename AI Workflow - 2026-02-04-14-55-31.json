@@ -1,0 +1,12 @@
+{
+    "metadata": {
+        "name": "AI Generated Workflow"
+    },
+    "nodes": {
+        "node_1": {
+            "name": "开始",
+            "type": "start"
+        }
+    },
+    "variables": {}
+}

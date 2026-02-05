@@ -8,17 +8,15 @@
             "有时候也可以是字典作为子项目的list": "有时候也可以是纯字符串组成的list"
         }
     ],
-
-
     "cite_output_as_str": {
         "Value": {
             "attachmentsByRange": {
                 "{0, 1}": {
                     "Aggrandizements": [
-                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                        "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
                     ],
                     "OutputName": "被引用变量名（显示）",
-                    "OutputUUID": "被引用变量UUID（自动匹配）",
+                    "OutputUUID": "被引用变量UUID",
                     "Type": "ActionOutput"
                 }
             },
@@ -31,7 +29,7 @@
             "attachmentsByRange": {
                 "{0, 1}": {
                     "Aggrandizements": [
-                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                        "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
                     ],
                     "Type": "Variable",
                     "VariableName": "被引用变量名（显示）"
@@ -46,15 +44,15 @@
             "attachmentsByRange": {
                 "{<start_index>(int, 字符串 string 内占位符 ￼ 的字符偏移量,0开始算), 1}": {
                     "Aggrandizements": [
-                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                        "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
                     ],
                     "OutputName": "<被引用变量名（显示）>",
-                    "OutputUUID": "<被引用变量UUID（自动匹配）>",
+                    "OutputUUID": "<被引用变量UUID>",
                     "Type": "ActionOutput"
                 },
                 "{如必要可继续添加更多引用，也除了引用输出也可以引用定义的变量，否则1个引用即可<start_index_2>, 1}": {
                     "Aggrandizements": [
-                        "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                        "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
                     ],
                     "Type": "Variable",
                     "VariableName": "被引用变量名（显示）",
@@ -66,59 +64,50 @@
         "WFSerializationType": "WFTextTokenString"
     },
     "cite_output": {
-        "WFInput": {
-            "Value": {
-                "Aggrandizements": [
-                    "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
-                ],
-                "OutputName": "被引用变量名（显示）",
-                "OutputUUID": "被引用变量UUID（自动匹配）",
-                "Type": "ActionOutput"
-            },
-            "WFSerializationType": "WFTextTokenAttachment"
-        }
+        "Value": {
+            "Aggrandizements": [
+                "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+            ],
+            "OutputName": "被引用变量名（显示）",
+            "OutputUUID": "被引用变量UUID",
+            "Type": "ActionOutput"
+        },
+        "WFSerializationType": "WFTextTokenAttachment"
     },
     "cite_var": {
-        "WFInput": {
-            "Value": {
-                "Aggrandizements": [
-                    "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
-                ],
-                "Type": "Variable",
-                "VariableName": "被引用变量名（显示）",
-                "VariableUUID": "被引用变量UUID（自动匹配）"
-            },
-            "WFSerializationType": "WFTextTokenAttachment"
-        }
+        "Value": {
+            "Aggrandizements": [
+                "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+            ],
+            "Type": "Variable",
+            "VariableName": "被引用变量名（显示）",
+            "VariableUUID": "被引用变量UUID（自动匹配）"
+        },
+        "WFSerializationType": "WFTextTokenAttachment"
     },
     "cite_var_for_multi_input": {
-        "WFInput": {
-            "Type": "Variable",
-            "Variable": [
-                "这里可以选择以下几种dict形式之一：",
-                {
-                    "Value": {
-                        "Aggrandizements": [
-                            "<可选，基本不太用，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
-                        ],
-                        "OutputName": "被引用变量名（显示）",
-                        "OutputUUID": "被引用变量UUID（自动匹配）",
-                        "Type": "ActionOutput"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
+        "Type": "Variable",
+        "Variable": [
+            "这里可以选择以下几种dict形式之一：",
+            {
+                "Value": {
+                    "Aggrandizements": [
+                        "<可选，基本不太用，不用的时候不需要写这一项，除了日期有特别要求的格式、强制类型格式转换、选择某一个具体的属性和字典的key的时候才会用到，格式按照给出的\"Aggrandizements\"下对应类的dict格式填入这个位置的list内>"
+                    ],
+                    "OutputName": "被引用变量名（显示）",
+                    "OutputUUID": "被引用变量UUID",
+                    "Type": "ActionOutput"
                 },
-                {
-                    "Value": {
-                        "Type": "str, Clipboard 或 Ask 或 CurrentDate 或 CurrentAPP 或 DeviceDetails 或 ExtensionInput"
-                    },
-                    "WFSerializationType": "WFTextTokenAttachment"
-                }
-            ]
-        }
+                "WFSerializationType": "WFTextTokenAttachment"
+            },
+            {
+                "Value": {
+                    "Type": "str, Clipboard 或 Ask 或 CurrentDate 或 CurrentAPP 或 DeviceDetails 或 ExtensionInput"
+                },
+                "WFSerializationType": "WFTextTokenAttachment"
+            }
+        ]
     },
-
-
-
     "dict_item": {
         "Value": {
             "WFDictionaryFieldValueItems": [
@@ -422,8 +411,6 @@
             "DisplayString": "Sleep"
         }
     ],
-
-
     "default": {
         "curr_date": {
             "Value": {
@@ -492,7 +479,6 @@
             "WFSerializationType": "WFTextTokenString"
         }
     },
-
     "Aggrandizements": {
         "date": [
             {

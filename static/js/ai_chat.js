@@ -565,9 +565,6 @@ document.addEventListener('DOMContentLoaded', () => {
             this.render();
 
             try {
-                // 省略模板查找逻辑（不变）
-                // ...
-
                 // Branch 2: Generate from scratch
                 console.log('[Generate] 步骤2: 开始AI从零生成工作流...');
                 console.log('[Generate] → 执行分支2: AI生成');
@@ -577,6 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // ==========================================
                 // 前端核心修正：stream: false 放在请求体内部
                 // ==========================================
+                console.log('[Generate] 发送请求到 /ai_analysis...');
                 const aiResponse = await fetch('/ai_analysis', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -587,35 +585,68 @@ document.addEventListener('DOMContentLoaded', () => {
                     })
                 });
 
+                console.log('[Generate] 响应状态:', aiResponse.status, aiResponse.statusText);
+
                 if (!aiResponse.ok) {
                     const errorData = await aiResponse.json();
+                    console.error('[Generate] 错误响应:', errorData);
                     throw new Error(errorData.error || 'AI生成服务失败');
                 }
 
                 const aiData = await aiResponse.json();
-                console.log('[Generate] AI响应接收成功:', aiData);
+                console.log('[Generate] ✓ AI响应接收成功');
+                console.log('[Generate] 响应数据结构:', Object.keys(aiData));
+                console.log('[Generate] 完整响应数据:', JSON.stringify(aiData, null, 2));
                 
-                try {
-                    const parsedResponse = JSON.parse(aiData.response);
-                    console.log('[Generate] AI生成的步骤数量:', parsedResponse.steps?.length || 0);
-                    
-                    if (parsedResponse.steps && Array.isArray(parsedResponse.steps)) {
-                        if (window.workflowManager && typeof window.workflowManager.generateWorkflowFromAI === 'function') {
-                            console.log('[Generate] 调用workflowManager.generateWorkflowFromAI创建工作流...');
-                            window.workflowManager.generateWorkflowFromAI(parsedResponse.steps);
-                            this.updateLastMessage('✓ 已根据您的需求，在新标签页中生成了新的工作流。');
-                            console.log('[Generate] ✓ AI工作流生成成功');
-                            console.log('=== [Generate] 处理完成 (AI生成) ===\n');
-                        } else {
-                            throw new Error('Workflow manager is not available to generate the workflow.');
-                        }
-                    } else {
-                        throw new Error('AI返回的数据格式不正确（缺少 steps 数组）。');
+                // ==========================================
+                // 核心修正：后端现在返回扁平化结构，不再嵌套在 response 中
+                // ==========================================
+                
+                // 检查是否成功
+                if (aiData.error) {
+                    throw new Error(aiData.error);
+                }
+                
+                // 检查是否有 filled_steps（新的扁平化结构）
+                let stepsToUse = null;
+                
+                if (aiData.filled_steps && Array.isArray(aiData.filled_steps)) {
+                    // 新结构：直接从顶层获取 filled_steps
+                    console.log('[Generate] 检测到新结构（扁平化），使用 filled_steps');
+                    stepsToUse = aiData.filled_steps;
+                } else if (aiData.response) {
+                    // 旧结构兼容：尝试解析 response 字段
+                    console.log('[Generate] 检测到旧结构，尝试解析 response 字段');
+                    try {
+                        const parsedResponse = typeof aiData.response === 'string' 
+                            ? JSON.parse(aiData.response) 
+                            : aiData.response;
+                        stepsToUse = parsedResponse.steps || parsedResponse.filled_steps;
+                    } catch (parseError) {
+                        console.error('[Generate] 解析 response 字段失败:', parseError);
                     }
-                } catch (parseError) {
-                    console.error('[Generate] ✗ 解析AI响应失败:', parseError);
-                    console.error('[Generate] 原始响应:', aiData.response);
-                    throw new Error('AI返回的生成数据格式无效，无法构建工作流。');
+                }
+                
+                console.log('[Generate] 最终使用的步骤数据:', stepsToUse);
+                console.log('[Generate] 步骤数量:', stepsToUse?.length || 0);
+                
+                if (stepsToUse && Array.isArray(stepsToUse) && stepsToUse.length > 0) {
+                    if (window.workflowManager && typeof window.workflowManager.generateWorkflowFromAI === 'function') {
+                        console.log('[Generate] 调用 workflowManager.generateWorkflowFromAI 创建工作流...');
+                        window.workflowManager.generateWorkflowFromAI(stepsToUse);
+                        this.updateLastMessage(`✓ 已根据您的需求生成了新的工作流（共 ${stepsToUse.length} 个步骤）。`);
+                        console.log('[Generate] ✓ AI工作流生成成功');
+                        console.log('=== [Generate] 处理完成 (AI生成) ===\n');
+                    } else {
+                        console.error('[Generate] workflowManager 不可用');
+                        console.log('[Generate] window.workflowManager:', window.workflowManager);
+                        throw new Error('Workflow manager is not available to generate the workflow.');
+                    }
+                } else {
+                    console.error('[Generate] 未找到有效的步骤数据');
+                    console.error('[Generate] aiData.filled_steps:', aiData.filled_steps);
+                    console.error('[Generate] aiData.response:', aiData.response);
+                    throw new Error('AI返回的数据格式不正确（缺少有效的步骤数组）。');
                 }
 
             } catch (error) {
