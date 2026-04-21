@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 AI Assistant Configuration Module
 AI助手配置模块
@@ -19,8 +18,11 @@ class AIConfig:
     model: str = "qwen-max"
     temperature: float = 0.3
     
-    # 工具数据路径
-    tools_data_path: str = 'static/js/data/3_all_api2info_name_summary.json'
+    # 工具数据路径 - 修正：默认指向 action_127.json（对齐 sc_direct.py）
+    tools_data_path: str = 'actions/action_127.json'
+    
+    # regular_format 模板路径 - 新增：明确配置项（对齐 sc_direct.py）
+    regular_format_path: str = 'actions/regular_format.json'
     
     # 工具过滤配置
     max_tools_for_suggestion: int = 40
@@ -76,6 +78,13 @@ class AIConfig:
         """验证配置是否有效"""
         if not self.api_key:
             raise ValueError("API key is required")
-        if not self.tools_data_path or not os.path.exists(self.tools_data_path):
-            raise ValueError(f"Tools data file not found: {self.tools_data_path}")
+        
+        # 优化：工具数据路径验证（允许后续兜底，不直接抛出异常）
+        if not self.tools_data_path:
+            raise ValueError("Tools data path is required")
+        
+        # 新增：regular_format 路径验证（可选，仅提示）
+        if self.regular_format_path and not os.path.exists(self.regular_format_path):
+            print(f"警告：regular_format 模板文件未找到: {self.regular_format_path}（后续将尝试兜底路径）")
+        
         return True

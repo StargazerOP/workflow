@@ -15,7 +15,7 @@ async function initPropertyRenderer() {
         console.log('[PropertyRenderer] 开始初始化...');
         
         const [actionsResp, formatResp, configResp] = await Promise.all([
-            fetch('/actions/action_126.json'),
+            fetch('/actions/action_127.json'),
             fetch('/actions/regular_format.json'),
             fetch('/actions/property_renderer_config.json')
         ]);

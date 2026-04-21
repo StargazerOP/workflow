@@ -1,0 +1,359 @@
+{
+    "metadata": {
+        "name": "AI Generated Workflow"
+    },
+    "nodes": {
+        "node_1": {
+            "name": "开始",
+            "type": "start",
+            "next": "node_2"
+        },
+        "node_2": {
+            "tool": {
+                "name": "is.workflow.actions.getcurrentlocation",
+                "params": {
+                    "Accuracy": "Best",
+                    "CustomOutputName": "device_location",
+                    "UUID": "550E8400-E29B-41D4-A716-446655440000"
+                },
+                "outputs": [
+                    "device_location",
+                    "user_position",
+                    "current_gps"
+                ]
+            },
+            "name": "获取当前地理位置",
+            "next": "node_3"
+        },
+        "node_3": {
+            "tool": {
+                "name": "is.workflow.actions.setvariable",
+                "params": {
+                    "WFInput": {
+                        "Value": {
+                            "OutputName": "Current Location (unknown)",
+                            "OutputUUID": "6377EFC1-9E21-4BDF-AFCB-FCF3015CD10D",
+                            "Type": "ActionOutput"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    },
+                    "WFVariableName": "homeLocation",
+                    "UUID": "A0C8D51D-EBD5-4D1B-9D1C-0D0E0F101112"
+                },
+                "outputs": []
+            },
+            "name": "将当前位置保存到变量 'homeLocation' 中，假设用户已经在家",
+            "next": "node_4"
+        },
+        "node_4": {
+            "tool": {
+                "name": "is.workflow.actions.delay",
+                "params": {
+                    "WFDelayTime": 60,
+                    "UUID": "2D3F5C7E-8A1B-4D9E-AC4F-06D7E5F12B3C"
+                },
+                "outputs": []
+            },
+            "name": "等待一段时间后再次检查位置，避免频繁提醒",
+            "next": "node_5"
+        },
+        "node_5": {
+            "tool": {
+                "name": "is.workflow.actions.getcurrentlocation",
+                "params": {
+                    "Accuracy": "Best",
+                    "CustomOutputName": "device_location",
+                    "UUID": "6377EFC1-9E21-4BDF-AFCB-FCF3015CD10D"
+                },
+                "outputs": [
+                    "device_location",
+                    "user_position",
+                    "current_gps"
+                ]
+            },
+            "name": "再次获取当前位置",
+            "next": "node_6"
+        },
+        "node_6": {
+            "tool": {
+                "name": "is.workflow.actions.getvariable",
+                "params": {
+                    "WFVariable": {
+                        "Value": {
+                            "Type": "Variable",
+                            "VariableName": "homeLocation"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    },
+                    "CustomOutputName": "fetched_variable",
+                    "UUID": "73A91E60-6033-4A68-89A3-C4D9BBF7783B"
+                },
+                "outputs": [
+                    "fetched_variable",
+                    "transformed_data",
+                    "loop_item_value"
+                ]
+            },
+            "name": "从变量 'homeLocation' 获取家的位置",
+            "next": "node_7"
+        },
+        "node_7": {
+            "tool": {
+                "name": "is.workflow.actions.math",
+                "params": {
+                    "WFInput": {
+                        "Value": {
+                            "attachmentsByRange": {
+                                "{0, 1}": {
+                                    "OutputName": "Current Location (unknown)",
+                                    "OutputUUID": "DB1FE555-4DD5-4EA4-B692-3433ABAD79D7",
+                                    "Type": "ActionOutput"
+                                }
+                            },
+                            "string": "￼"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "WFMathOperation": "...",
+                    "WFScientificMathOperation": "DistanceBetweenLocations",
+                    "WFMathOperand": {
+                        "Value": {
+                            "attachmentsByRange": {
+                                "{0, 1}": {
+                                    "Type": "Variable",
+                                    "VariableName": "homeLocation"
+                                }
+                            },
+                            "string": "￼"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "WFScientificMathOperand": 100,
+                    "UUID": "A8F9E5B2-2C3D-4F5A-9E12-345678901234"
+                },
+                "outputs": [
+                    "calculation_result",
+                    "math_operation_result",
+                    "scientific_calculation_result"
+                ]
+            },
+            "name": "计算当前位置与家的距离",
+            "next": "node_8"
+        },
+        "node_8": {
+            "tool": {
+                "name": "is.workflow.actions.conditional",
+                "params": {
+                    "WFInput": {
+                        "Type": "Variable",
+                        "Variable": [
+                            {
+                                "Value": {
+                                    "Aggrandizements": [],
+                                    "OutputName": "Calculation Result (unknown)",
+                                    "OutputUUID": "11688D49-AF4F-422D-AA57-48C21F58B3EB",
+                                    "Type": "ActionOutput"
+                                },
+                                "WFSerializationType": "WFTextTokenAttachment"
+                            }
+                        ]
+                    },
+                    "WFCondition": "Is Greater Than",
+                    "WFConditionalActionString": "晴天",
+                    "WFNumberValue": {
+                        "Value": {
+                            "Aggrandizements": [],
+                            "Type": "raw_float",
+                            "Value": 100
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    },
+                    "WFAnotherNumber": 3,
+                    "WFBoundedNumber": 0.5,
+                    "WFAnotherBoundedNumber": 0.5,
+                    "WFDate": {
+                        "Value": {
+                            "VariableName": "start_time",
+                            "Type": "Variable"
+                        },
+                        "description": "用于比较的日期值。",
+                        "format": "Date | VariableReference | ActionOutputReference"
+                    },
+                    "WFAnotherDate": {
+                        "Value": {
+                            "VariableName": "end_time",
+                            "Type": "Variable"
+                        },
+                        "description": "第二个用于比较的日期值，用于区间比较。",
+                        "format": "Date | VariableReference | ActionOutputReference"
+                    },
+                    "WFMeasurement": {
+                        "Value": {
+                            "Unit": "m",
+                            "Magnitude": 10
+                        },
+                        "description": "用于比较的测量值，包含单位和大小。",
+                        "format": "QuantityFieldValue {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFAnotherMeasurement": {
+                        "Value": {
+                            "Unit": "m",
+                            "Magnitude": 20
+                        },
+                        "description": "第二个用于比较的测量值，用于区间比较。",
+                        "format": "QuantityFieldValue {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFDuration": {
+                        "Value": {
+                            "Unit": "hours",
+                            "Magnitude": 2
+                        },
+                        "description": "用于比较的时间持续值，包含单位和大小。",
+                        "format": "DurationQuantityFieldParameter {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFAnotherDuration": {
+                        "Value": {
+                            "Unit": "hours",
+                            "Magnitude": 4
+                        },
+                        "description": "第二个用于比较的持续时间值，用于区间比较。",
+                        "format": "DurationQuantityFieldParameter {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFEnumeration": "iPhone",
+                    "WFNumericEnumeration": 1,
+                    "WFLinkEnumeration": "https://example.com",
+                    "WFControlFlowMode": 0,
+                    "GroupingIdentifier": "A1B2C3D4-E5F6-4789-ABCD-1234567890AB",
+                    "WFConditionalLegacyComparisonBehavior": true,
+                    "UUID": "A1B2C3D4-E5F6-4789-ABCD-1234567890AB"
+                },
+                "outputs": [
+                    "condition_result",
+                    "if_branch_selected"
+                ]
+            },
+            "name": "判断距离是否超过一百米",
+            "type": "condition",
+            "true_branch": "node_9",
+            "false_branch": "node_10"
+        },
+        "node_9": {
+            "tool": {
+                "name": "is.workflow.actions.notification",
+                "params": {
+                    "WFNotificationActionTitle": {
+                        "Value": {
+                            "attachmentsByRange": {},
+                            "string": "距离提醒"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "WFNotificationActionBody": {
+                        "Value": {
+                            "attachmentsByRange": {
+                                "{0, 1}": {
+                                    "Aggrandizements": [],
+                                    "OutputName": "Calculation Result (unknown)",
+                                    "OutputUUID": "11688D49-AF4F-422D-AA57-48C21F58B3EB",
+                                    "Type": "ActionOutput"
+                                }
+                            },
+                            "string": "您已离开家超过￼米，请记得带钥匙。"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "WFNotificationActionSound": true,
+                    "WFInput": {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "Image_Output"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment",
+                        "description": "附加内容，可以是图片或视频等媒体资源。",
+                        "format": "Object，结构为{Value: {Type: ActionOutput | Clipboard | DeviceDetails 等, OutputName?: String}, WFSerializationType: String}"
+                    },
+                    "UUID": "A1B2C3D4-E5F6-4789-ABCD-1234567890AB"
+                },
+                "outputs": []
+            },
+            "name": "如果距离超过一百米，则发送一条通知提醒带钥匙",
+            "next": "node_10"
+        },
+        "node_10": {
+            "tool": {
+                "name": "is.workflow.actions.conditional",
+                "params": {
+                    "WFInput": null,
+                    "WFCondition": 0,
+                    "WFConditionalActionString": "晴天",
+                    "WFNumberValue": 10,
+                    "WFAnotherNumber": 3,
+                    "WFBoundedNumber": 0.5,
+                    "WFAnotherBoundedNumber": 0.5,
+                    "WFDate": {
+                        "Value": {
+                            "VariableName": "start_time",
+                            "Type": "Variable"
+                        },
+                        "description": "用于比较的日期值。",
+                        "format": "Date | VariableReference | ActionOutputReference"
+                    },
+                    "WFAnotherDate": {
+                        "Value": {
+                            "VariableName": "end_time",
+                            "Type": "Variable"
+                        },
+                        "description": "第二个用于比较的日期值，用于区间比较。",
+                        "format": "Date | VariableReference | ActionOutputReference"
+                    },
+                    "WFMeasurement": {
+                        "Value": {
+                            "Unit": "m",
+                            "Magnitude": 10
+                        },
+                        "description": "用于比较的测量值，包含单位和大小。",
+                        "format": "QuantityFieldValue {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFAnotherMeasurement": {
+                        "Value": {
+                            "Unit": "m",
+                            "Magnitude": 20
+                        },
+                        "description": "第二个用于比较的测量值，用于区间比较。",
+                        "format": "QuantityFieldValue {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFDuration": {
+                        "Value": {
+                            "Unit": "hours",
+                            "Magnitude": 2
+                        },
+                        "description": "用于比较的时间持续值，包含单位和大小。",
+                        "format": "DurationQuantityFieldParameter {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFAnotherDuration": {
+                        "Value": {
+                            "Unit": "hours",
+                            "Magnitude": 4
+                        },
+                        "description": "第二个用于比较的持续时间值，用于区间比较。",
+                        "format": "DurationQuantityFieldParameter {Unit: String, Magnitude: Number | VariableReference}"
+                    },
+                    "WFEnumeration": "iPhone",
+                    "WFNumericEnumeration": 1,
+                    "WFLinkEnumeration": "https://example.com",
+                    "WFControlFlowMode": 2,
+                    "GroupingIdentifier": "2F958A48-599C-42BA-8B95-B08F7A37E5F5",
+                    "WFConditionalLegacyComparisonBehavior": true,
+                    "UUID": "D518932E-BA75-4DA7-BB9D-36D492E226C9"
+                },
+                "outputs": [
+                    "condition_result",
+                    "if_branch_selected"
+                ]
+            },
+            "name": "结束条件判断",
+            "type": "condition_end"
+        }
+    },
+    "variables": {}
+}

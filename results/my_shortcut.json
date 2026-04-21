@@ -1,0 +1,111 @@
+{
+  "WFWorkflowMinimumClientVersionString": "900",
+  "WFWorkflowMinimumClientVersion": 900,
+  "WFWorkflowIcon": {
+    "WFWorkflowIconStartColor": 3679049983,
+    "WFWorkflowIconGlyphNumber": 61440
+  },
+  "WFWorkflowClientVersion": "2510.0.2.1.3",
+  "WFWorkflowImportQuestions": [],
+  "WFQuickActionSurfaces": [],
+  "WFWorkflowInputContentItemClasses": [],
+  "WFWorkflowNoInputBehavior": {
+    "Name": "WFWorkflowNoInputBehaviorGetClipboard",
+    "Parameters": {}
+  },
+  "WFWorkflowTypes": [],
+  "WFWorkflowOutputContentItemClasses": [],
+  "WFWorkflowHasOutputFallback": false,
+  "WFWorkflowHasShortcutInputVariables": false,
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getclipboard",
+      "WFWorkflowActionParameters": {
+        "UUID": "47F3DC3C-2A73-4405-B54B-E5A5CEAE9804"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputName": "Clipboard",
+            "OutputUUID": "47F3DC3C-2A73-4405-B54B-E5A5CEAE9804",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 100,
+        "GroupingIdentifier": "F8442786-0059-40F1-A045-1007325D564E",
+        "UUID": "73D7F210-7BCB-4F85-9AA2-13EB13265D78"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.showresult",
+      "WFWorkflowActionParameters": {
+        "Text": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Clipboard",
+                "OutputUUID": "47F3DC3C-2A73-4405-B54B-E5A5CEAE9804",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "UUID": "38BEED42-1F1B-4906-B3C0-E02FDDC21F0C"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputName": "Clipboard",
+            "OutputUUID": "47F3DC3C-2A73-4405-B54B-E5A5CEAE9804",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFControlFlowMode": 1,
+        "WFCondition": 101,
+        "GroupingIdentifier": "F8442786-0059-40F1-A045-1007325D564E",
+        "UUID": "FFC70842-86C2-42E1-975B-9808F5361926"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.alert",
+      "WFWorkflowActionParameters": {
+        "WFAlertActionMessage": {
+          "Value": {
+            "attachmentsByRange": {},
+            "string": "剪贴板中没有文字"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "UUID": "C985B563-7CDA-490E-B58F-29366999A096"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "UUID": "B9870B77-50E2-4315-BFCE-4E607B6E873C",
+        "GroupingIdentifier": "F8442786-0059-40F1-A045-1007325D564E",
+        "WFControlFlowMode": 2,
+        "WFInput": {
+          "Value": {
+            "OutputName": "Clipboard",
+            "OutputUUID": "47F3DC3C-2A73-4405-B54B-E5A5CEAE9804",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFCondition": 100
+      }
+    }
+  ]
+}

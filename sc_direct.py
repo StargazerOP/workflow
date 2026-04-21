@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# sc_direct.py
 # 0) imports & config
 import json
 import re

@@ -160,9 +160,9 @@ def get_default_output_name(action_id):
     """
     获取action的默认输出名称
     """
-    # 从action_126.json中获取默认输出名称
+    # 从action_127.json中获取默认输出名称
     try:
-        with open('actions/action_126.json', 'r', encoding='utf-8') as f:
+        with open('actions/action_127.json', 'r', encoding='utf-8') as f:
             action_definitions = json.load(f)
         
         if action_id in action_definitions:
@@ -1010,7 +1010,7 @@ def ai_analysis():
                         )
                     elif mode_normalized in ['generate']:
                         # 核心改造：调用统一的三步生成法（内置模板检测）
-                        gen = ai_assistant.generate_workflow_three_steps(
+                        gen = ai_assistant.generate_workflow_four_steps(
                             user_input=user_input,
                             workflow_data=workflow_data,
                             stream=stream  
@@ -1055,7 +1055,7 @@ def ai_analysis():
             elif mode_normalized == 'generate':
                 # 非流式分支：调用统一的三步生成法
                 # 返回的是字典对象，需要特殊处理
-                result = ai_assistant.generate_workflow_three_steps(
+                result = ai_assistant.generate_workflow_four_steps(
                     user_input=user_input,
                     workflow_data=workflow_data,
                     stream=False

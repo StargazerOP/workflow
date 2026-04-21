@@ -1,0 +1,149 @@
+{
+  "WFWorkflowMinimumClientVersionString": "900",
+  "WFWorkflowMinimumClientVersion": 900,
+  "WFWorkflowIcon": {
+    "WFWorkflowIconStartColor": 3679049983,
+    "WFWorkflowIconGlyphNumber": 61440
+  },
+  "WFWorkflowClientVersion": "2510.0.2.1.3",
+  "WFWorkflowImportQuestions": [],
+  "WFQuickActionSurfaces": [],
+  "WFWorkflowInputContentItemClasses": [],
+  "WFWorkflowNoInputBehavior": {},
+  "WFWorkflowTypes": [
+    "Watch",
+    "MenuBar"
+  ],
+  "WFWorkflowOutputContentItemClasses": [],
+  "WFWorkflowHasOutputFallback": false,
+  "WFWorkflowHasShortcutInputVariables": false,
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getcurrentlocation",
+      "WFWorkflowActionParameters": {
+        "Accuracy": "Best",
+        "UUID": "15467BDD-A988-4876-B1DC-A74F16B82C0B"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputName": "Current Location",
+            "OutputUUID": "15467BDD-A988-4876-B1DC-A74F16B82C0B",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFVariableName": "当前位置",
+        "UUID": "A99AA270-1DF4-4F77-BDA4-95C0B91DC8BB"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.delay",
+      "WFWorkflowActionParameters": {
+        "WFDelayTime": 10,
+        "UUID": "1A649986-CD98-402D-8020-BC3F3DBA9D01"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getcurrentlocation",
+      "WFWorkflowActionParameters": {
+        "Accuracy": "Best",
+        "UUID": "4BB38226-F32E-4D66-8EA5-A3EBCFFB95A9"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.getvariable",
+      "WFWorkflowActionParameters": {
+        "WFVariable": {
+          "Value": {
+            "Aggrandizements": [],
+            "OutputName": "<WFVariableName>",
+            "OutputUUID": "A99AA270-1DF4-4F77-BDA4-95C0B91DC8BB",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "UUID": "5884D79C-D4DD-455C-BB13-BAEA8CF8E16B"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.math",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "OutputName": "Current Location",
+            "OutputUUID": "4BB38226-F32E-4D66-8EA5-A3EBCFFB95A9",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "WFMathOperation": "-",
+        "WFMathOperand": {
+          "Value": {
+            "OutputName": "<WFVariableName>",
+            "OutputUUID": "A99AA270-1DF4-4F77-BDA4-95C0B91DC8BB",
+            "Type": "ActionOutput"
+          },
+          "WFSerializationType": "WFTextTokenAttachment"
+        },
+        "UUID": "0069EEC3-EC08-456B-BA10-890D7885A697"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Type": "Variable",
+          "Variable": {
+            "Value": {
+              "OutputName": "Calculation Result",
+              "OutputUUID": "0069EEC3-EC08-456B-BA10-890D7885A697",
+              "Type": "ActionOutput"
+            },
+            "WFSerializationType": "WFTextTokenAttachment"
+          }
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 3,
+        "WFNumberValue": {
+          "Value": 100,
+          "WFSerializationType": "raw_float"
+        },
+        "GroupingIdentifier": "F4577F68-B3D8-40F5-8053-AE24E29D911D",
+        "UUID": "F1296818-DD88-4F6C-9638-E8888BE9ECA5"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "带钥匙提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Calculation Result",
+                "OutputUUID": "0069EEC3-EC08-456B-BA10-890D7885A697",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "您已离开家超过￼米，请检查是否带了钥匙。"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "9EBAB271-8FEC-415D-A30B-E3BAC65FDBF8"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "GroupingIdentifier": "F4577F68-B3D8-40F5-8053-AE24E29D911D",
+        "WFControlFlowMode": 2,
+        "UUID": "BABD5239-9D3B-43B5-A86D-20C49E831392"
+      }
+    }
+  ]
+}

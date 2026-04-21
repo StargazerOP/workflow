@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         input: message,
                         mode: currentAiMode,
                         selected_node_ids: nodeIds,
-                        workflow_data: window.workflowData || {}
+                        workflow_data: window.workflowData || {},
                     }),
                 });
 

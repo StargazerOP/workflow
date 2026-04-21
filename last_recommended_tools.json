@@ -1,9 +1,9 @@
 {
     "tool_names": [
-        "is.workflow.actions.detect.images",
-        "is.workflow.actions.getlatestbursts",
-        "is.workflow.actions.getframesfromimage",
-        "is.workflow.actions.properties.images",
-        "is.workflow.actions.image.resize"
+        "is.workflow.actions.openurl",
+        "is.workflow.actions.showwebpage",
+        "is.workflow.actions.getwebpagecontents",
+        "is.workflow.actions.url",
+        "is.workflow.actions.detect.link"
     ]
 }

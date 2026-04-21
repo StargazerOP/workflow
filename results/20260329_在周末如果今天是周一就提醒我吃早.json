@@ -1,0 +1,406 @@
+{
+  "WFWorkflowMinimumClientVersionString": "900",
+  "WFWorkflowMinimumClientVersion": 900,
+  "WFWorkflowIcon": {
+    "WFWorkflowIconStartColor": 3679049983,
+    "WFWorkflowIconGlyphNumber": 61440
+  },
+  "WFWorkflowClientVersion": "2510.0.2.1.3",
+  "WFWorkflowImportQuestions": [],
+  "WFQuickActionSurfaces": [],
+  "WFWorkflowInputContentItemClasses": [],
+  "WFWorkflowNoInputBehavior": {
+    "Name": "WFWorkflowNoInputBehaviorGetClipboard",
+    "Parameters": {}
+  },
+  "WFWorkflowTypes": [
+    "Watch",
+    "MenuBar",
+    "ActionExtension",
+    "QuickActions"
+  ],
+  "WFWorkflowOutputContentItemClasses": [],
+  "WFWorkflowHasOutputFallback": false,
+  "WFWorkflowHasShortcutInputVariables": false,
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.date",
+      "WFWorkflowActionParameters": {
+        "WFDateActionMode": "Current Date",
+        "UUID": "AC62719B-24C5-4B65-BC6B-888AF01EBE64"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.format.date",
+      "WFWorkflowActionParameters": {
+        "WFDate": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Date",
+                "OutputUUID": "AC62719B-24C5-4B65-BC6B-888AF01EBE64",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFDateFormatStyle": "Short",
+        "UUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Monday",
+        "GroupingIdentifier": "1A20A106-41DC-4F50-9414-7A8041F576C2",
+        "UUID": "47B93971-E123-42FA-B676-4619DB45AB4C"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "今天是￼，记得吃早餐。"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "A56F7D23-BB21-4EE5-951F-4E53721CF78B"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFControlFlowMode": 2,
+        "GroupingIdentifier": "1A20A106-41DC-4F50-9414-7A8041F576C2",
+        "UUID": "E02C8D21-0F9B-49A1-B141-9A582BB02B13"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Tuesday",
+        "GroupingIdentifier": "062BBD47-6BBF-438B-AD05-4AB3B330BB28",
+        "UUID": "DA78849B-6301-47A6-B7EA-F35491716512"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "午餐提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "今天是￼，记得吃午餐！"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "7CE78811-E0E8-4227-AD08-A578787A7134"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFControlFlowMode": 2,
+        "GroupingIdentifier": "062BBD47-6BBF-438B-AD05-4AB3B330BB28",
+        "UUID": "E2698C5D-9C9B-4458-A722-114113C66BA7"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Wednesday",
+        "GroupingIdentifier": "23A27ED7-F711-46E1-9952-6E07F4E50BED",
+        "UUID": "98FE1DB6-96B8-4FD5-A467-20433342F8E4"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "晚餐提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "string": "今天是周三，记得吃晚餐。",
+            "attachmentsByRange": {}
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "70C30927-E2CE-441A-AE27-C2FDF992702C"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "GroupingIdentifier": "23A27ED7-F711-46E1-9952-6E07F4E50BED",
+        "WFControlFlowMode": 2,
+        "UUID": "7730EFC2-4CC7-4DE3-8BF2-87824EB4D4C4"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Thursday",
+        "GroupingIdentifier": "146584A3-1A8A-4D1C-9D01-E3C88F5A1524",
+        "UUID": "BE2AD1E8-97DF-4F79-B58C-18A1BCA4DAC6"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "今天是￼，记得吃夜宵。"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "2241DA7E-1D97-44A6-AB87-0E64FC8BFFD0"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "GroupingIdentifier": "146584A3-1A8A-4D1C-9D01-E3C88F5A1524",
+        "WFControlFlowMode": 2,
+        "UUID": "A21ED73D-248A-492B-A1CF-CC355FE2CA86"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Friday",
+        "GroupingIdentifier": "EB9FE8A6-4AFB-414A-B235-6EA6730FF99B",
+        "UUID": "35851EBB-4133-40FC-BA63-B5E7462D47AE"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "今天是￼，记得吃早餐。"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "29FFFDFA-8531-4E0C-9C86-2F8EB782F77B"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "GroupingIdentifier": "EB9FE8A6-4AFB-414A-B235-6EA6730FF99B",
+        "WFControlFlowMode": 2,
+        "UUID": "30DC8294-728A-4C25-B1D1-DDC825D1222A"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Saturday",
+        "GroupingIdentifier": "D93837B4-5CFF-43DC-A100-67ACEE137F8E",
+        "UUID": "68D7C550-8FDB-424D-BE95-AD51489927B8"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "今天是￼，记得吃午餐。"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "7F3C48C5-B832-47FB-B7F8-39D9E2877BFF"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "GroupingIdentifier": "D93837B4-5CFF-43DC-A100-67ACEE137F8E",
+        "WFControlFlowMode": 2,
+        "UUID": "107FB99E-4C63-42ED-8EA7-4AC44F2C91FD"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "WFInput": {
+          "Value": {
+            "attachmentsByRange": {
+              "{0, 1}": {
+                "OutputName": "Formatted Date",
+                "OutputUUID": "3752EF1D-193E-42E8-8DA7-B2C58AF2B7E4",
+                "Type": "ActionOutput"
+              }
+            },
+            "string": "￼"
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFControlFlowMode": 0,
+        "WFCondition": 4,
+        "WFConditionalActionString": "Sunday",
+        "GroupingIdentifier": "925E2E8D-9883-4BAE-9C7F-C3BDD77CAA43",
+        "UUID": "C87FE7AD-B2B4-491A-877A-B9789073AAF6"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
+      "WFWorkflowActionParameters": {
+        "WFNotificationActionTitle": "晚餐提醒",
+        "WFNotificationActionBody": {
+          "Value": {
+            "string": "今天是周日，记得吃晚餐。",
+            "attachmentsByRange": {}
+          },
+          "WFSerializationType": "WFTextTokenString"
+        },
+        "WFNotificationActionSound": true,
+        "UUID": "8A6870B3-2AE1-4D32-B5BF-93757D631014"
+      }
+    },
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
+      "WFWorkflowActionParameters": {
+        "GroupingIdentifier": "925E2E8D-9883-4BAE-9C7F-C3BDD77CAA43",
+        "WFControlFlowMode": 2,
+        "UUID": "5E14E915-FFD3-4597-82B1-8F0302E7CD14"
+      }
+    }
+  ]
+}

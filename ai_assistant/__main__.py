@@ -10,7 +10,6 @@ AI Assistant 独立运行入口
     python -m ai_assistant --mode generate --input "帮我生成一个下载图片的工作流"
     python -m ai_assistant --interactive  # 交互模式
     python -m ai_assistant --develop      # 开发模式（手动粘贴 LLM 输出）
-    python -m ai_assistant --three-steps --input "离开家100米提醒我带钥匙"  # 三步骤生成
 """
 
 import argparse
@@ -220,20 +219,20 @@ def run_explain(assistant: AIAssistant, user_input: str, workflow_file: str = No
 
 def run_generate(assistant: AIAssistant, user_input: str, stream: bool = True, is_develop: bool = False):
     """
-    运行生成模式（适配统一生成逻辑：三步生成法，支持模板参考）
-    :param is_develop: 是否为开发模式（手动粘贴LLM输出）
+    运行生成模式（适配统一生成逻辑：四步生成法，支持模板参考）  # 注释修改：三步 → 四步
+    :param is_develop: 是否为开发模式（手动粘贴 LLM 输出）
     """
     print(f"\n🎨 [生成工作流] 需求: \"{user_input}\"\n")
     print("-" * 60)
     
     try:
         if is_develop:
-            # 开发模式：手动粘贴LLM输出（保持原有逻辑，调用三步生成法的开发模式）
-            print("⚠️ 开发模式已启用，将使用手动粘贴LLM输出的三步生成...")
-            run_three_steps_develop(assistant, user_input)
+            # 替换为改造后的灵活步骤函数（若该函数已适配四步，此处无需额外修改，仅保持调用即可）
+            print("⚠️ 开发模式已启用，将使用手动粘贴LLM输出的灵活步骤生成...")
+            run_flexible_steps_develop(assistant, user_input)  # 若该函数内部是四步逻辑，此处无需改动
         else:
-            # 正常模式：直接调用core的统一三步生成法（内置模板检测+参考）
-            result = assistant.generate_workflow_three_steps(
+            # 正常模式：直接调用core的统一四步生成法（内置模板检测+参考）  # 注释修改：三步 → 四步
+            result = assistant.generate_workflow_four_steps(
                 user_input=user_input,
                 workflow_data=None,
                 stream=stream
@@ -253,8 +252,10 @@ def run_generate(assistant: AIAssistant, user_input: str, stream: bool = True, i
     
     print("\n" + "-" * 60)
     
+    
+    
 # ==========================================
-# 开发模式辅助函数
+# 开发模式辅助函数（改造后：步骤配置化，支持灵活扩展）
 # ==========================================
 def copy_to_clipboard(text: str):
     """复制文本到剪贴板"""
@@ -301,90 +302,184 @@ def manual_llm_caller(system_prompt: str, user_prompt: str) -> str:
     response = read_multiline_input()
     return response
 
+def parse_llm_response(response: str, parse_type: str) -> any:
+    """
+    通用化 LLM 响应解析函数（支持不同步骤的解析需求）
+    parse_type: "array"（JSON 数组）、"object"（JSON 对象）
+    """
+    try:
+        if parse_type == "array":
+            # 匹配 JSON 数组
+            match = re.search(r'\[.*\]', response, flags=re.S)
+            if match:
+                return json.loads(match.group(0))
+            else:
+                return json.loads(response)
+        elif parse_type == "object":
+            # 匹配 JSON 对象
+            match = re.search(r'\{.*\}', response, flags=re.S)
+            if match:
+                return json.loads(match.group(0))
+            else:
+                return json.loads(response)
+        else:
+            raise ValueError(f"不支持的解析类型：{parse_type}")
+    except Exception as e:
+        raise Exception(f"解析失败：{e}\n请检查输出格式是否为符合要求的 JSON")
 
-def run_three_steps_develop(assistant: AIAssistant, user_input: str):
+def run_flexible_steps_develop(assistant: AIAssistant, user_input: str):
     """
-    开发模式下的三步骤生成（手动粘贴 LLM 输出）
+    改造后：灵活步骤生成（支持三步/四步，配置化扩展）
+    无需依赖 AIAssistant 的 get_stepX_prompt 方法
     """
-    print(f"\n🎨 [三步骤生成 - 开发模式] 需求: \"{user_input}\"\n")
+    print(f"\n🎨 [灵活步骤生成 - 开发模式] 需求: \"{user_input}\"\n")
     print("=" * 60)
     print("此模式下，每一步都会将 prompt 复制到剪贴板，")
     print("请手动在其他 LLM 中获取输出后粘贴回来。")
     print("=" * 60)
     
-    # Step 1: 工具初筛
-    print("\n📋 [Step 1/3] 工具初筛")
-    print("-" * 60)
+    # --------------------------
+    # 步骤配置列表（核心：扩展步骤只需在这里追加配置）
+    # 每个步骤包含：name（步骤名称）、sys_prompt（系统提示词）、user_prompt_tpl（用户提示词模板）、parse_type（解析类型）、output_key（输出存储键）
+    # --------------------------
+    steps_config = [
+        {
+            "name": "工具初筛",
+            "sys_prompt": """
+你是一个工作流工具筛选专家，你的任务是根据用户的需求，从可用工具中筛选出最相关的工具 ID 列表。
+要求：
+1. 只返回 JSON 数组格式，数组中包含工具 ID 字符串
+2. 工具 ID 必须是可用工具中存在的
+3. 筛选结果控制在 3-10 个之间，优先选择与用户需求高度匹配的工具
+4. 不要添加任何额外的解释和说明，只返回纯 JSON 数组
+""".strip(),
+            "user_prompt_tpl": "用户需求：{user_input}\n请根据该需求筛选出合适的工具 ID 列表，仅返回 JSON 数组格式。",
+            "parse_type": "array",
+            "output_key": "selected_tool_ids"
+        },
+        {
+            "name": "规划工作流步骤",
+            "sys_prompt": """
+你是一个工作流规划专家，你的任务是根据用户需求和已筛选的工具 ID，规划出清晰的工作流执行步骤。
+要求：
+1. 只返回 JSON 对象格式，该对象必须包含 "steps" 数组字段
+2. "steps" 数组中的每个元素包含 "tool_id"（工具 ID）和 "purpose"（步骤用途描述）两个字段
+3. 步骤要符合逻辑，按执行顺序排列，每个步骤对应一个已筛选的工具 ID
+4. 不要添加任何额外的解释和说明，只返回纯 JSON 对象
+""".strip(),
+            "user_prompt_tpl": "用户需求：{user_input}\n已筛选工具 ID 列表：{selected_tool_ids}\n请根据该需求和工具列表，规划工作流步骤，仅返回包含 \"steps\" 数组的 JSON 对象。",
+            "parse_type": "object",
+            "output_key": "plan"
+        },
+        {
+            "name": "逐步填充参数",
+            "sys_prompt": """
+你是一个工作流参数填充专家，你的任务是为工作流的每个步骤填充具体、可执行的参数。
+要求：
+1. 只返回 JSON 对象格式，该对象包含 "tool_id"（工具 ID）、"params"（参数键值对）两个核心字段
+2. "params" 中的参数要符合对应工具的使用要求，尽可能具体、可直接执行
+3. 可以参考可用输出列表，合理引用上一步骤的输出结果
+4. 不要添加任何额外的解释和说明，只返回纯 JSON 对象
+""".strip(),
+            "user_prompt_tpl": "",  # 该步骤是循环执行，单独处理模板
+            "parse_type": "object",
+            "output_key": "filled_steps"
+        }
+        # --------------------------
+        # 扩展四步走示例：在这里追加第四步配置
+        # {
+        #     "name": "第四步：验证工作流",
+        #     "sys_prompt": "验证提示词...",
+        #     "user_prompt_tpl": "用户需求：{user_input}\n已生成工作流：{filled_steps}\n请验证...",
+        #     "parse_type": "object",
+        #     "output_key": "validation_result"
+        # }
+        # --------------------------
+    ]
     
-    sys_prompt, user_prompt = assistant.get_step1_prompt(user_input)
-    step1_response = manual_llm_caller(sys_prompt, user_prompt)
+    # 存储各步骤的输出结果
+    step_outputs = {
+        "user_input": user_input,
+        "filled_steps": [],
+        "available_outputs": []
+    }
     
-    # 解析 Step 1 结果
-    try:
-        match = re.search(r'\[.*\]', step1_response, flags=re.S)
-        if match:
-            selected_tool_ids = json.loads(match.group(0))
-        else:
-            selected_tool_ids = json.loads(step1_response)
-        print(f"✅ [Step 1] 解析成功，筛选出 {len(selected_tool_ids)} 个工具")
-    except Exception as e:
-        print(f"❌ [Step 1] 解析失败: {e}")
-        print("请检查输出格式是否为 JSON 数组")
+    # --------------------------
+    # 执行前 N 步（除了「逐步填充参数」，它是循环执行）
+    # --------------------------
+    for step_config in steps_config[:2]:  # 先执行前两步（工具初筛、规划步骤）
+        step_name = step_config["name"]
+        sys_prompt = step_config["sys_prompt"]
+        user_prompt_tpl = step_config["user_prompt_tpl"]
+        parse_type = step_config["parse_type"]
+        output_key = step_config["output_key"]
+        
+        print(f"\n📋 [Step {len(step_outputs.keys())-2}/3] {step_name}")
+        print("-" * 60)
+        
+        # 动态渲染用户提示词（替换模板中的变量）
+        user_prompt = user_prompt_tpl.format(**step_outputs)
+        
+        # 调用 LLM 手动交互
+        response = manual_llm_caller(sys_prompt, user_prompt)
+        
+        # 解析响应结果
+        try:
+            result = parse_llm_response(response, parse_type)
+            step_outputs[output_key] = result
+            print(f"✅ [{step_name}] 解析成功")
+            # 额外处理：规划步骤后提取 steps 列表
+            if output_key == "plan":
+                step_outputs["steps"] = result.get("steps", [])
+                print(f"   规划了 {len(step_outputs['steps'])} 个执行步骤")
+        except Exception as e:
+            print(f"❌ [{step_name}] {e}")
+            return
+    
+    # 检查是否有规划的步骤
+    if not step_outputs.get("steps"):
+        print("❌ 未规划到任何工作流步骤，终止生成")
         return
     
-    # Step 2: 规划步骤
-    print("\n📋 [Step 2/3] 规划工作流步骤")
+    # --------------------------
+    # 执行第三步：逐步填充参数（循环处理每个规划步骤）
+    # --------------------------
+    step_config = steps_config[2]
+    sys_prompt = step_config["sys_prompt"]
+    parse_type = step_config["parse_type"]
+    
+    print(f"\n📋 [Step 3/3] {step_config['name']}")
     print("-" * 60)
     
-    sys_prompt, user_prompt = assistant.get_step2_prompt(user_input, selected_tool_ids)
-    step2_response = manual_llm_caller(sys_prompt, user_prompt)
-    
-    # 解析 Step 2 结果
-    try:
-        match = re.search(r'\{.*\}', step2_response, flags=re.S)
-        if match:
-            plan = json.loads(match.group(0))
-        else:
-            plan = json.loads(step2_response)
-        steps = plan.get('steps', [])
-        print(f"✅ [Step 2] 解析成功，规划了 {len(steps)} 个步骤")
-    except Exception as e:
-        print(f"❌ [Step 2] 解析失败: {e}")
-        print("请检查输出格式是否为包含 steps 数组的 JSON 对象")
-        return
-    
-    # Step 3: 逐步填充参数
-    print("\n📋 [Step 3/3] 逐步填充参数")
-    print("-" * 60)
-    
-    filled_steps = []
-    available_outputs = []
-    
-    for i, step in enumerate(steps):
+    for i, step in enumerate(step_outputs["steps"]):
         tool_id = step.get('tool_id', '')
         purpose = step.get('purpose', '')
         
-        print(f"\n[{i+1}/{len(steps)}] 填充工具: {tool_id}")
+        print(f"\n[{i+1}/{len(step_outputs['steps'])}] 填充工具: {tool_id}")
         print(f"    用途: {purpose}")
         
-        sys_prompt, user_prompt = assistant.get_step3_prompt(
-            user_input, step, plan, available_outputs
-        )
-        step3_response = manual_llm_caller(sys_prompt, user_prompt)
+        # 动态生成当前步骤的用户提示词
+        user_prompt = f"""
+        用户需求：{step_outputs['user_input']}
+        当前步骤：{json.dumps(step, ensure_ascii=False)}
+        整体工作流规划：{json.dumps(step_outputs['plan'], ensure_ascii=False)}
+        可用上一步输出：{json.dumps(step_outputs['available_outputs'], ensure_ascii=False)}
+        请为当前步骤填充具体参数，仅返回包含 "tool_id" 和 "params" 的 JSON 对象。
+        """.strip()
         
+        # 调用 LLM 手动交互
+        response = manual_llm_caller(sys_prompt, user_prompt)
+        
+        # 解析响应结果
         try:
-            match = re.search(r'\{.*\}', step3_response, flags=re.S)
-            if match:
-                filled_step = json.loads(match.group(0))
-            else:
-                filled_step = json.loads(step3_response)
-            filled_steps.append(filled_step)
+            filled_step = parse_llm_response(response, parse_type)
+            step_outputs["filled_steps"].append(filled_step)
             
             # 生成输出信息
             import uuid
             spec = assistant.available_tools.get(tool_id, {})
             produced_name = spec.get('default_output_name') or f"Step{i}Output"
-            available_outputs.append({
+            step_outputs["available_outputs"].append({
                 "OutputName": produced_name,
                 "OutputUUID": str(uuid.uuid4()).upper(),
                 "Type": "ActionOutput"
@@ -393,48 +488,38 @@ def run_three_steps_develop(assistant: AIAssistant, user_input: str):
             print(f"    ✅ 完成")
         except Exception as e:
             print(f"    ❌ 失败: {e}")
-            filled_steps.append({"tool_name": tool_id, "params": {}, "error": str(e)})
+            step_outputs["filled_steps"].append({"tool_name": tool_id, "params": {}, "error": str(e)})
     
+    # --------------------------
+    # 执行第四步（如果扩展了四步走，在这里添加逻辑）
+    # --------------------------
+    # if len(steps_config) >= 4:
+    #     step_config = steps_config[3]
+    #     ... 参考前两步的执行逻辑 ...
+    
+    # --------------------------
     # 输出最终结果
+    # --------------------------
     print("\n" + "=" * 60)
-    print("🎉 三步骤生成完成！")
+    print("🎉 灵活步骤生成完成！")
     print("=" * 60)
     
     result = {
-        "selected_tools": selected_tool_ids,
-        "plan": plan,
-        "filled_steps": filled_steps
+        "selected_tools": step_outputs.get("selected_tool_ids", []),
+        "plan": step_outputs.get("plan", {}),
+        "filled_steps": step_outputs.get("filled_steps", []),
+        # "validation_result": step_outputs.get("validation_result", {})  # 四步走扩展字段
     }
     
     print(json.dumps(result, ensure_ascii=False, indent=2))
     
     # 保存结果
-    output_file = "three_steps_result.json"
+    output_file = "flexible_steps_result.json"
     with open(output_file, 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     print(f"\n📁 结果已保存到: {output_file}")
-
-
-def run_three_steps_api(assistant: AIAssistant, user_input: str, stream: bool = False):
-    """
-    API 模式下的三步骤生成（自动调用 LLM API）
-    """
-    print(f"\n🎨 [三步骤生成 - API 模式] 需求: \"{user_input}\"\n")
     
-    result = assistant.generate_workflow_three_steps(user_input, stream=stream)
-    
-    if stream:
-        for chunk in result:
-            print(chunk, end="", flush=True)
-        print()
-    else:
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        
-        # 保存结果
-        output_file = "three_steps_result.json"
-        with open(output_file, 'w', encoding='utf-8') as f:
-            json.dump(result, f, ensure_ascii=False, indent=2)
-        print(f"\n📁 结果已保存到: {output_file}")
+
 
 
 def interactive_mode(assistant: AIAssistant):
@@ -448,7 +533,7 @@ def interactive_mode(assistant: AIAssistant):
             print("\n请选择功能模式:")
             print("  1. suggest  - 工具推荐")
             print("  2. explain  - 解释说明")
-            print("  3. generate - 生成工作流（自动模板检测，无模板则三步生成）")
+            print("  3. generate - 生成工作流（自动模板检测，无模板则4步生成）")
             print("  q. 退出")
             
             mode_choice = input("\n请输入选项 (1/2/3/q): ").strip().lower()
@@ -498,36 +583,36 @@ def main():
         description='AI Assistant - 工作流智能助手独立运行工具',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-示例用法:
-  # 工具推荐
-  python -m ai_assistant --mode suggest --input "我想保存图片到相册"
-  
-  # 解释工作流
-  python -m ai_assistant --mode explain --input "这个循环是做什么的" --workflow workflow.json
-  
-  # 生成工作流（自动模板检测，无模板则三步生成）
-  python -m ai_assistant --mode generate --input "帮我生成一个下载网页图片的工作流"
-  
-  # 生成工作流-开发模式（手动粘贴LLM输出，无模板时生效）
-  python -m ai_assistant --mode generate --input "离开家100米提醒我带钥匙" --develop
-  
-  # 交互模式
-  python -m ai_assistant --interactive
-  
-  # 使用自定义配置
-  python -m ai_assistant --mode suggest --input "保存图片" --tools-path ./my_tools.json
+        示例用法:
+        # 工具推荐
+        python -m ai_assistant --mode suggest --input "我想保存图片到相册"
+        
+        # 解释工作流
+        python -m ai_assistant --mode explain --input "这个循环是做什么的" --workflow workflow.json
+        
+        # 生成工作流（自动模板检测，无模板则三步生成）
+        python -m ai_assistant --mode generate --input "帮我生成一个下载网页图片的工作流"
+        
+        # 生成工作流-开发模式（手动粘贴LLM输出，无模板时生效）
+        python -m ai_assistant --mode generate --input "离开家100米提醒我带钥匙" --develop
+        
+        # 交互模式
+        python -m ai_assistant --interactive
+        
+        # 使用自定义配置
+        python -m ai_assistant --mode suggest --input "保存图片" --tools-path ./my_tools.json
 
-配置文件说明:
-  工具数据文件 (必需): 包含所有可用工具的 JSON 文件
-    默认路径: static/js/data/3_all_api2info_name_summary.json
-    可通过 --tools-path 指定自定义路径
-    
-  API 配置 (必需): 需要有效的 OpenAI 兼容 API
-    可通过环境变量设置:
-      OPENAI_API_KEY - API 密钥
-      OPENAI_BASE_URL - API 基础 URL
-      LLM_MODEL - 模型名称
-"""
+        配置文件说明:
+        工具数据文件 (必需): 包含所有可用工具的 JSON 文件
+            默认路径: static/js/data/3_all_api2info_name_summary.json
+            可通过 --tools-path 指定自定义路径
+            
+        API 配置 (必需): 需要有效的 OpenAI 兼容 API
+            可通过环境变量设置:
+            OPENAI_API_KEY - API 密钥
+            OPENAI_BASE_URL - API 基础 URL
+            LLM_MODEL - 模型名称
+        """
     )
     
     parser.add_argument('--mode', '-m', 

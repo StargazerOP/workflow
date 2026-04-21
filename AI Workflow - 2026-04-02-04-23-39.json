@@ -1,0 +1,185 @@
+{
+    "metadata": {
+        "name": "AI Generated Workflow"
+    },
+    "nodes": {
+        "node_1": {
+            "name": "开始",
+            "type": "start",
+            "next": "node_2"
+        },
+        "node_2": {
+            "tool": {
+                "name": "is.workflow.actions.getcurrentlocation",
+                "params": {
+                    "Accuracy": "Best",
+                    "CustomOutputName": "device_location",
+                    "UUID": "550E8400-E29B-41D4-A716-446655440000"
+                },
+                "outputs": [
+                    "device_location",
+                    "user_position",
+                    "current_gps"
+                ]
+            },
+            "name": "获取当前位置信息",
+            "next": "node_3"
+        },
+        "node_3": {
+            "tool": {
+                "name": "is.workflow.actions.setvariable",
+                "params": {
+                    "WFInput": {
+                        "Value": {
+                            "OutputName": "Current Location (unknown)",
+                            "OutputUUID": "E3689E38-BF7A-41B8-B4EC-246EB613B20F",
+                            "Type": "ActionOutput"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment"
+                    },
+                    "WFVariableName": "homeLocation",
+                    "UUID": "550E8400-E29B-41D4-A716-446655440000"
+                },
+                "outputs": []
+            },
+            "name": "将当前位置保存到变量中，命名为'homeLocation'",
+            "next": "node_4"
+        },
+        "node_4": {
+            "tool": {
+                "name": "is.workflow.actions.comment",
+                "params": {
+                    "WFCommentActionText": {
+                        "Value": {
+                            "attachmentsByRange": {},
+                            "string": "设置家的位置为一个固定点，这里假设已经通过其他方式确定了家的具体坐标，并将其存储在'homeLocation'变量中。实际应用中可能需要用户手动输入或选择家的位置。"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "UUID": "E3689E38-BF7A-41B8-B4EC-246EB613B20F"
+                },
+                "outputs": []
+            },
+            "name": "设置家的位置为一个固定点，这里假设已经通过其他方式确定了家的具体坐标，并将其存储在'homeLocation'变量中。实际应用中可能需要用户手动输入或选择家的位置。",
+            "next": "node_5"
+        },
+        "node_5": {
+            "tool": {
+                "name": "is.workflow.actions.addnewreminder",
+                "params": {
+                    "WFCalendarItemTitle": {
+                        "Value": {
+                            "string": "记得带钥匙！"
+                        },
+                        "WFSerializationType": "WFTextTokenString"
+                    },
+                    "WFCalendarDescriptor": {
+                        "Title": "工作",
+                        "IsAllCalendar": false,
+                        "description": "提醒列表。选择将此提醒添加到哪个提醒列表中。",
+                        "format": "对象类型，结构为 {\"Title\": \"ListName\", \"IsAllCalendar\": false} 或系统预设的提醒列表标识符。"
+                    },
+                    "WFAlertEnabled": "Alert",
+                    "WFAlertCondition": "When I Leave",
+                    "WFAlertLocation": {
+                        "Value": {
+                            "placemark": {
+                                "location": {
+                                    "latitude": {
+                                        "Value": {
+                                            "attachmentsByRange": {
+                                                "{0, 1}": {
+                                                    "OutputName": "homeLocation",
+                                                    "OutputUUID": "AFA22F5E-13AC-4A8D-A41B-BE4A26EF7913",
+                                                    "Type": "ActionOutput"
+                                                }
+                                            },
+                                            "string": "￼.latitude"
+                                        },
+                                        "WFSerializationType": "WFTextTokenString"
+                                    },
+                                    "longitude": {
+                                        "Value": {
+                                            "attachmentsByRange": {
+                                                "{0, 1}": {
+                                                    "OutputName": "homeLocation",
+                                                    "OutputUUID": "AFA22F5E-13AC-4A8D-A41B-BE4A26EF7913",
+                                                    "Type": "ActionOutput"
+                                                }
+                                            },
+                                            "string": "￼.longitude"
+                                        },
+                                        "WFSerializationType": "WFTextTokenString"
+                                    }
+                                }
+                            }
+                        },
+                        "WFSerializationType": "WFDictionaryFieldValue"
+                    },
+                    "WFAlertPerson": {
+                        "Type": "ActionOutput",
+                        "OutputName": "John_Doe",
+                        "description": "当与某人聊天时触发提醒。",
+                        "format": "对象类型，引用联系人字段参数，如 {\"Type\": \"ActionOutput\", \"OutputName\": \"Contact\"}"
+                    },
+                    "WFAlertLocationRadius": {
+                        "Value": {
+                            "Magnitude": 100,
+                            "Unit": "m"
+                        },
+                        "WFSerializationType": "WFQuantityFieldValue"
+                    },
+                    "WFAlertCustomTime": "明天下午三点",
+                    "WFPriority": "High",
+                    "WFFlag": true,
+                    "WFURL": "https://example.com",
+                    "WFImages": {
+                        "Type": "ActionOutput",
+                        "OutputName": "Screenshot",
+                        "description": "附加的图片。",
+                        "format": "对象类型，引用变量或前序动作输出的图像内容，如 {\"Type\": \"ActionOutput\", \"OutputName\": \"Image\"}"
+                    },
+                    "WFParentTask": {
+                        "Type": "ActionOutput",
+                        "OutputName": "Main_Task",
+                        "description": "父提醒任务。",
+                        "format": "对象类型，引用前序动作输出的提醒任务，如 {\"Type\": \"ActionOutput\", \"OutputName\": \"New_Reminder\"}"
+                    },
+                    "WFTags": "Important",
+                    "WFCalendarItemNotes": "请准时参加",
+                    "UUID": "C0FFEE12-CAFE-400D-8008-DEADBEEF0000"
+                },
+                "outputs": [
+                    "new_reminder",
+                    "created_task",
+                    "added_reminder"
+                ]
+            },
+            "name": "创建一个新的基于位置的提醒，当离开'homeLocation'100米时触发",
+            "next": "node_6"
+        },
+        "node_6": {
+            "tool": {
+                "name": "is.workflow.actions.notification",
+                "params": {
+                    "WFNotificationActionTitle": "记得带钥匙！",
+                    "WFNotificationActionBody": "记得带钥匙！",
+                    "WFNotificationActionSound": true,
+                    "WFInput": {
+                        "Value": {
+                            "Type": "ActionOutput",
+                            "OutputName": "Image_Output"
+                        },
+                        "WFSerializationType": "WFTextTokenAttachment",
+                        "description": "附加内容，可以是图片或视频等媒体资源。",
+                        "format": "Object，结构为{Value: {Type: ActionOutput | Clipboard | DeviceDetails 等, OutputName?: String}, WFSerializationType: String}"
+                    },
+                    "UUID": "550E8400-E29B-41D4-A716-446655440000"
+                },
+                "outputs": []
+            },
+            "name": "配置提醒内容：记得带钥匙！"
+        }
+    },
+    "variables": {}
+}
