@@ -5,13 +5,66 @@ import json
 import os
 import glob # 导入glob库
 import logging
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("openai").setLevel(logging.WARNING)
 import uuid # 用于生成唯一的UUID
 from openai import OpenAI
 import re   # 用于解析变量引用
 import sys # 导入sys模块用于调试打印
 import io # 用于内存文件操作
 import pickle # 用于加载预计算的向量
-from FlagEmbedding import BGEM3FlagModel # 用于语义搜索
+try:
+    from FlagEmbedding import BGEM3FlagModel # 用于语义搜索
+except ImportError:
+    BGEM3FlagModel = None
+
+
+class OnnxBGEM3Model:
+    """Minimal BGE-M3 ONNX encoder compatible with BGEM3FlagModel.encode()."""
+
+    def __init__(self, model_path):
+        import numpy as np
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        onnx_dir = os.path.join(model_path, 'onnx')
+        self.np = np
+        self.tokenizer = Tokenizer.from_file(os.path.join(onnx_dir, 'tokenizer.json'))
+        self.session = ort.InferenceSession(
+            os.path.join(onnx_dir, 'model.onnx'),
+            providers=['CPUExecutionProvider'],
+        )
+
+    def encode(self, texts, batch_size=1, max_length=128):
+        embeddings = []
+        for i in range(0, len(texts), batch_size):
+            batch_texts = texts[i:i + batch_size]
+            encoded = self.tokenizer.encode_batch(batch_texts)
+            input_ids = []
+            attention_mask = []
+
+            for item in encoded:
+                ids = item.ids[:max_length]
+                mask = item.attention_mask[:max_length]
+                padding = max_length - len(ids)
+                if padding > 0:
+                    ids += [0] * padding
+                    mask += [0] * padding
+                input_ids.append(ids)
+                attention_mask.append(mask)
+
+            outputs = self.session.run(
+                ['sentence_embedding'],
+                {
+                    'input_ids': self.np.array(input_ids, dtype=self.np.int64),
+                    'attention_mask': self.np.array(attention_mask, dtype=self.np.int64),
+                },
+            )[0]
+            norms = self.np.linalg.norm(outputs, axis=1, keepdims=True)
+            embeddings.append(outputs / self.np.maximum(norms, 1e-12))
+
+        return {'dense_vecs': self.np.vstack(embeddings)}
 
 # --- 状态管理 ---
 # 这个字典将存储每个已加载文件的原始格式 ('shortcut' 或 'system')
@@ -21,12 +74,14 @@ app = Flask(__name__)
 
 # 用于记录最后一次保存的工作流的文件
 LAST_WORKFLOW_FILE = 'last_workflow.txt'
+WORKFLOWS_DIR = 'workflows'
 DEFAULT_WORKFLOW = 'workflow_custom.json'
 
 def get_last_workflow():
     """获取最后一次保存的工作流文件名"""
     if os.path.exists(LAST_WORKFLOW_FILE):
         with open(LAST_WORKFLOW_FILE, 'r', encoding='utf-8') as f:
+            
             return f.read().strip()
     return DEFAULT_WORKFLOW
 
@@ -64,13 +119,16 @@ logging.basicConfig(level=logging.INFO)
 def list_workflows():
     """获取当前目录下所有工作流文件列表和最后保存的文件"""
     try:
-        # 仅匹配当前目录下的JSON文件（不含子目录）
-        workflow_files = [os.path.basename(f) for f in glob.glob('*.json')]
+        # 统一从 workflows/ 目录下扫描可显示的工作流文件
+        workflow_files = [
+            os.path.basename(f) for f in glob.glob(os.path.join(WORKFLOWS_DIR, '*.json'))
+        ]
         logging.info(f"匹配到的工作流文件: {workflow_files}")
 
         if not workflow_files:  # 如果目录为空，确保默认文件存在
-            if not os.path.exists(DEFAULT_WORKFLOW):
-                with open(DEFAULT_WORKFLOW, 'w', encoding='utf-8') as f:
+            default_path = os.path.join(WORKFLOWS_DIR, DEFAULT_WORKFLOW)
+            if not os.path.exists(default_path):
+                with open(default_path, 'w', encoding='utf-8') as f:
                     json.dump({"nodes": {}}, f)
             workflow_files.append(DEFAULT_WORKFLOW)
 
@@ -615,7 +673,7 @@ def load_workflow():
         return jsonify({"error": "无效的文件名"}), 400
         
     try:
-        filepath = os.path.join(os.path.dirname(__file__), filename)
+        filepath = os.path.join(os.path.dirname(__file__), WORKFLOWS_DIR, filename)
         if not os.path.exists(filepath):
             return jsonify({"error": "文件未找到"}), 404
 
@@ -691,7 +749,7 @@ def save_workflow():
                 final_data_to_save = unconvert_values_from_string(workflow_data)
             
         # 安全地构建文件路径
-        filepath = os.path.join(os.path.dirname(__file__), filename)
+        filepath = os.path.join(os.path.dirname(__file__), WORKFLOWS_DIR, filename)
 
         with open(filepath, 'w', encoding='utf-8') as f:
             json.dump(final_data_to_save, f, indent=4, ensure_ascii=False)
@@ -725,7 +783,7 @@ def upload_workflow():
             filename = secure_filename(file.filename)
             
             # 定义保存路径（项目根目录）
-            filepath = os.path.join(os.path.dirname(__file__), filename)
+            filepath = os.path.join(os.path.dirname(__file__), WORKFLOWS_DIR, filename)
             
             # 保存文件
             file.save(filepath)
@@ -786,7 +844,10 @@ class LiteSearcher:
 
         # 3. 初始化 BGE-M3 模型 (仅用于编码 Query)
         print(f"3. 正在加载模型 {model_name}...")
-        self.model = BGEM3FlagModel(model_name, use_fp16=True)
+        if BGEM3FlagModel is not None:
+            self.model = BGEM3FlagModel(model_name, use_fp16=True)
+        else:
+            self.model = OnnxBGEM3Model(model_name)
         print(">>> 初始化完成")
 
     def search(self, query, top_k=5, alpha=0.6):
@@ -841,7 +902,7 @@ global_searcher = None
 SEMANTIC_SEARCH_DATA_PATH = '5_shortcuts_len_30_party_1_no_unreadable_feq_above_eq_25_2474.json'
 SEMANTIC_SEARCH_NAME_VEC_PKL = 'name_vecs_2474.pkl'
 SEMANTIC_SEARCH_DESC_VEC_PKL = 'desc_vecs_2474.pkl'
-SEMANTIC_SEARCH_MODEL_PATH = r'C:\\Users\\王凌云\Desktop\\codes\\RAGdata\bge-m3'
+SEMANTIC_SEARCH_MODEL_PATH = os.getenv('BGE_M3_MODEL_PATH', r'E:\code\bge-m3-modelscope-full')
 
 def init_semantic_searcher():
     """初始化语义搜索器"""
@@ -929,9 +990,11 @@ def find_similar_template():
         
         # 回退方案：基于文件名的简单匹配
         logging.info(f"🔍 [回退方案-文件名匹配] 用户输入: {user_input}")
-        
-        workflow_files = glob.glob('*.json')
-        excluded_files = ['blank_workflow.json', 'workflow_custom.json', 'workflow_default.json', 'last_recommended_tools.json']
+
+        workflow_files = glob.glob(os.path.join(WORKFLOWS_DIR, '*.json'))
+        excluded_files = [
+            'blank_workflow.json', 'workflow_custom.json', 'workflow_default.json',
+        ]
         
         best_match = None
         highest_score = 0
@@ -970,15 +1033,6 @@ def find_similar_template():
         logging.error(f"❌ 查找相似模板时出错: {e}", exc_info=True)
         return jsonify({"error": str(e)}), 500
 
-
-# 确保导入所需模块
-from flask import Flask, request, jsonify, Response, stream_with_context
-import json
-import logging
-from typing import Optional, Dict, Any, Generator, Union
-
-# 假设你的 ai_assistant 已正确初始化
-# app = Flask(__name__)
 
 @app.route('/ai_analysis', methods=['POST'])
 def ai_analysis():
@@ -1421,18 +1475,18 @@ def predict_next_step():
 @app.route('/convert_and_save', methods=['GET'])
 def convert_and_save():
     try:
-        source_filename = '小红书保存图片.json'
-        target_filename = '小红书保存图片-final.shortcut.json'
+        source_file = os.path.join(WORKFLOWS_DIR, '小红书保存图片.json')
+        target_file = os.path.join(WORKFLOWS_DIR, '小红书保存图片-final.shortcut.json')
 
         # 1. Load the internal workflow data
-        with open(source_filename, 'r', encoding='utf-8') as f:
+        with open(source_file, 'r', encoding='utf-8') as f:
             workflow_data = json.load(f)
 
         # 2. Convert it to the shortcut format using the new logic
         shortcut_data = convert_workflow_to_shortcut(workflow_data)
 
         # 3. Save the result to the target file
-        with open(target_filename, 'w', encoding='utf-8') as f:
+        with open(target_file, 'w', encoding='utf-8') as f:
             json.dump(shortcut_data, f, indent=4, ensure_ascii=False)
 
         return jsonify({"success": True, "message": f"Conversion successful. Saved to {target_filename}"})

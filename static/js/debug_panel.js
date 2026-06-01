@@ -1,0 +1,398 @@
+(function () {
+    const state = {
+        enabled: false,
+        maximized: false,
+        actionsCollapsed: false,
+        selectedNodeId: null,
+        trace: [],
+        codeLines: [],
+        nodeOrder: []
+    };
+
+    function getNodes() {
+        if (!window.workflowData || !window.workflowData.nodes) return {};
+        return window.workflowData.nodes;
+    }
+
+    function getNodeId(node, fallbackId) {
+        return node.id || fallbackId;
+    }
+
+    function getOrderedNodes() {
+        const nodes = getNodes();
+        const visited = new Set();
+        const ordered = [];
+
+        const startEntry = Object.entries(nodes).find(([, node]) => node.type === 'start');
+
+        function visit(id) {
+            if (!id || visited.has(id) || !nodes[id]) return;
+            visited.add(id);
+            const node = nodes[id];
+            ordered.push({ id, node });
+
+            ['next', 'true_branch', 'false_branch', 'next_in_loop', 'next_after_loop', 'back'].forEach(key => {
+                if (node[key]) visit(node[key]);
+            });
+        }
+
+        if (startEntry) visit(startEntry[0]);
+
+        Object.entries(nodes)
+            .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+            .forEach(([id]) => visit(id));
+
+        return ordered;
+    }
+
+    function compactValue(value) {
+        if (value === undefined) return null;
+        if (value === null) return null;
+        if (typeof value === 'string') return value.length > 80 ? `${value.slice(0, 80)}...` : value;
+        if (typeof value === 'number' || typeof value === 'boolean') return value;
+        if (Array.isArray(value)) return value.slice(0, 4).map(compactValue);
+        if (typeof value === 'object') {
+            const result = {};
+            Object.entries(value).slice(0, 6).forEach(([key, item]) => {
+                result[key] = compactValue(item);
+            });
+            return result;
+        }
+        return String(value);
+    }
+
+    function findReferences(value, refs = []) {
+        if (!value || typeof value !== 'object') return refs;
+        if (value.Value && value.Value.Type === 'ActionOutput') {
+            refs.push({
+                type: 'ActionOutput',
+                outputName: value.Value.OutputName || value.Value.OutputUUID || 'previous_output'
+            });
+        }
+        if (value.Type === 'Variable' || value.VariableName) {
+            refs.push({
+                type: 'Variable',
+                outputName: value.VariableName || value.OutputName || 'variable'
+            });
+        }
+        Object.values(value).forEach(item => findReferences(item, refs));
+        return refs;
+    }
+
+    function buildTrace() {
+        const variables = {};
+        return state.nodeOrder.map(({ id, node }, index) => {
+            const params = node.tool && node.tool.params ? node.tool.params : {};
+            const references = findReferences(params);
+            const actionName = node.tool ? node.tool.name : node.type;
+            const unsupported = node.type === 'task' && !node.tool;
+            const hasMissingReference = references.some(ref => ref.outputName === 'previous_output');
+            const status = unsupported || hasMissingReference ? 'error' : 'success';
+            const outputName = node.tool && node.tool.output_var
+                ? node.tool.output_var
+                : (node.tool && node.tool.params && node.tool.params.UUID ? `output_${index + 1}` : null);
+
+            if (outputName && status === 'success') {
+                variables[outputName] = `<${node.name || actionName} result>`;
+            }
+
+            const isPhoneStateChange = /notification|alert|message|home|set|open|call|email|save|delete/i.test(actionName || '');
+
+            return {
+                node_id: id,
+                index: index + 1,
+                name: node.name || id,
+                action: actionName,
+                status,
+                input: {
+                    params: compactValue(params),
+                    references
+                },
+                output: status === 'success'
+                    ? {
+                        kind: isPhoneStateChange ? 'phone_state_change' : 'data_return',
+                        value: isPhoneStateChange
+                            ? `${node.name || actionName} updates device/application state`
+                            : `${node.name || actionName} returns mock data`
+                    }
+                    : null,
+                variables: { ...variables },
+                state_change: isPhoneStateChange && status === 'success'
+                    ? { target: actionName, effect: 'mock state updated' }
+                    : {},
+                error: status === 'error'
+                    ? {
+                        reason: unsupported ? '未覆盖动作：缺少 tool 定义' : '变量引用不完整：无法定位 ActionOutput',
+                        suggestion: unsupported ? '补充动作适配器或提供 mock handler' : '检查引用节点输出名称和 UUID'
+                    }
+                    : null
+            };
+        });
+    }
+
+    function buildCodeLines() {
+        const lines = [
+            { text: 'def run_shortcut(context):', nodeId: null },
+            { text: '    variables = {}', nodeId: null },
+            { text: '    phone_state = {}', nodeId: null }
+        ];
+
+        state.nodeOrder.forEach(({ id, node }, index) => {
+            const trace = state.trace.find(item => item.node_id === id);
+            const actionName = node.tool ? node.tool.name : node.type;
+            const safeName = (node.name || id).replace(/["\\]/g, '');
+            const paramKeys = Object.keys(node.tool?.params || {}).filter(key => !key.startsWith('_'));
+            const inputSummary = paramKeys.length
+                ? `{${paramKeys.slice(0, 5).join(', ')}${paramKeys.length > 5 ? ', ...' : ''}}`
+                : '{}';
+            lines.push({ text: '', nodeId: null });
+            lines.push({ text: `    # ${index + 1}. ${safeName}`, nodeId: id });
+            lines.push({ text: `    step_${index + 1}_input = resolve_inputs(${inputSummary})`, nodeId: id });
+
+            if (trace && trace.status === 'error') {
+                lines.push({ text: `    raise MockExecutionError("${trace.error.reason}")`, nodeId: id });
+            } else if (trace && trace.output.kind === 'phone_state_change') {
+                lines.push({ text: `    phone_state.update(run_action("${actionName}", step_${index + 1}_input))`, nodeId: id });
+            } else {
+                lines.push({ text: `    variables["step_${index + 1}"] = run_action("${actionName}", step_${index + 1}_input)`, nodeId: id });
+            }
+        });
+
+        lines.push({ text: '', nodeId: null });
+        lines.push({ text: '    return variables, phone_state', nodeId: null });
+        return lines;
+    }
+
+    function renderNodeList() {
+        const container = document.getElementById('debug-node-list');
+        if (!container) return;
+
+        if (!state.nodeOrder.length) {
+            container.innerHTML = '<div class="debug-empty">暂无工作流节点。</div>';
+            return;
+        }
+
+        container.innerHTML = state.nodeOrder.map(({ id, node }, index) => {
+            const trace = state.trace.find(item => item.node_id === id);
+            const statusClass = trace && trace.status === 'error' ? ' error' : '';
+            const activeClass = state.selectedNodeId === id ? ' active' : '';
+            const actionName = node.tool ? node.tool.name : node.type;
+            return `
+                <button class="debug-node-item${statusClass}${activeClass}" data-node-id="${id}">
+                    <span class="debug-node-name">${index + 1}. ${escapeHtml(node.name || id)}</span>
+                    <span class="debug-node-meta">${escapeHtml(id)} · ${escapeHtml(actionName || 'unknown')}</span>
+                </button>
+            `;
+        }).join('');
+
+        container.querySelectorAll('.debug-node-item').forEach(item => {
+            item.addEventListener('click', () => selectNode(item.dataset.nodeId));
+        });
+    }
+
+    function renderCode() {
+        const container = document.getElementById('debug-code-view');
+        if (!container) return;
+        container.innerHTML = state.codeLines.map((line, index) => {
+            const active = line.nodeId && line.nodeId === state.selectedNodeId ? ' active' : '';
+            const nodeAttr = line.nodeId ? ` data-node-id="${line.nodeId}"` : '';
+            return `<span class="debug-code-line${active}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
+        }).join('');
+    }
+
+    function renderTrace() {
+        const container = document.getElementById('debug-trace-view');
+        if (!container) return;
+        const trace = state.trace.find(item => item.node_id === state.selectedNodeId);
+        if (!trace) {
+            container.innerHTML = '<div class="debug-empty">选择一个节点查看模拟输入、输出、变量和错误。</div>';
+            return;
+        }
+
+        container.innerHTML = `
+            <span class="debug-trace-status ${trace.status === 'error' ? 'error' : ''}">${trace.status}</span>
+            <div class="debug-trace-section">
+                <h4>Input</h4>
+                <pre class="debug-json">${escapeHtml(JSON.stringify(trace.input, null, 2))}</pre>
+            </div>
+            <div class="debug-trace-section">
+                <h4>Output</h4>
+                <pre class="debug-json">${escapeHtml(JSON.stringify(trace.output, null, 2))}</pre>
+            </div>
+            <div class="debug-trace-section">
+                <h4>Variables</h4>
+                <pre class="debug-json">${escapeHtml(JSON.stringify(trace.variables, null, 2))}</pre>
+            </div>
+            <div class="debug-trace-section">
+                <h4>Phone State Change</h4>
+                <pre class="debug-json">${escapeHtml(JSON.stringify(trace.state_change, null, 2))}</pre>
+            </div>
+            ${trace.error ? `
+                <div class="debug-trace-section">
+                    <h4>Error</h4>
+                    <pre class="debug-json">${escapeHtml(JSON.stringify(trace.error, null, 2))}</pre>
+                </div>
+            ` : ''}
+        `;
+    }
+
+    function renderAll() {
+        state.nodeOrder = getOrderedNodes();
+        state.trace = buildTrace();
+        state.codeLines = buildCodeLines();
+        if (!state.selectedNodeId && state.nodeOrder.length) {
+            state.selectedNodeId = state.nodeOrder[0].id;
+        }
+        renderNodeList();
+        renderCode();
+        renderTrace();
+        highlightCanvasNode();
+    }
+
+    function selectNode(nodeId) {
+        state.selectedNodeId = nodeId;
+        renderNodeList();
+        renderCode();
+        renderTrace();
+        highlightCanvasNode();
+    }
+
+    function highlightCanvasNode() {
+        if (!window.d3) return;
+        d3.selectAll('.node')
+            .classed('debug-active', d => state.enabled && d && d.id === state.selectedNodeId)
+            .classed('debug-error', d => {
+                if (!state.enabled || !d) return false;
+                const trace = state.trace.find(item => item.node_id === d.id);
+                return trace && trace.status === 'error';
+            });
+    }
+
+    function toggleDebugPanel(force) {
+        state.actionsCollapsed = document.body.classList.contains('actions-collapsed');
+        state.enabled = typeof force === 'boolean' ? force : !state.enabled;
+        document.body.classList.toggle('debug-mode', state.enabled);
+        const panel = document.getElementById('debug-panel');
+        const button = document.getElementById('debug-mode-btn');
+        if (panel) panel.classList.toggle('hidden', !state.enabled);
+        if (button) button.classList.toggle('active', state.enabled);
+        applyLayoutState();
+        if (state.enabled) renderAll();
+        else {
+            state.maximized = false;
+            applyLayoutState();
+            highlightCanvasNode();
+        }
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    function applyLayoutState() {
+        document.body.classList.toggle('debug-maximized', state.enabled && state.maximized);
+        document.body.classList.toggle('actions-collapsed', state.actionsCollapsed);
+
+        const maximizeButton = document.getElementById('debug-maximize-btn');
+        const actionsButton = document.getElementById('actions-toggle-btn');
+        if (maximizeButton) {
+            maximizeButton.innerHTML = state.maximized
+                ? '<i class="fas fa-down-left-and-up-right-to-center"></i>'
+                : '<i class="fas fa-up-right-and-down-left-from-center"></i>';
+            maximizeButton.title = state.maximized ? '还原 Debug Console' : '放大 Debug Console';
+            maximizeButton.setAttribute('aria-label', maximizeButton.title);
+        }
+        if (actionsButton) {
+            actionsButton.innerHTML = state.actionsCollapsed
+                ? '<i class="fas fa-chevron-right"></i>'
+                : '<i class="fas fa-chevron-left"></i>';
+            actionsButton.title = state.actionsCollapsed ? '显示 Actions' : '隐藏 Actions';
+            actionsButton.setAttribute('aria-label', actionsButton.title);
+            actionsButton.classList.toggle('active', state.actionsCollapsed);
+        }
+    }
+
+    function toggleMaximized() {
+        if (!state.enabled) return;
+        state.maximized = !state.maximized;
+        applyLayoutState();
+    }
+
+    function toggleActionsCollapsed() {
+        state.actionsCollapsed = !state.actionsCollapsed;
+        applyLayoutState();
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    function initResizeHandle() {
+        const handle = document.getElementById('debug-resize-handle');
+        if (!handle) return;
+
+        let startY = 0;
+        let startHeight = 0;
+
+        const onPointerMove = (event) => {
+            const delta = startY - event.clientY;
+            const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+            const minHeight = Math.max(180, Math.round(viewportHeight * 0.22));
+            const maxHeight = Math.max(minHeight, Math.round(viewportHeight * 0.72));
+            const nextHeight = Math.min(maxHeight, Math.max(minHeight, startHeight + delta));
+            document.documentElement.style.setProperty('--debug-panel-height', `${nextHeight}px`);
+        };
+
+        const onPointerUp = () => {
+            document.body.classList.remove('debug-resizing');
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+        };
+
+        handle.addEventListener('pointerdown', (event) => {
+            if (state.maximized) return;
+            const panel = document.getElementById('debug-panel');
+            if (!panel) return;
+            startY = event.clientY;
+            startHeight = panel.getBoundingClientRect().height;
+            document.body.classList.add('debug-resizing');
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            event.preventDefault();
+        });
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const debugButton = document.getElementById('debug-mode-btn');
+        const runAllButton = document.getElementById('debug-run-all-btn');
+        const runSliceButton = document.getElementById('debug-run-slice-btn');
+        const maximizeButton = document.getElementById('debug-maximize-btn');
+        const actionsButton = document.getElementById('actions-toggle-btn');
+
+        if (debugButton) debugButton.addEventListener('click', () => toggleDebugPanel());
+        if (maximizeButton) maximizeButton.addEventListener('click', toggleMaximized);
+        if (actionsButton) actionsButton.addEventListener('click', toggleActionsCollapsed);
+        if (runAllButton) runAllButton.addEventListener('click', renderAll);
+        if (runSliceButton) runSliceButton.addEventListener('click', () => {
+            if (!state.selectedNodeId && state.nodeOrder.length) state.selectedNodeId = state.nodeOrder[0].id;
+            renderAll();
+        });
+        initResizeHandle();
+
+        window.addEventListener('workflow-loaded', () => {
+            if (state.enabled) renderAll();
+        });
+    });
+
+    window.DebugPanel = {
+        refresh: renderAll,
+        selectNode,
+        toggle: toggleDebugPanel,
+        toggleMaximized,
+        toggleActionsCollapsed,
+        isEnabled: () => state.enabled
+    };
+})();

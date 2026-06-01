@@ -182,12 +182,13 @@ function calculateLinkPoints(source, target, type) {
     getSmoothStepPath: (sp, tp) => {
       const dx = tp.x - sp.x;
       const offset = Math.max(50, Math.abs(dx) / 2);
-      return [
+      const points = [
         sp,
         { x: sp.x + offset, y: sp.y },
         { x: tp.x - offset, y: tp.y },
         tp
       ];
+      return nudgePathAwayFromNodes(points, sp, tp, source, target);
     },
 
     /**
@@ -252,6 +253,28 @@ function calculateLinkPoints(source, target, type) {
 
   // 作为 'next'、'parallel' 以及任何其他标准连接的默认处理方式。
   return pathGenerators.getSmoothStepPath(sourcePoint, targetPoint);
+}
+
+function nudgePathAwayFromNodes(points, start, end, source, target) {
+    const minX = Math.min(start.x, end.x);
+    const maxX = Math.max(start.x, end.x);
+    const minY = Math.min(start.y, end.y);
+    const maxY = Math.max(start.y, end.y);
+    const hits = Object.values(nodeMap).filter(node => {
+        if (node.id === source.id || node.id === target.id) return false;
+        return node.x + node.width + 16 > minX &&
+            node.x - 16 < maxX &&
+            node.y + node.height + 16 > minY &&
+            node.y - 16 < maxY;
+    });
+    if (hits.length === 0) {
+        return points;
+    }
+    const direction = start.y <= end.y ? -1 : 1;
+    const nudge = Math.min(72, 24 + hits.length * 10);
+    points[1].y += direction * nudge;
+    points[2].y += direction * nudge;
+    return points;
 }
 
 

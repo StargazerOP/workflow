@@ -259,9 +259,16 @@ function setupSidebar() {
 
     const container = document.getElementById('workflow-container');
     container.ondragover = (event) => {
+        if (container.dataset.modernDropzone === 'true') {
+            return;
+        }
         event.preventDefault();
     };
     container.ondrop = (event) => {
+        const types = Array.from(event.dataTransfer.types || []);
+        if (container.dataset.modernDropzone === 'true' || types.includes('application/x-workflow-tool')) {
+            return;
+        }
         event.preventDefault();
         const nodeData = JSON.parse(event.dataTransfer.getData('application/json'));
         const cleanNodeData = processRawNodeData(nodeData);

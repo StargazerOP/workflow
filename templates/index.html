@@ -6,7 +6,7 @@
     <title>WORKFLOW Studio</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260601000500">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
         /* AI Chat Panel Styles */
@@ -671,6 +671,9 @@
                 <button id="export-shortcut-btn" class="action-btn" title="导出快捷指令">
                     <i class="fas fa-download"></i>
                 </button>
+                <button id="debug-mode-btn" class="action-btn" title="模拟执行调试">
+                    <i class="fas fa-bug"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -681,6 +684,20 @@
         <div class="resize-handle" id="resize-handle"></div>
         <div id="workflow-container">
             <svg id="workflow-canvas"></svg>
+            <div id="canvas-controls" class="canvas-controls" aria-label="画布控制">
+                <button class="canvas-control-btn" data-canvas-action="fit" title="适配画布" aria-label="适配画布">
+                    <i class="fas fa-expand-arrows-alt"></i>
+                </button>
+                <button class="canvas-control-btn" data-canvas-action="zoom-in" title="放大" aria-label="放大">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="canvas-control-btn" data-canvas-action="zoom-out" title="缩小" aria-label="缩小">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button class="canvas-control-btn" data-canvas-action="reset-layout" title="重新整理布局" aria-label="重新整理布局">
+                    <i class="fas fa-magic"></i>
+                </button>
+            </div>
             <div id="agent-container">
             <div id="ai-suggestions" class="absolute -top-14 left-1/2 transform -translate-x-1/2 flex gap-7"></div>
             <div id="agent-input-box"
@@ -703,6 +720,11 @@
                         <button id="history-btn"
                             class="ml-2 p-2 text-muted-foreground hover:text-foreground hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
                             <i class="fas fa-history"></i>
+                        </button>
+                        <button id="agent-toggle-btn"
+                            class="ml-1 p-2 text-muted-foreground hover:text-foreground hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+                            title="收起 AI Agent" aria-label="收起 AI Agent">
+                            <i class="fas fa-chevron-down"></i>
                         </button>
                     </div>
                 </div>
@@ -733,6 +755,41 @@
             </div>
         </div>
         </div>
+
+        <section id="debug-panel" class="debug-panel hidden" aria-label="Mock execution debug panel">
+            <div id="debug-resize-handle" class="debug-resize-handle" title="拖动调整 Debug Console 高度"></div>
+            <div class="debug-toolbar">
+                <div>
+                    <div class="debug-title">Mock Execution Debug</div>
+                    <div class="debug-subtitle">节点级模拟执行、代码映射与错误定位</div>
+                </div>
+                <div class="debug-actions">
+                    <button id="debug-maximize-btn" class="debug-icon-btn" title="放大 Debug Console" aria-label="放大 Debug Console">
+                        <i class="fas fa-up-right-and-down-left-from-center"></i>
+                    </button>
+                    <button id="debug-run-all-btn" class="debug-icon-btn primary" title="全流程执行" aria-label="全流程执行">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button id="debug-run-slice-btn" class="debug-icon-btn" title="片段执行" aria-label="片段执行">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="debug-grid">
+                <div class="debug-pane">
+                    <div class="debug-pane-title">工作流节点</div>
+                    <div id="debug-node-list" class="debug-node-list"></div>
+                </div>
+                <div class="debug-pane code-pane">
+                    <div class="debug-pane-title">转译 Python 代码</div>
+                    <pre id="debug-code-view" class="debug-code-view"></pre>
+                </div>
+                <div class="debug-pane">
+                    <div class="debug-pane-title">模拟执行结果</div>
+                    <div id="debug-trace-view" class="debug-trace-view"></div>
+                </div>
+            </div>
+        </section>
     
     <div id="node-detail-panel" class="hidden">
         <div class="detail-overlay"></div>
@@ -845,18 +902,19 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
     <script src="{{ url_for('static', filename='js/workflow_utils.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/workflow_data.js') }}?v=20251110200600"></script>
-    <script src="{{ url_for('static', filename='js/workflow_layout.js') }}?v=20251110200600"></script>
-    <script src="{{ url_for('static', filename='js/workflow_renderer.js') }}?v=20251110200600"></script>
-    <script src="{{ url_for('static', filename='js/workflow_events.js') }}?v=20251110200600"></script>
-    <script src="{{ url_for('static', filename='js/toolbox.js') }}?v=20251110200600"></script>
+    <script src="{{ url_for('static', filename='js/workflow_layout.js') }}?v=20260601000500"></script>
+    <script src="{{ url_for('static', filename='js/workflow_renderer.js') }}?v=20260602000100"></script>
+    <script src="{{ url_for('static', filename='js/workflow_events.js') }}?v=20260601000500"></script>
+    <script src="{{ url_for('static', filename='js/toolbox.js') }}?v=20260601000500"></script>
     <script src="{{ url_for('static', filename='js/history_manager.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/property_renderer.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/function_blocks.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/workflow_new.js') }}?v=20251110200600"></script>
+    <script src="{{ url_for('static', filename='js/workflow_new.js') }}?v=20260601000500"></script>
     <script src="{{ url_for('static', filename='js/connection_editor.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/ai_agent.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/ai_chat.js') }}?v=20260204225400"></script>
     <script src="{{ url_for('static', filename='js/sidebar_chat.js') }}?v=20251110200600"></script>
+    <script src="{{ url_for('static', filename='js/debug_panel.js') }}?v=20260601000600"></script>
     <script src="{{ url_for('static', filename='js/font-optimization-patch.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

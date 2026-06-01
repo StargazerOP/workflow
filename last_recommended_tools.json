@@ -1,9 +1,0 @@
-{
-    "tool_names": [
-        "is.workflow.actions.openurl",
-        "is.workflow.actions.showwebpage",
-        "is.workflow.actions.getwebpagecontents",
-        "is.workflow.actions.url",
-        "is.workflow.actions.detect.link"
-    ]
-}

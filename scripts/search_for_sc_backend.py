@@ -1,10 +1,13 @@
-#!/user/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""
+语义搜索后端（开发阶段原型代码）。
+注意：Flask 路由已整合到 app.py，此文件保留作为参考。
+如需独立运行，请添加 if __name__ == '__main__': 入口块。
+"""
 import json
 import pickle
 from FlagEmbedding import BGEM3FlagModel
-
-@app.route('/find_similar_template', methods=['POST'])
 
 # ==========================================
 # 1. 定义 LiteSearcher 类 (这个只初始化一次)

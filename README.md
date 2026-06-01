@@ -1,163 +1,552 @@
 # 工作流可视化编辑器
 
-一个基于Web的直观、交互式工作流可视化编辑工具，支持复杂流程的设计与编辑。
+一个基于 Web 的智能工作流可视化编辑平台，集成了 AI 助手、语义搜索、属性渲染等功能，支持 Apple Shortcuts（快捷指令）格式的导入/导出与编辑。
 
-## 项目简介
+---
 
-工作流可视化编辑器是一个使用Flask和D3.js开发的Web应用程序，旨在帮助用户以可视化方式设计、编辑和管理复杂的工作流程。通过直观的拖拽界面和丰富的节点类型，用户可以轻松创建包含条件分支、循环、并行处理等高级流程结构的工作流。该应用适用于业务流程设计、自动化流程编排、数据处理流程等多种场景。
+## 📖 项目简介
 
-## 功能特点
+工作流可视化编辑器是一个使用 Flask + D3.js 开发的 Web 应用程序，旨在帮助用户以可视化方式设计、编辑和管理复杂的工作流程。项目已从最初的简单可视化编辑器，演进为一个集成了 **AI 驱动工作流生成**、**语义模板匹配**、**智能属性渲染**、**双格式互转** 等高级功能的综合平台。
 
-- **丰富的节点类型**：支持普通任务、条件判断、循环、并行处理、遍历等多种节点类型
-- **直观的可视化界面**：节点和连接线采用不同的颜色和样式，易于区分不同类型的流程
-- **交互式编辑**：
-  - 支持节点拖拽定位
-  - 可编辑节点名称和参数
-  - 支持添加新节点和连接
-  - 支持删除节点和连接
-- **画布操作**：支持缩放和平移，方便查看大型工作流
-- **工具箱**：左侧工具箱提供常用组件，可拖拽到画布中创建新节点
+### 核心能力
+
+| 能力 | 说明 |
+|------|------|
+| **可视化编辑** | D3.js 图形渲染，支持拖拽、缩放、平移，节点类型丰富 |
+| **双格式支持** | Apple Shortcuts (.shortcut) ↔ 内部图格式 双向自动转换 |
+| **属性渲染** | 126 个 Action 完整定义，15+ 种参数类型的智能编辑器 |
+| **AI 助手** | 工具推荐、工作流解释、自动生成工作流（四步生成法） |
+| **语义搜索** | BGE-M3 向量模型驱动，支持模板语义匹配 |
+| **功能块分组** | AI 自动将节点分组为逻辑功能块 |
+
+---
+
+## ✨ 功能特点
+
+### 1. 可视化编辑
+
+- **丰富的节点类型**：开始/结束节点、任务节点、条件判断、循环、并行处理
+- **直观的可视化界面**：节点和连接线采用不同颜色和样式，易于区分
+- **交互式编辑**：拖拽定位、编辑名称和参数、添加/删除节点和连接
+- **画布操作**：鼠标滚轮缩放、按住拖拽平移
+- **工具箱**：左侧工具箱提供常用组件，可拖拽到画布创建新节点
 - **自动布局**：智能排列节点位置，避免重叠
-- **数据保存**：支持将工作流保存为JSON格式，方便导入导出和持久化存储
 - **连接编辑器**：支持编辑节点之间的连接关系和条件
+- **历史管理**：支持撤销/重做操作
+- **功能块视图**：AI 自动将节点分组为逻辑功能块，可折叠展开
 
+### 2. 智能属性渲染系统
 
-## 使用说明
+当选中节点时，详情面板根据 Action 定义自动渲染对应的编辑器：
 
-### 基本操作
+| 参数类型 | UI 组件 | 说明 |
+|---------|---------|------|
+| `raw_text` / `raw_int` / `raw_float` | 文本/数字输入框 | 直接输入 |
+| `raw_bool` / `[true, false]` | Toggle 开关 | 点击切换 |
+| 枚举值（固定值列表） | 下拉选择框 | 单选 |
+| `raw_list` | ElementPlus 风格多选框 | 多选标签 |
+| `cite_output` | 输出引用选择器 | 选择前序节点输出 |
+| `cite_var` | 变量引用选择器 | 选择工作流变量 |
+| `default` | 默认值选择器 | 当前日期、剪贴板、询问等 |
+| 多类型参数 | 类型切换器 + 对应编辑器 | 动态切换编辑器 |
 
-1. **查看工作流**：打开应用后，会自动加载示例工作流
-2. **画布操作**：
-   - 缩放：鼠标滚轮
-   - 平移：按住鼠标左键拖动画布
-3. **节点操作**：
-   - 选择节点：点击节点
-   - 移动节点：拖拽节点
-   - 查看节点详情：点击节点
-   - 编辑节点名称和参数：在右侧详情面板中修改
-   - 删除节点：在详情面板中点击"删除节点"按钮
-4. **连接操作**：
-   - 创建连接：从一个节点拖拽到另一个节点
-   - 编辑连接：点击连接线打开连接编辑器
-   - 删除连接：在连接编辑器中点击删除按钮
-5. **添加新节点**：从左侧工具箱拖拽组件到画布中
-6. **保存工作流**：点击右上角"保存工作流"按钮
+**UI 特性**：
+- 两行垂直布局（参数名 + 值）
+- 层级缩进和竖线显示
+- 必填标记 `*`
+- 说明图标 `[i]`（hover 显示 tooltip）
+- 输出变量友好名称显示（`default_output_name` 支持）
 
-### 节点类型说明
+### 3. AI 助手模块
 
-- **普通组件**：执行单个任务的基本组件
-- **条件组件**：根据条件选择不同分支的组件
-- **循环组件**：重复执行特定操作的组件
-- **并行组件**：同时执行多个分支的组件
-- **开始组件**：工作流的起始节点
-- **结束组件**：工作流的结束节点
+集成三大核心功能和一个附加功能：
 
-## 技术栈
+#### 3.1 工具推荐（Tool Suggestion）
+根据用户需求描述，从 126 个工具库中推荐最相关的 3-5 个工具。
 
-- **后端**：Flask (Python)
-- **前端**：
-  - D3.js (可视化图形渲染)
-  - 原生JavaScript (交互逻辑)
-  - HTML5 + CSS3 (界面样式)
-- **数据格式**：JSON
+```
+输入：用户需求描述（如"我想保存图片"）
+输出：推荐的工具列表，包含工具ID、中文名称、功能描述
+```
 
-## 安装与运行
+#### 3.2 解释说明（Explain）
+基于用户选中的节点，智能回答解释性问题或提供修改建议。
+
+- **解释模式**：解释节点在工作流中的功能、目的和数据流
+- **修改模式**：诊断问题、给出修改建议、推荐替代工具
+
+#### 3.3 工作流生成（Generate）
+四步生成法，从零构建完整工作流：
+
+1. **Step 1 - 模板检测**：语义搜索匹配已有模板，有则直接复用
+2. **Step 2 - 工具筛选**：筛选相关工具供 LLM 选择
+3. **Step 3 - LLM 规划**：生成工作流步骤计划（含控制流语法）
+4. **Step 4 - 元数据补齐**：自动填充 Shortcuts 格式元数据
+
+#### 3.4 下一步预测（Next Step Prediction）
+基于当前工作流最后一个节点，预测最可能使用的 3 个下一步工具。
+
+### 4. 语义搜索与模板匹配
+
+基于 BGE-M3 模型的语义搜索引擎：
+
+- 预计算 2474 条 Shortcut 的 name/desc 向量
+- 加权融合相似度（name 60% + desc 40%）
+- 自动匹配最相似的工作流模板
+- 回退方案：文件名关键词匹配
+
+### 5. AI 功能块分组
+
+AI 自动将工作流节点分组成逻辑功能块：
+- 严格保证每个节点只出现一次
+- 自动覆盖所有节点
+- 按执行顺序分组，不交叉不跳跃
+- 控制流节点与其内部节点归入同一功能块
+- 生成短标题（≤15字）和详细说明
+
+---
+
+## 🏗️ 架构设计
+
+### 整体架构
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    前端 (Browser)                        │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
+│  │ D3.js    │ │ Property │ │ AI Chat  │ │ Function  │  │
+│  │ 图形渲染  │ │ Renderer │ │ 交互面板  │ │ Blocks    │  │
+│  └──────────┘ └──────────┘ └──────────┘ └───────────┘  │
+│                         │                                │
+│              HTTP / SSE (流式响应)                        │
+└─────────────────────────┼──────────────────────────────┘
+                          │
+┌─────────────────────────┼──────────────────────────────┐
+│                后端 (Flask + Python)                     │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
+│  │ 格式转换  │ │ AI 助手  │ │ 语义搜索  │ │ API 路由  │  │
+│  │ shortcut │ │ 核心模块  │ │ BGE-M3   │ │ 端点      │  │
+│  │ ↔ graph  │ │          │ │          │ │           │  │
+│  └──────────┘ └──────────┘ └──────────┘ └───────────┘  │
+│                         │                                │
+│              OpenAI 兼容 API (DashScope)                 │
+│              BGE-M3 向量模型 (本地)                       │
+└─────────────────────────────────────────────────────────┘
+```
+
+### 文件结构
+
+```
+workflow/
+├── app.py                          # Flask 应用入口（1481行）
+│   ├── 格式转换逻辑                  # shortcut ↔ 内部图格式双向转换
+│   ├── 语义搜索器 LiteSearcher      # BGE-M3 向量搜索
+│   ├── AI 分析路由                  # /ai_analysis, /ai_group_workflow 等
+│   └── 工作流 CRUD                  # 加载、保存、上传、导出
+│
+├── ai_assistant/                   # AI 助手模块
+│   ├── __init__.py                 # 模块入口，导出 AIAssistant + AIConfig
+│   ├── __main__.py                 # 命令行独立运行入口
+│   ├── config.py                   # 配置类（API key、模型、阈值等）
+│   ├── core.py                     # 核心功能（四步生成法）
+│   ├── prompts.py                  # 提示词构建器
+│   ├── tool_filter.py              # 工具过滤器
+│   └── README.md
+│
+├── actions/                        # Action 定义与配置
+│   ├── action_127.json             # 127 个 Action 完整定义（参数、类型、说明）
+│   ├── regular_format.json         # 属性格式规范（引用/默认值结构）
+│   ├── property_renderer_config.json # 渲染器配置
+│   ├── 5_shortcuts_*.json          # 2474 条 Shortcut 历史数据（语义搜索语料）
+│   ├── SMART_RENDERER_GUIDE.md     # 智能渲染策略文档
+│   ├── QUICK_REFERENCE.md          # 快速参考
+│   ├── UI_DESIGN_GUIDE.md          # UI 设计指南
+│   └── STYLE_COMPARISON.md         # 样式对比
+│
+├── static/                         # 前端静态资源
+│   ├── js/
+│   │   ├── workflow_new.js         # 主工作流逻辑（D3.js 渲染、交互）
+│   │   ├── workflow_renderer.js    # 图形渲染器
+│   │   ├── workflow_layout.js      # 自动布局算法
+│   │   ├── workflow_events.js      # 事件处理（拖拽、点击、连接）
+│   │   ├── workflow_data.js        # 数据管理（节点、连接 CRUD）
+│   │   ├── workflow_utils.js       # 工具函数
+│   │   ├── connection_editor.js    # 连接编辑器
+│   │   ├── toolbox.js              # 左侧工具箱
+│   │   ├── property_renderer.js    # 智能属性渲染器（668行）
+│   │   ├── function_blocks.js      # 功能块视图
+│   │   ├── ai_chat.js              # AI 对话面板
+│   │   ├── ai_agent.js             # AI 代理集成
+│   │   ├── sidebar_chat.js         # 侧边栏聊天
+│   │   ├── history_manager.js      # 撤销/重做管理
+│   │   └── font-optimization-patch.js # 字体优化
+│   ├── css/
+│   │   ├── style.css               # 主样式
+│   │   ├── sidebar_chat.css        # 侧边栏样式
+│   │   └── font-optimization.css   # 字体优化
+│   └── favicon.svg
+│
+├── templates/
+│   └── index.html                  # 主页面模板（~34KB，单文件）
+│
+├── api_desc/                       # API 文档生成工具
+│   ├── 1_generate_unified_api_doc.py
+│   ├── 2_classify_apis.py
+│   ├── 3_create_api_search_tool.py
+│   └── README.md
+│
+├── workflows/                      # 工作流模板
+│   └── default_workflow.json
+│
+├── demo/
+│   └── examples_for_demo.json     # 演示示例
+│
+├── results/                        # 生成结果输出目录
+│
+├── descs/                          # 描述数据目录
+│
+├── name_vecs_2474.pkl              # 名称向量缓存（BGE-M3）
+├── desc_vecs_2474.pkl              # 描述向量缓存（BGE-M3）
+├── last_workflow.txt               # 记录最后保存的工作流文件
+│
+├── 工作流数据文件（根目录）:
+│   ├── workflow_custom.json        # 用户自定义工作流
+│   ├── workflow_exp.json           # 示例工作流
+│   ├── workflow_default.json       # 默认工作流
+│   ├── blank_workflow.json         # 空白工作流模板
+│   └── *.json                      # 其他工作流/模板数据文件
+│
+└── 文档:
+    ├── README.md                   # 本文档（项目总览）
+    ├── PROPERTY_SYSTEM_README.md   # 属性系统说明
+    ├── PROPERTY_SYSTEM_COMPLETE.md # 属性系统完成总结
+    ├── CITE_OUTPUT_IMPLEMENTATION.md # 引用输出功能实现
+    ├── MULTISELECT_IMPLEMENTATION.md # 多选框实现详解
+    └── DEFAULT_OUTPUT_NAME_FEATURE.md # 输出名称功能说明
+```
+
+---
+
+## 🔄 数据流与格式转换
+
+### 双格式支持
+
+系统支持两种工作流数据格式，并在加载/保存时自动检测和转换：
+
+#### Apple Shortcuts 格式（.shortcut）
+```json
+{
+  "WFWorkflowActions": [
+    {
+      "WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
+      "WFWorkflowActionParameters": { "UUID": "xxx", "WFText": "hello" }
+    }
+  ],
+  "WFWorkflowTypes": ["Watch"],
+  "WFWorkflowInputContentItemClasses": ["WFStringContentItem"]
+}
+```
+
+#### 内部图格式（Graph）
+```json
+{
+  "metadata": { "name": "示例工作流" },
+  "nodes": {
+    "node_1": { "type": "start", "name": "开始", "next": "node_2" },
+    "node_2": {
+      "type": "task",
+      "name": "获取文本",
+      "tool": { "name": "is.workflow.actions.gettext", "params": {...} },
+      "next": "node_3"
+    }
+  },
+  "variables": {}
+}
+```
+
+### 转换流程
+
+```
+加载: 检测格式 → shortcut? → convert_shortcut_to_workflow() → 内部图格式 → 前端渲染
+保存: 内部图格式 → 检查原始格式 → shortcut? → convert_workflow_to_shortcut() → 写入文件
+导出: 内部图格式 → convert_workflow_to_shortcut() → .shortcut.json 文件下载
+```
+
+### 控制流处理
+
+转换器完整支持以下控制流结构：
+
+| 控制流 | 内部表示 | Shortcut 表示 |
+|--------|---------|---------------|
+| 条件判断 (If/Else) | `type: "condition"` + `true_branch` / `false_branch` | `WFControlFlowMode: 0/1/2` + `GroupingIdentifier` |
+| 循环 (Repeat) | `type: "loop"` + `next_in_loop` / `next_after_loop` / `back` | `WFControlFlowMode: 0/2` + `GroupingIdentifier` |
+
+---
+
+## 🤖 AI 助手详解
+
+### 配置
+
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `api_key` | DashScope 内置密钥 | OpenAI 兼容 API 密钥 |
+| `base_url` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | API 基础 URL |
+| `model` | `qwen-max` | 模型名称 |
+| `temperature` | `0.3` | 生成温度 |
+| `tools_data_path` | `actions/action_127.json` | 工具数据文件 |
+| `template_semantic_threshold` | `0.45` | 语义搜索匹配阈值 |
+| `template_search_alpha` | `0.6` | 名称 vs 描述权重 |
+
+### 四步生成法详解
+
+**Step 1 - 模板检测**
+1. 语义搜索查找相似模板（相似度 > 0.45）
+2. 文件名关键词匹配（回退方案）
+3. 找到模板 → 直接复用，跳过 Step 2-3
+
+**Step 2 - 工具筛选**
+- 语义搜索（BGE-M3）从 2474 条历史数据中查找相关 Shortcut
+- 提取其中使用的工具 ID
+- 与所有工具做关键词匹配
+- 取 Top 30 工具供 LLM 选择
+
+**Step 3 - LLM 规划**
+- 构建包含工具列表和控制流语法的 Prompt
+- LLM 返回 JSON 格式的工作流步骤计划
+- 支持循环（`loop_start` / `loop_end` + `back`）和条件（`true_branch` / `false_branch`）
+
+**Step 4 - 元数据补齐**
+- 自动填充 6 个必需元数据字段：
+  - `WFWorkflowInputContentItemClasses`
+  - `WFWorkflowNoInputBehavior`
+  - `WFWorkflowTypes`
+  - `WFWorkflowOutputContentItemClasses`
+  - `WFWorkflowHasOutputFallback`
+  - `WFWorkflowHasShortcutInputVariables`
+- 填充通用基础元数据（版本号、图标等）
+
+### 命令行独立使用
+
+```bash
+# 交互模式
+python -m ai_assistant
+
+# 工具推荐
+python -m ai_assistant --mode suggest --input "我想保存图片到相册"
+
+# 解释工作流
+python -m ai_assistant --mode explain --input "这个循环是做什么的" --workflow workflow.json
+
+# 生成工作流
+python -m ai_assistant --mode generate --input "帮我生成一个下载网页图片的工作流"
+
+# 自定义配置
+python -m ai_assistant --base-url "https://api.openai.com/v1" --api-key "sk-xxx" --model "gpt-4"
+```
+
+---
+
+## 🔍 语义搜索
+
+### 技术栈
+
+- **模型**：BGE-M3（BAAI General Embedding），本地运行
+- **数据**：2474 条 Apple Shortcuts 历史数据
+- **向量**：预计算并缓存为 `.pkl` 文件
+- **融合策略**：name 向量 × 0.6 + desc 向量 × 0.4
+
+### 使用场景
+
+1. **模板匹配**：根据用户输入查找最相似的工作流模板
+2. **工具筛选**：在生成工作流时筛选相关工具
+3. **回退方案**：文件名关键词匹配（当语义搜索不可用时）
+
+---
+
+## 🌐 API 端点
+
+| 端点 | 方法 | 说明 |
+|------|------|------|
+| `/` | GET | 主页面 |
+| `/load_workflow` | GET | 加载工作流（自动检测并转换格式） |
+| `/save_workflow` | POST | 保存工作流（根据原始格式决定是否转换） |
+| `/upload_workflow` | POST | 上传 JSON 工作流文件 |
+| `/list_workflows` | GET | 列出所有工作流文件 |
+| `/ai_analysis` | POST | AI 分析（suggest / explain / generate） |
+| `/ai_group_workflow` | POST | AI 自动分组节点为功能块 |
+| `/predict_next_step` | POST | 预测下一个步骤的工具 |
+| `/find_similar_template` | POST | 查找语义相似的工作流模板 |
+| `/save_recommended_tools` | POST | 保存推荐的工具列表 |
+| `/export_for_download` | POST | 导出为 Shortcut 格式并下载 |
+| `/convert_and_save` | GET | 转换并保存（测试用） |
+| `/actions/<filename>` | GET | 提供 actions 目录下的 JSON 配置文件 |
+
+---
+
+## 🚀 安装与运行
 
 ### 环境要求
 
-- Python 3.6+
-- Web浏览器 (推荐Chrome或Firefox)
+- Python 3.10+
+- Web 浏览器（推荐 Chrome 或 Firefox）
+- （可选）BGE-M3 模型用于语义搜索
 
 ### 安装步骤
 
-1. 克隆项目到本地：
+1. 克隆项目：
    ```bash
-   git clone https://github.com/yourusername/test_workflow_ui.git
-   cd test_workflow_ui
+   git clone <repository-url>
+   cd workflow
    ```
 
-2. 安装Python依赖：
+2. 安装 Python 依赖：
    ```bash
-   pip install flask
+   pip install flask openai FlagEmbedding
    ```
 
-3. 运行应用：
+3. （可选）准备语义搜索数据：
+   - 将 BGE-M3 模型放到指定路径（或修改 `ai_assistant/config.py` 中的路径）
+   - 确保 `.pkl` 向量文件和 Shortcut 数据 JSON 存在
+
+4. 运行应用：
    ```bash
    python app.py
    ```
 
-4. 在浏览器中访问：
+5. 在浏览器中访问：
    ```
    http://127.0.0.1:5000
    ```
 
-## 项目结构
+---
 
-```
-test_workflow_ui/
-├── app.py                 # Flask应用程序入口
-├── workflow_exp.json      # 示例工作流数据
-├── workflow_custom.json   # 用户保存的工作流数据
-├── static/
-│   ├── css/
-│   │   └── style.css      # 样式文件
-│   └── js/
-│       ├── workflow_new.js# 主要工作流逻辑
-│       ├── connection_editor.js # 连接编辑器组件
-│       └── toolbox.js     # 工具箱组件
-├── templates/
-│   └── index.html         # 主页面模板
-└── README.md              # 项目说明文档
-```
+## 📋 使用说明
 
-## 数据格式
+### 基本操作
 
-工作流数据以JSON格式存储，包含节点信息和连接关系。系统会自动将所有数值转换为字符串格式，以确保数据一致性。示例数据存储在`workflow_exp.json`文件中，用户自定义的工作流保存在`workflow_custom.json`文件中。
+| 操作 | 方式 |
+|------|------|
+| **查看工作流** | 打开应用后自动加载上次保存的工作流 |
+| **缩放画布** | 鼠标滚轮 |
+| **平移画布** | 按住鼠标左键拖动画布空白区域 |
+| **选择节点** | 点击节点 |
+| **移动节点** | 拖拽节点 |
+| **查看/编辑详情** | 点击节点，在右侧详情面板修改参数 |
+| **删除节点** | 在详情面板中点击"删除节点" |
+| **创建连接** | 从一个节点拖拽到另一个节点 |
+| **编辑连接** | 点击连接线打开连接编辑器 |
+| **添加节点** | 从左侧工具箱拖拽组件到画布 |
+| **保存工作流** | 点击右上角"保存工作流"按钮 |
 
-## 开发与扩展
+### 节点类型
+
+| 类型 | 图标颜色 | 说明 |
+|------|---------|------|
+| 开始节点 | 绿色 | 工作流的入口 |
+| 结束节点 | 红色 | 工作流的出口 |
+| 任务节点 | 蓝色 | 执行单个 Action |
+| 条件节点 | 橙色 | If/Else 条件判断 |
+| 循环节点 | 紫色 | Repeat/Loop 循环 |
+| 条件结束 | 灰色 | 条件块结束标记 |
+| 循环结束 | 灰色 | 循环块结束标记 |
+
+### AI 功能使用
+
+1. **工具推荐**：在 AI 面板输入需求描述，选择"工具推荐"模式
+2. **解释节点**：选中节点后，在 AI 面板输入问题，选择"解释"模式
+3. **生成工作流**：在 AI 面板输入需求描述，选择"生成"模式
+4. **功能块分组**：点击"AI 分组"按钮自动将节点分组
+5. **下一步预测**：选中最后一个节点，系统自动推荐可能的下一步工具
+
+---
+
+## 🛠️ 开发与扩展
+
+### 添加新 Action 定义
+
+1. 在 `actions/action_127.json` 中添加 Action 定义：
+   ```json
+   {
+     "is.workflow.actions.newaction": {
+       "doc": "新Action的描述",
+       "paras": {
+         "参数名": [["类型"], "required/optional", "参数说明"]
+       },
+       "default_output_name": "友好的输出名称"
+     }
+   }
+   ```
+2. 系统会自动识别并渲染对应的属性编辑器
+
+### 添加新的参数类型
+
+1. 在 `actions/regular_format.json` 中定义格式
+2. 在 `static/js/property_renderer.js` 的 `createEditorByType()` 中添加编辑器
+3. 更新 `isPropertyFormatType()` 函数
+4. 在 `static/css/style.css` 中添加样式
 
 ### 添加新节点类型
 
-1. 在`static/js/toolbox.js`的`toolboxItems`数组中添加新节点模板
-2. 在`static/js/workflow_new.js`的`getNodeTypeDescription`函数中添加类型描述
-3. 在`static/css/style.css`中添加相应的样式
+1. 在 `static/js/toolbox.js` 的 `toolboxItems` 数组中添加模板
+2. 在 `static/js/workflow_new.js` 中添加类型描述和渲染逻辑
+3. 在 `static/css/style.css` 中添加样式
 
-### 修改节点布局算法
+### 修改布局算法
 
-1. 在`static/js/workflow_new.js`的`calculateLayout`函数中修改布局逻辑
+- 编辑 `static/js/workflow_layout.js` 中的 `calculateLayout` 函数
 
-### 自定义连接线样式
+### 自定义 AI 模型
 
-1. 在`static/css/style.css`中修改`.link`相关样式
-2. 在`static/js/workflow_new.js`的`drawLinks`函数中修改连接线渲染方式
+支持任何 OpenAI 兼容 API：
+```bash
+# 环境变量方式
+export OPENAI_API_KEY="sk-xxx"
+export OPENAI_BASE_URL="https://api.openai.com/v1"
+export LLM_MODEL="gpt-4"
 
-### 后端API
+# 或命令行参数
+python -m ai_assistant --base-url "https://your-service.com/v1" --api-key "your-key" --model "your-model"
+```
 
-应用提供两个主要API端点：
-- `/load_workflow` (GET): 加载示例工作流
-- `/save_workflow` (POST): 保存用户自定义工作流
+---
 
-## 注意事项
+## 📊 技术栈
+
+| 层级 | 技术 | 用途 |
+|------|------|------|
+| **后端** | Flask (Python) | HTTP 服务、路由、格式转换 |
+| **AI** | OpenAI 兼容 API (DashScope) | LLM 调用（工具推荐、解释、生成） |
+| **向量搜索** | BGE-M3 / FlagEmbedding | 语义搜索与模板匹配 |
+| **前端渲染** | D3.js | 工作流图形可视化 |
+| **前端交互** | 原生 JavaScript | 交互逻辑、事件处理 |
+| **样式** | HTML5 + CSS3 | 界面样式 |
+| **数据格式** | JSON | 工作流数据持久化 |
+| **流式通信** | Server-Sent Events (SSE) | AI 响应流式输出 |
+
+---
+
+## ⚠️ 注意事项
 
 - 该应用为开发环境版本，不适合直接用于生产环境
-- 建议在Chrome或Firefox浏览器中使用
-- 大型工作流可能需要调整性能优化
-- 所有数据值在保存时都会转换为字符串格式
+- 建议在 Chrome 或 Firefox 浏览器中使用
+- 语义搜索功能需要本地运行 BGE-M3 模型（约 2GB 显存）
+- 大型工作流（100+ 节点）可能需要调整性能优化
+- 所有数据值在内部以字符串格式存储，保存时自动恢复类型
 
-## 许可证
+---
 
-本项目采用MIT许可证。详见[MIT许可证](https://opensource.org/licenses/MIT)。
+## 📝 更新日志
 
-## 贡献指南
+- **v2.0** (2025-04): AI 助手模块化重构，四步生成法，语义搜索集成
+- **v1.5** (2025-02): 功能块分组、AI 代理面板、流式响应优化
+- **v1.4** (2025-01): 属性渲染系统完善，多选框实现，输出名称优化
+- **v1.3** (2024-11): 智能属性渲染器，类型切换器，引用输出选择器
+- **v1.2** (2024-10): 双格式转换（shortcut ↔ graph），语义搜索器
+- **v1.1** (2024-09): AI 助手初版（工具推荐、解释、生成）
+- **v1.0** (2023-10): 初始版本，基础可视化编辑功能
 
-欢迎提交问题报告和功能请求。如果您想贡献代码，请先创建一个Issue讨论您的想法，然后提交Pull Request。
+---
 
-## 作者
+## 📄 许可证
 
-[您的名字]
-
-## 更新日志
-
-- **1.0.0** (2023-10-01): 初始版本发布 
-
-
+本项目采用 MIT 许可证。

@@ -118,7 +118,10 @@ global_searcher = None
 SEMANTIC_SEARCH_DATA_PATH = '5_shortcuts_len_30_party_1_no_unreadable_feq_above_eq_25_2474.json'
 SEMANTIC_SEARCH_NAME_VEC_PKL = 'name_vecs_2474.pkl'
 SEMANTIC_SEARCH_DESC_VEC_PKL = 'desc_vecs_2474.pkl'
-SEMANTIC_SEARCH_MODEL_PATH = r'C:\\Users\\王凌云\Desktop\\codes\\RAGdata\bge-m3'
+SEMANTIC_SEARCH_MODEL_PATH = (
+    os.getenv('BGE_M3_MODEL_PATH') or
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models', 'bge-m3')
+)
 
 # ==========================================
 # 初始化语义搜索器

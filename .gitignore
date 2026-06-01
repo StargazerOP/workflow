@@ -1,18 +1,30 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
 
-# Other files and folders
+# IDE
+.idea/
+.vscode/
 .settings/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# Project runtime files
+last_workflow.txt
+last_recommended_tools.json
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# Workflow history (timestamped auto-saves)
+workflow_history/
+
+# Archive files
+*.zip
+
+# Large data / vector files (optional — uncomment if not want to track)
+# *.pkl
+# *_shortcuts_*.json
+
+# OS
+.DS_Store
+Thumbs.db

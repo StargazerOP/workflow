@@ -84,6 +84,10 @@ function drawWorkflow() {
     }
 }
 
+function getLinkDomId(sourceId, targetId, type) {
+    const safeType = String(type || 'next').replace(/[^a-zA-Z0-9_-]/g, '_');
+    return `link-${sourceId}-${targetId}-${safeType}`;
+}
 
 // 绘制连接线
 function drawLinks() {
@@ -188,7 +192,7 @@ function drawLinks() {
         .enter()
         .append('path')
         .attr('class', d => `link link-${d.type}`)
-        .attr('id', d => `link-${d.source.id}-${d.target.id}`)
+        .attr('id', d => getLinkDomId(d.source.id, d.target.id, d.type))
         .style('opacity', 0); // 初始透明度为0，用于动画
     
     // 为不同类型的连接设置不同的箭头标记并添加渐变动画
@@ -1798,6 +1802,9 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         if (event.target.tagName.toLowerCase() !== 'input' && event.target.tagName.toLowerCase() !== 'select') {
             d3.selectAll('.node').classed('node-selected', false); // 取消所有节点选中状态
             d3.select(this).classed('node-selected', true); // 选中当前节点
+            if (window.DebugPanel && window.DebugPanel.isEnabled && window.DebugPanel.isEnabled()) {
+                window.DebugPanel.selectNode(d.id);
+            }
         }
     });
 }
@@ -1884,57 +1891,98 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .style('user-select', 'none')
                 .text(block.description || '功能块');
         } else {
-            // 折叠状态：文本在中间，展示标题 + 详细说明 + 节点数
             const centerX = block.bounds.x + block.bounds.width / 2;
             const centerY = block.bounds.y + block.bounds.height / 2;
-            
-            // 主标题（居中，可编辑）
-            const mainText = textGroup.append('text')
+            const availableChars = Math.max(12, Math.floor((block.bounds.width - 72) / 10));
+            const truncateText = (value, maxChars) => {
+                const text = String(value || '');
+                return text.length > maxChars ? `${text.slice(0, maxChars - 1)}...` : text;
+            };
+
+            rect
+                .style('fill', 'rgba(239, 246, 255, 0.94)')
+                .style('stroke', 'rgba(37, 99, 235, 0.48)')
+                .style('stroke-width', 2.5)
+                .style('filter', 'drop-shadow(0 8px 18px rgba(15, 23, 42, 0.10))');
+
+            textGroup.append('circle')
+                .attr('cx', centerX)
+                .attr('cy', centerY - 56)
+                .attr('r', 16)
+                .style('fill', '#dbeafe')
+                .style('stroke', '#bfdbfe')
+                .style('stroke-width', 1.5)
+                .style('pointer-events', 'none');
+
+            textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY - 10)
+                .attr('y', centerY - 50)
+                .attr('text-anchor', 'middle')
+                .style('font-size', '15px')
+                .style('font-weight', '800')
+                .style('fill', '#2563eb')
+                .style('pointer-events', 'none')
+                .style('user-select', 'none')
+                .text('Fn');
+
+            textGroup.append('text')
+                .attr('x', centerX)
+                .attr('y', centerY - 20)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'description')
                 .attr('data-block-id', block.id)
-                .style('font-size', '15px')
-                .style('font-weight', '600')
-                .style('fill', '#252529')
+                .style('font-size', '21px')
+                .style('font-weight', '750')
+                .style('fill', '#0f172a')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('cursor', 'pointer')
                 .style('user-select', 'none')
-                .text(block.description || '功能块');
-            
-            // 第二行：详细说明（始终显示，可编辑，如果没有则显示占位符）
+                .text(truncateText(block.description || '\u529f\u80fd\u5757', availableChars));
+
             const hasDetail = block.detail && block.detail.trim().length > 0;
-            const detailText = textGroup.append('text')
+            textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY + 6)
+                .attr('y', centerY + 8)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'detail')
                 .attr('data-block-id', block.id)
-                .style('font-size', '12px')
-                .style('font-weight', '400')
-                .style('fill', hasDetail ? '#6b7280' : '#9ca3af')
+                .style('font-size', '14px')
+                .style('font-weight', '500')
+                .style('fill', hasDetail ? '#475569' : '#94a3b8')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('cursor', 'pointer')
                 .style('user-select', 'none')
                 .style('font-style', hasDetail ? 'normal' : 'italic')
-                .text(hasDetail ? block.detail.trim() : '双击添加详细说明...');
+                .text(truncateText(hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...', availableChars + 8));
 
-            // 第三行：节点数量（始终展示，不可编辑）
-            const countY = hasDetail ? (centerY + 22) : (centerY + 6);
+            const countText = `\u5305\u542b ${nodeCount} \u4e2a\u8282\u70b9`;
+            const countY = centerY + 38;
+            const countWidth = Math.max(104, String(countText).length * 10 + 28);
+            textGroup.append('rect')
+                .attr('x', centerX - countWidth / 2)
+                .attr('y', countY - 17)
+                .attr('width', countWidth)
+                .attr('height', 24)
+                .attr('rx', 12)
+                .attr('ry', 12)
+                .style('fill', '#ffffff')
+                .style('stroke', '#dbeafe')
+                .style('stroke-width', 1)
+                .style('pointer-events', 'none');
+
             textGroup.append('text')
                 .attr('x', centerX)
                 .attr('y', countY)
                 .attr('text-anchor', 'middle')
-                .style('font-size', '12px')
-                .style('font-weight', '400')
-                .style('fill', '#9ca3af')
+                .style('font-size', '13px')
+                .style('font-weight', '700')
+                .style('fill', '#2563eb')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('pointer-events', 'none')
                 .style('user-select', 'none')
-                .text(`包含 ${nodeCount} 个节点`);
+                .text(countText);
         }
-        
+
         // 双击文本时启动内联编辑
         textGroup.selectAll('text[data-edit-type]').on('dblclick', function(event) {
             event.stopPropagation();
@@ -2139,11 +2187,17 @@ function updateConnectedLinks(node) {
     // 查找所有与该节点相连的连接线
     Object.values(nodeMap).forEach(sourceNode => {
         sourceNode.children.forEach(child => {
+            if (child.type === 'join' || child.type === 'next_after_loop') {
+                return;
+            }
             if (child.nodeId === node.id || sourceNode.id === node.id) {
                 const source = sourceNode;
                 const target = nodeMap[child.nodeId];
-                const linkId = `link-${source.id}-${target.id}`;
-                const linkElement = d3.select(`#${linkId}`);
+                if (!target) {
+                    return;
+                }
+                const linkId = getLinkDomId(source.id, target.id, child.type);
+                const linkElement = d3.select(document.getElementById(linkId));
                 
                 if (!linkElement.empty()) {
                     const points = calculateLinkPoints(source, target, child.type);

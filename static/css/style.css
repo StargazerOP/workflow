@@ -80,6 +80,63 @@
     box-sizing: border-box;
 }
 
+#agent-container.agent-collapsed {
+    width: 48px;
+    max-width: 48px;
+    left: auto;
+    right: 18px;
+    transform: none;
+    padding: 0;
+}
+
+#agent-container.agent-collapsed #ai-suggestions,
+#agent-container.agent-collapsed #ai-mode-selector,
+#agent-container.agent-collapsed #history-btn,
+#agent-container.agent-collapsed #agent-point-edit-prompt,
+#agent-container.agent-collapsed #selected-nodes-container,
+#agent-container.agent-collapsed #agent-input-box > .p-4,
+#agent-container.agent-collapsed #agent-input-box > .flex.items-center.justify-between.px-4 {
+    display: none !important;
+}
+
+#agent-container.agent-collapsed #agent-input-box > .flex.items-center.justify-between.p-4 {
+    display: flex !important;
+}
+
+#agent-container.agent-collapsed #agent-input-box > .flex.items-center.justify-between.p-4 > .flex.items-center.gap-1 {
+    display: flex !important;
+}
+
+#agent-container.agent-collapsed #agent-input-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+#agent-container.agent-collapsed #agent-input-box > .flex.items-center.justify-between.p-4 {
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+    border-bottom: 0;
+}
+
+#agent-container.agent-collapsed #agent-input-box .flex.items-center.gap-2 {
+    display: none;
+}
+
+#agent-container.agent-collapsed #agent-toggle-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    color: #2563eb;
+    background: #eff6ff;
+}
+
 body {
     font-family: 'Inter', 'Roboto', 'Microsoft YaHei', Arial, sans-serif;
     line-height: 1.6;
@@ -100,6 +157,55 @@ button {
     height: calc(100vh - 64px); /* 减去header高度 */
     width: 100%;
     position: relative;
+    overflow: hidden;
+}
+
+body.actions-collapsed:not(.debug-mode) #toolbox-container {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    flex: 0 0 44px !important;
+    flex-basis: 44px !important;
+    overflow: hidden;
+}
+
+body.actions-collapsed:not(.debug-mode) #toolbox-container > * {
+    visibility: hidden;
+}
+
+body.actions-collapsed:not(.debug-mode) #toolbox-container .toolbox-header-container,
+body.actions-collapsed:not(.debug-mode) #toolbox-container .toolbox-header-controls,
+body.actions-collapsed:not(.debug-mode) #toolbox-container #actions-toggle-btn,
+body.actions-collapsed:not(.debug-mode) #toolbox-container #actions-toggle-btn * {
+    visibility: visible;
+}
+
+body.actions-collapsed:not(.debug-mode) #toolbox-container .toolbox-header-container {
+    justify-content: center;
+    padding: 8px 5px;
+}
+
+body.actions-collapsed:not(.debug-mode) #toolbox-container .toolbox-title,
+body.actions-collapsed:not(.debug-mode) #toolbox-container .toolbox-search-button,
+body.actions-collapsed:not(.debug-mode) #resize-handle {
+    display: none;
+}
+
+body.actions-collapsed:not(.debug-mode) #toolbox-container::after {
+    content: 'Actions';
+    visibility: visible;
+    position: absolute;
+    inset: 48px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    pointer-events: none;
 }
 
 .hidden {
@@ -182,14 +288,25 @@ header h1 {
 .action-btn {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 6px;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
     font-size: 0.9rem;
     font-weight: 500;
     transition: all 0.2s ease-in-out;
-    border: none;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
     cursor: pointer;
+}
+
+.action-btn:hover,
+.action-btn.active {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
 }
 
 .action-btn i {
@@ -283,10 +400,49 @@ header h1 {
 
 #workflow-container {
     flex: 1;
-    overflow: auto;
+    overflow: hidden;
     min-width: 300px;
     margin: 0;
     position: relative; /* 成为 agent-container 的定位上下文 */
+}
+
+.canvas-controls {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(10px);
+}
+
+.canvas-control-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    color: #475569;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.canvas-control-btn:hover {
+    color: #155aef;
+    background: #eef4ff;
+}
+
+.canvas-control-btn:active {
+    transform: scale(0.96);
 }
 
 #workflow-canvas {
@@ -305,6 +461,419 @@ header h1 {
 }
 
 /* ==========================================================================
+   Mock Execution Debug UI
+   ========================================================================== */
+
+body.debug-mode .main-container {
+    display: grid;
+    grid-template-columns: 320px 6px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--debug-panel-height, 34vh);
+}
+
+body.debug-mode.actions-collapsed .main-container {
+    grid-template-columns: 44px 0 minmax(0, 1fr);
+}
+
+body.debug-mode #toolbox-container {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 320px;
+    min-height: 0;
+    transition: width 0.18s ease;
+}
+
+body.debug-mode.actions-collapsed #toolbox-container {
+    width: 44px;
+    overflow: hidden;
+}
+
+body.debug-mode.actions-collapsed #toolbox-container > * {
+    visibility: hidden;
+}
+
+body.debug-mode.actions-collapsed #toolbox-container .toolbox-header-container,
+body.debug-mode.actions-collapsed #toolbox-container .toolbox-header-controls,
+body.debug-mode.actions-collapsed #toolbox-container #actions-toggle-btn,
+body.debug-mode.actions-collapsed #toolbox-container #actions-toggle-btn * {
+    visibility: visible;
+}
+
+body.debug-mode.actions-collapsed #toolbox-container .toolbox-header-container {
+    position: relative;
+    z-index: 2;
+    justify-content: center;
+    padding: 8px 5px;
+}
+
+body.debug-mode.actions-collapsed #toolbox-container .toolbox-title,
+body.debug-mode.actions-collapsed #toolbox-container .toolbox-search-button {
+    display: none;
+}
+
+body.debug-mode.actions-collapsed #toolbox-container::after {
+    content: 'Actions';
+    visibility: visible;
+    position: absolute;
+    inset: 48px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    pointer-events: none;
+}
+
+body.debug-mode #resize-handle {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+body.debug-mode.actions-collapsed #resize-handle {
+    display: none;
+}
+
+body.debug-mode #workflow-container {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.debug-mode #agent-container {
+    display: none;
+}
+
+body.debug-mode.debug-maximized #workflow-container {
+    grid-row: 1 / span 2;
+}
+
+.debug-panel {
+    grid-column: 3;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+    border-top: 1px solid #d9e2ef;
+    border-left: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.debug-resize-handle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: ns-resize;
+    z-index: 5;
+}
+
+.debug-resize-handle::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 56px;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #cbd5e1;
+}
+
+body.debug-resizing {
+    cursor: ns-resize;
+    user-select: none;
+}
+
+body.debug-mode.debug-maximized .debug-panel {
+    grid-row: 1 / span 2;
+    z-index: 260;
+    box-shadow: 0 -20px 60px rgba(15, 23, 42, 0.16);
+}
+
+body.debug-mode.debug-maximized .debug-grid {
+    grid-template-columns: 280px minmax(0, 1.2fr) minmax(360px, 0.9fr);
+}
+
+.debug-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #d9e2ef;
+    background: #ffffff;
+}
+
+.debug-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.debug-subtitle {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.debug-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.debug-icon-btn,
+.toolbox-icon-button {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.debug-icon-btn:hover,
+.toolbox-icon-button:hover,
+.toolbox-icon-button.active {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+.debug-icon-btn.primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.debug-icon-btn.primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+.debug-grid {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) minmax(320px, 0.9fr);
+    gap: 10px;
+    padding: 10px;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.debug-pane {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #d9e2ef;
+    border-radius: 8px;
+}
+
+.debug-pane-title {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5edf6;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.debug-node-list,
+.debug-code-view,
+.debug-trace-view {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.debug-node-item {
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    background: transparent;
+    border-bottom: 1px solid #eef2f7;
+    color: #1e293b;
+}
+
+.debug-node-item:hover,
+.debug-node-item.active {
+    background: #eff6ff;
+}
+
+.debug-node-item.error {
+    border-left: 3px solid #ef4444;
+}
+
+.debug-node-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.debug-node-meta {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.debug-code-view {
+    margin: 0;
+    padding: 8px 0;
+    font-size: 12px;
+    line-height: 1.55;
+    background: #0f172a;
+    color: #dbeafe;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.debug-code-line {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    min-height: 19px;
+    white-space: pre;
+    overflow-wrap: anywhere;
+}
+
+.debug-code-line.blank {
+    min-height: 8px;
+}
+
+.debug-line-number {
+    padding: 0 10px 0 0;
+    text-align: right;
+    color: #64748b;
+    user-select: none;
+}
+
+.debug-line-text {
+    min-width: 0;
+    padding: 0 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.debug-code-line.active {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.debug-code-line.active .debug-line-number {
+    color: #bfdbfe;
+}
+
+.debug-trace-view {
+    padding: 12px;
+}
+
+.debug-trace-status {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.debug-trace-status.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.debug-trace-section {
+    margin-top: 12px;
+}
+
+.debug-trace-section h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.debug-json {
+    margin: 0;
+    padding: 10px;
+    max-height: 120px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.debug-empty {
+    padding: 18px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.node.debug-active .node-shape {
+    stroke: #f59e0b !important;
+    stroke-width: 4px !important;
+    filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.65));
+}
+
+.node.debug-error .node-shape {
+    stroke: #ef4444 !important;
+    stroke-width: 4px !important;
+}
+
+@media (max-width: 1200px) {
+    body.debug-mode .main-container {
+        grid-template-columns: 280px 6px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) var(--debug-panel-height, 38vh);
+    }
+
+    body.debug-mode.actions-collapsed .main-container {
+        grid-template-columns: 44px 0 minmax(0, 1fr);
+    }
+
+    body.debug-mode #toolbox-container {
+        width: 280px;
+    }
+
+    body.debug-mode.actions-collapsed #toolbox-container {
+        width: 44px;
+    }
+
+    .debug-grid {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .debug-pane:last-child {
+        display: none;
+    }
+}
+
+/* ==========================================================================
    4. 节点样式 - 现代化三部分布局
    ========================================================================== */
 
@@ -313,20 +882,18 @@ header h1 {
 }
 
 .node-shape {
-    stroke: none; /* 完全移除边框 */
-    stroke-width: 0;
+    stroke: rgba(148, 163, 184, 0.32);
+    stroke-width: 1px;
     fill: #FFFFFF;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.06));
-    rx: 14px;  /* 更大的圆角，参考设计 */
-    ry: 14px;
+    filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.06));
     width: var(--node-width, 320px);  /* 稍微加宽以容纳三部分布局 */
     transition: all 0.2s ease;
 }
 
 .node:hover .node-shape {
-    stroke: none !important; /* 移除悬浮边框 */
-    stroke-width: 0 !important;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15)) !important;
+    stroke: rgba(41, 112, 255, 0.42) !important;
+    stroke-width: 1px !important;
+    filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.13)) !important;
     transform: translateY(-1px);
 }
 
@@ -1027,21 +1594,67 @@ header h1 {
 .link {
     fill: none;
     stroke: var(--link-default);
-    stroke-width: 2px;
+    stroke-width: 1.7px;
     stroke-linecap: round;
     stroke-linejoin: round;
+    opacity: 0.42;
     transition: all 0.2s ease;
 }
 
 .link:hover {
-    stroke-width: 3px;
+    opacity: 0.92;
+    stroke-width: 2.8px;
     cursor: pointer;
 }
 
 .link-selected {
     stroke-width: 3px !important;
     stroke: var(--color-accent) !important;
+    opacity: 1 !important;
     filter: drop-shadow(var(--highlight-glow));
+}
+
+.link.link-related {
+    opacity: 0.96 !important;
+    stroke-width: 2.8px !important;
+    filter: drop-shadow(0 0 5px rgba(41, 112, 255, 0.20));
+}
+
+/* Coze / n8n style: keep canvas nodes compact; full params stay in the detail drawer. */
+.node-header {
+    padding: 10px 12px;
+    margin: -1px -1px 10px -1px;
+}
+
+.node-content {
+    padding: 0 12px;
+    margin-bottom: 6px;
+    overflow: hidden;
+}
+
+.node-params-row {
+    min-height: 26px;
+    margin: 5px 0;
+}
+
+.node-params-label {
+    min-width: 54px;
+    font-size: 9px;
+}
+
+.node-footer {
+    margin-top: 6px;
+    padding: 7px 12px 0;
+    min-height: 44px;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.node-footer-desc {
+    font-size: 11px;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .link-true { stroke: var(--link-true); }
@@ -2961,6 +3574,12 @@ select.input:focus {
     padding: 16px 16px 8px 16px; /* 上方margin增大，下方margin减小 */
 }
 
+.toolbox-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 /* 工具栏标题 - 现代化样式 */
 .toolbox-title {
     text-align: left;
@@ -3011,24 +3630,7 @@ select.input:focus {
 
 /* 搜索按钮样式 */
 .toolbox-search-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    border: none; /* 移除边框 */
-    background-color: transparent; /* 透明背景 */
-    color: #666666;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
     z-index: 2;
-}
-
-.toolbox-search-button:hover {
-    background-color: #f0f0f0;
-    color: #333333;
 }
 
 /* 搜索输入框容器 */
@@ -3305,6 +3907,10 @@ select.input:focus {
     box-sizing: border-box;
 }
 
+#agent-container {
+    transition: width 0.18s ease, max-width 0.18s ease, left 0.18s ease, right 0.18s ease, transform 0.18s ease;
+}
+
 #ai-suggestions {
     position: absolute;
     top: -3.5rem; /* -56px */
@@ -3397,6 +4003,22 @@ select.input:focus {
 }
 
 #history-btn:hover {
+    color: #111827;
+    background-color: #f3f4f6;
+}
+
+#agent-toggle-btn {
+    margin-left: 0.25rem;
+    padding: 0.5rem;
+    color: #6b7280;
+    border-radius: 9999px;
+    transition: color 0.2s, background-color 0.2s, transform 0.16s ease;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+#agent-toggle-btn:hover {
     color: #111827;
     background-color: #f3f4f6;
 }

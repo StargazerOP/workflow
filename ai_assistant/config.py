@@ -34,7 +34,7 @@ class AIConfig:
     semantic_search_data_path: str = '5_shortcuts_len_30_party_1_no_unreadable_feq_above_eq_25_2474.json'
     semantic_search_name_vec_pkl: str = 'name_vecs_2474.pkl'
     semantic_search_desc_vec_pkl: str = 'desc_vecs_2474.pkl'
-    semantic_search_model_path: str = r'C:\Users\王凌云\Desktop\codes\RAGdata\bge-m3'
+    semantic_search_model_path: str = field(default_factory=lambda: os.getenv('BGE_M3_MODEL_PATH', ''))
     semantic_search_threshold: float = 0.45
     
     # ==========================================
@@ -53,14 +53,11 @@ class AIConfig:
     # 排除的模板文件列表（这些文件不参与模板匹配）
     excluded_templates: List[str] = field(default_factory=lambda: [
         'blank_workflow.json',
-        'workflow_custom.json', 
         'workflow_default.json',
-        'last_recommended_tools.json',
-        'workflow_exp.json'
     ])
     
-    # 模板文件搜索目录（默认为当前工作目录）
-    template_search_dir: str = '.'
+    # 模板文件搜索目录（工作流统一存放在 workflows/ 目录）
+    template_search_dir: str = 'workflows'
     
     @classmethod
     def from_env(cls) -> 'AIConfig':
@@ -72,6 +69,7 @@ class AIConfig:
             temperature=float(os.getenv('LLM_TEMPERATURE', str(cls.temperature))),
             template_semantic_threshold=float(os.getenv('TEMPLATE_SEMANTIC_THRESHOLD', str(cls.template_semantic_threshold))),
             template_filename_threshold=int(os.getenv('TEMPLATE_FILENAME_THRESHOLD', str(cls.template_filename_threshold))),
+            semantic_search_model_path=os.getenv('BGE_M3_MODEL_PATH', cls.semantic_search_model_path),
         )
     
     def validate(self) -> bool:

@@ -1032,14 +1032,35 @@ async function initToolbox() {
     toolboxTitle.appendChild(titleText);
     headerContainer.appendChild(toolboxTitle);
     
+    const toolboxControls = document.createElement('div');
+    toolboxControls.className = 'toolbox-header-controls';
+
+    const actionsToggleButton = document.createElement('button');
+    actionsToggleButton.id = 'actions-toggle-btn';
+    actionsToggleButton.className = 'toolbox-icon-button';
+    actionsToggleButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+    actionsToggleButton.title = '隐藏 Actions';
+    actionsToggleButton.setAttribute('aria-label', '隐藏 Actions');
+    actionsToggleButton.addEventListener('click', () => {
+        if (window.DebugPanel && window.DebugPanel.toggleActionsCollapsed) {
+            window.DebugPanel.toggleActionsCollapsed();
+        } else {
+            document.body.classList.toggle('actions-collapsed');
+            window.dispatchEvent(new Event('resize'));
+        }
+    });
+
+    toolboxControls.appendChild(actionsToggleButton);
+
     // 添加搜索按钮
     const searchButton = document.createElement('button');
-    searchButton.className = 'toolbox-search-button';
-    searchButton.innerHTML = '🔍';
+    searchButton.className = 'toolbox-search-button toolbox-icon-button';
+    searchButton.innerHTML = '<i class="fas fa-search"></i>';
     searchButton.title = '搜索组件';
     
     // 将搜索按钮添加到headerContainer中
-    headerContainer.appendChild(searchButton);
+    toolboxControls.appendChild(searchButton);
+    headerContainer.appendChild(toolboxControls);
     toolboxContainer.appendChild(headerContainer);
 
     // 添加搜索输入框容器（默认隐藏）
@@ -1408,8 +1429,12 @@ function createToolItem(item) {
     toolItem.appendChild(button);
 
     toolItem.addEventListener('dragstart', (e) => {
+        const dragToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         e.dataTransfer.setData('application/json', JSON.stringify(item));
+        e.dataTransfer.setData('application/x-workflow-tool', 'true');
+        e.dataTransfer.setData('application/x-workflow-drag-token', dragToken);
         e.dataTransfer.setData('text/plain', displayName);
+        e.dataTransfer.effectAllowed = 'copy';
         toolItem.classList.add('dragging');
     });
 
@@ -1447,15 +1472,37 @@ function setupDrag(element) {
 // 处理画布的拖拽放置功能
 function setupDropZone() {
     const canvas = document.getElementById('workflow-canvas');
+    if (!canvas || canvas.dataset.dropzoneBound === 'true') {
+        return;
+    }
+    canvas.dataset.dropzoneBound = 'true';
+    const container = document.getElementById('workflow-container');
+    if (container) {
+        container.dataset.modernDropzone = 'true';
+    }
+    let lastDropToken = null;
+    let lastDropAt = 0;
     
     canvas.addEventListener('dragover', function(event) {
-        // 允许放置
+        event.stopPropagation();
         event.preventDefault();
         event.dataTransfer.dropEffect = 'copy';
     });
     
     canvas.addEventListener('drop', function(event) {
+        event.stopPropagation();
         event.preventDefault();
+        const types = Array.from(event.dataTransfer.types || []);
+        if (!types.includes('application/json')) {
+            return;
+        }
+        const dragToken = event.dataTransfer.getData('application/x-workflow-drag-token');
+        const now = Date.now();
+        if (dragToken && dragToken === lastDropToken && now - lastDropAt < 800) {
+            return;
+        }
+        lastDropToken = dragToken;
+        lastDropAt = now;
         
         // 获取拖放的位置（相对于画布）
         const canvasRect = canvas.getBoundingClientRect();

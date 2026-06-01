@@ -172,6 +172,7 @@ document.addEventListener('DOMContentLoaded', function()
     
     // 再初始化工作流
     initializeEditor();
+    initCanvasControls();
     
     // 添加节点选中状态的CSS样式
     addNodeSelectedStyle();
@@ -394,6 +395,10 @@ async function loadWorkflowByName(filename) {
                 max: 10
             });
         }
+
+        window.dispatchEvent(new CustomEvent('workflow-loaded', {
+            detail: { filename: currentWorkflowFilename }
+        }));
         
     } catch (error) {
         console.error(`加载工作流 ${filename} 出错:`, error);
@@ -775,12 +780,13 @@ function calculateLinkPoints(source, target, type) {
     getSmoothStepPath: (sp, tp) => {
       const dx = tp.x - sp.x;
       const offset = Math.max(50, Math.abs(dx) / 2);
-      return [
+      const points = [
         sp,
         { x: sp.x + offset, y: sp.y },
         { x: tp.x - offset, y: tp.y },
         tp
       ];
+      return nudgePathAwayFromNodes(points, sp, tp, source, target);
     },
 
     /**
@@ -845,6 +851,28 @@ function calculateLinkPoints(source, target, type) {
 
   // 作为 'next'、'parallel' 以及任何其他标准连接的默认处理方式。
   return pathGenerators.getSmoothStepPath(sourcePoint, targetPoint);
+}
+
+function nudgePathAwayFromNodes(points, start, end, source, target) {
+    const minX = Math.min(start.x, end.x);
+    const maxX = Math.max(start.x, end.x);
+    const minY = Math.min(start.y, end.y);
+    const maxY = Math.max(start.y, end.y);
+    const hits = Object.values(nodeMap).filter(node => {
+        if (node.id === source.id || node.id === target.id) return false;
+        return node.x + node.width + 16 > minX &&
+            node.x - 16 < maxX &&
+            node.y + node.height + 16 > minY &&
+            node.y - 16 < maxY;
+    });
+    if (hits.length === 0) {
+        return points;
+    }
+    const direction = start.y <= end.y ? -1 : 1;
+    const nudge = Math.min(72, 24 + hits.length * 10);
+    points[1].y += direction * nudge;
+    points[2].y += direction * nudge;
+    return points;
 }
 
 
@@ -949,11 +977,121 @@ window.drawWorkflow = function drawWorkflow() {
                 return !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown');
             });
         
+        window.workflowZoomBehavior = zoom;
         svg.call(zoom);
         svg.call(zoom.transform, d3.zoomIdentity.translate(translateX, translateY).scale(scale));
     } catch (error) {
         console.error("绘制工作流时出错:", error);
     }
+}
+
+function initCanvasControls() {
+    const controls = document.getElementById('canvas-controls');
+    if (!controls || controls.dataset.bound === 'true') {
+        return;
+    }
+    controls.dataset.bound = 'true';
+    controls.addEventListener('click', event => {
+        const button = event.target.closest('[data-canvas-action]');
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const action = button.dataset.canvasAction;
+        if (action === 'fit') {
+            fitWorkflowToView();
+        } else if (action === 'zoom-in') {
+            zoomCanvasBy(1.18);
+        } else if (action === 'zoom-out') {
+            zoomCanvasBy(0.85);
+        } else if (action === 'reset-layout') {
+            resetWorkflowLayout();
+        }
+    });
+}
+
+function getCanvasZoomContext() {
+    if (!svg || !zoomGroup || svg.empty()) {
+        return null;
+    }
+    const zoom = window.workflowZoomBehavior || d3.zoom()
+        .scaleExtent([0.1, 3])
+        .on('zoom', function(event) {
+            zoomGroup.attr('transform', event.transform);
+        })
+        .filter(event => !event.dblclick && (event.type === 'wheel' || event.type === 'mousedown'));
+    window.workflowZoomBehavior = zoom;
+    svg.call(zoom);
+    return { svg, zoom };
+}
+
+function zoomCanvasBy(factor) {
+    const context = getCanvasZoomContext();
+    if (!context) return;
+    const current = d3.zoomTransform(context.svg.node());
+    const nextScale = Math.max(0.1, Math.min(3, current.k * factor));
+    const container = document.getElementById('workflow-container');
+    const cx = (container?.clientWidth || 800) / 2;
+    const cy = (container?.clientHeight || 600) / 2;
+    const next = d3.zoomIdentity
+        .translate(cx, cy)
+        .scale(nextScale)
+        .translate((current.x - cx) / current.k, (current.y - cy) / current.k);
+    context.svg.transition().duration(180).call(context.zoom.transform, next);
+}
+
+function fitWorkflowToView() {
+    const context = getCanvasZoomContext();
+    const container = document.getElementById('workflow-container');
+    const nodes = Object.values(nodeMap || {});
+    if (!context || !container || nodes.length === 0) return;
+
+    const padding = document.body.classList.contains('actions-collapsed') ? 44 : 56;
+    const minX = Math.min(...nodes.map(node => node.x));
+    const minY = Math.min(...nodes.map(node => node.y));
+    const maxX = Math.max(...nodes.map(node => node.x + node.width));
+    const maxY = Math.max(...nodes.map(node => node.y + node.height));
+    const contentWidth = Math.max(1, maxX - minX);
+    const contentHeight = Math.max(1, maxY - minY);
+    const scale = Math.max(0.15, Math.min(
+        document.body.classList.contains('actions-collapsed') ? 1.18 : 1.1,
+        (container.clientWidth - padding * 2) / contentWidth,
+        (container.clientHeight - padding * 2) / contentHeight
+    ));
+    const tx = (container.clientWidth - contentWidth * scale) / 2 - minX * scale;
+    const ty = (container.clientHeight - contentHeight * scale) / 2 - minY * scale;
+    context.svg.transition().duration(220).call(
+        context.zoom.transform,
+        d3.zoomIdentity.translate(tx, ty).scale(scale)
+    );
+}
+
+function resetWorkflowLayout() {
+    Object.values(nodeMap || {}).forEach(node => {
+        node.manuallyPositioned = false;
+    });
+    calculateLayout();
+    drawWorkflow();
+    setTimeout(fitWorkflowToView, 80);
+}
+
+function getLinkDomId(sourceId, targetId, type) {
+    const safeType = String(type || 'next').replace(/[^a-zA-Z0-9_-]/g, '_');
+    return `link-${sourceId}-${targetId}-${safeType}`;
+}
+
+function highlightConnectedLinks(nodeId) {
+    d3.selectAll('.link').classed('link-related', false);
+    Object.values(nodeMap || {}).forEach(sourceNode => {
+        (sourceNode.children || []).forEach(child => {
+            if (child.type === 'join' || child.type === 'next_after_loop') {
+                return;
+            }
+            if (sourceNode.id === nodeId || child.nodeId === nodeId) {
+                const linkId = getLinkDomId(sourceNode.id, child.nodeId, child.type);
+                d3.select(document.getElementById(linkId)).classed('link-related', true);
+            }
+        });
+    });
 }
 
 
@@ -1075,7 +1213,7 @@ function drawLinks() {
         .enter()
         .append('path')
         .attr('class', d => `link link-${d.type}`)
-        .attr('id', d => `link-${d.source.id}-${d.target.id}`)
+        .attr('id', d => getLinkDomId(d.source.id, d.target.id, d.type))
         .style('opacity', 0); // 初始透明度为0，用于动画
     
     // 为不同类型的连接设置不同的箭头标记并添加渐变动画
@@ -1466,7 +1604,7 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
             contentDiv.setAttribute('class', 'node-content');
 
             // 优先级参数显示
-            const priorityParams = getPriorityParams(d);
+            const priorityParams = getPriorityParams(d).slice(0, 2);
             if (priorityParams.length > 0) {
                 // 检查INPUT是否有内容
                 const wfInputParam = priorityParams.find(p => p.key === 'WFInput');
@@ -1530,7 +1668,7 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                     .attr('x', 0)
                     .attr('y', footerStartY)
                     .attr('width', nodeWidth)
-                    .attr('height', 80); // 底部区域高度
+                    .attr('height', 56); // 底部区域高度
 
                 const footerDiv = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
                 footerDiv.setAttribute('class', 'node-footer');
@@ -1565,7 +1703,7 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
 
             // === 4. 计算并设置最终节点高度 ===
             // 根据实际显示的参数行数量动态计算内容高度
-            const allParams = getPriorityParams(d);
+            const allParams = getPriorityParams(d).slice(0, 2);
             const wfInputParam = allParams.find(p => p.key === 'WFInput');
             const wfInputInfo = wfInputParam ? extractParamInfo(wfInputParam.value) : null;
             const hasWFInputContent = wfInputInfo && wfInputInfo.type && wfInputInfo.value;
@@ -1578,8 +1716,8 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                 actualParamRows += 1; // 添加INPUT行
             }
             
-            const paramRowHeight = 35; // 每行参数的高度
-            const baseContentHeight = 20; // 基础内容高度
+            const paramRowHeight = 30; // 每行参数的高度
+            const baseContentHeight = 14; // 基础内容高度
             const contentHeight = baseContentHeight + (actualParamRows * paramRowHeight);
             
             let totalHeight;
@@ -1587,11 +1725,11 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
                 // 开始和结束节点：头部 + 内容区域 + 说明（如果有）
                 totalHeight = headerHeight + contentHeight;
                 if (hasFooterContent) {
-                    totalHeight += 80; // 添加底部区域高度
+                    totalHeight += 56; // 添加底部区域高度
                 }
             } else {
                 // 普通节点：头部 + 内容 + 底部
-                totalHeight = headerHeight + contentHeight + 80; // 头部 + 动态内容 + 底部
+                totalHeight = headerHeight + contentHeight + 56; // 头部 + 动态内容 + 底部
             }
             
             d.height = Math.max(NODE_HEIGHT, totalHeight);
@@ -2787,6 +2925,7 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         event.stopPropagation();
         d3.selectAll('.node').classed('node-selected', false); // 取消所有节点选中状态
         d3.select(this).classed('node-selected', true); // 选中当前节点
+        highlightConnectedLinks(d.id);
         showNodeContextMenu(event.clientX, event.clientY, d.id, d.name); // 显示上下文菜单
     });
 
@@ -2847,6 +2986,10 @@ function drawNodes(stickyNoteGroup, sharedDescGroup) {
         if (event.target.tagName.toLowerCase() !== 'input' && event.target.tagName.toLowerCase() !== 'select') {
             d3.selectAll('.node').classed('node-selected', false); // 取消所有节点选中状态
             d3.select(this).classed('node-selected', true); // 选中当前节点
+            highlightConnectedLinks(d.id);
+            if (window.DebugPanel && window.DebugPanel.isEnabled && window.DebugPanel.isEnabled()) {
+                window.DebugPanel.selectNode(d.id);
+            }
         }
     });
 }
@@ -2960,11 +3103,17 @@ function updateConnectedLinks(node) {
     // 查找所有与该节点相连的连接线
     Object.values(nodeMap).forEach(sourceNode => {
         sourceNode.children.forEach(child => {
+            if (child.type === 'join' || child.type === 'next_after_loop') {
+                return;
+            }
             if (child.nodeId === node.id || sourceNode.id === node.id) {
                 const source = sourceNode;
                 const target = nodeMap[child.nodeId];
-                const linkId = `link-${source.id}-${target.id}`;
-                const linkElement = d3.select(`#${linkId}`);
+                if (!target) {
+                    return;
+                }
+                const linkId = getLinkDomId(source.id, target.id, child.type);
+                const linkElement = d3.select(document.getElementById(linkId));
                 
                 if (!linkElement.empty()) {
                     const points = calculateLinkPoints(source, target, child.type);
@@ -4889,6 +5038,7 @@ function hideContextMenu() {
     // 移除选中状态
     d3.selectAll('.node-selected').classed('node-selected', false);
     d3.selectAll('.link-selected').classed('link-selected', false);
+    d3.selectAll('.link-related').classed('link-related', false);
 }
 
 // 导出用于连接编辑器的函数
@@ -5178,6 +5328,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isFocused: false,
             selectedNodes: [],
             chatMessages: [],
+            collapsed: false,
         };
 
         const agentInputBox = document.getElementById('agent-input-box');
@@ -5189,6 +5340,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const selectedNodesContainer = document.getElementById('selected-nodes-container');
         const selectedNodesList = document.getElementById('selected-nodes-list');
         const historyBtn = document.getElementById('history-btn');
+        const agentToggleBtn = document.getElementById('agent-toggle-btn');
         const chatHistoryPanel = document.getElementById('chat-history-panel');
 
         const modes = {
@@ -5210,6 +5362,15 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         function updateUI() {
+            agentContainer.classList.toggle('agent-collapsed', state.collapsed);
+            if (agentToggleBtn) {
+                agentToggleBtn.innerHTML = state.collapsed
+                    ? '<i class="fas fa-chevron-up"></i>'
+                    : '<i class="fas fa-chevron-down"></i>';
+                agentToggleBtn.title = state.collapsed ? '展开 AI Agent' : '收起 AI Agent';
+                agentToggleBtn.setAttribute('aria-label', agentToggleBtn.title);
+            }
+
             // 更新模式按钮
             aiModeSelector.querySelectorAll('button').forEach(btn => {
                 const mode = btn.dataset.mode;
@@ -5282,6 +5443,23 @@ document.addEventListener('DOMContentLoaded', () => {
             // Auto-resize textarea
             aiInput.style.height = 'auto';
             aiInput.style.height = `${Math.min(aiInput.scrollHeight, 120)}px`;
+            updateUI();
+        });
+
+        if (agentToggleBtn) {
+            agentToggleBtn.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                state.collapsed = !state.collapsed;
+                updateUI();
+            });
+        }
+
+        agentInputBox.addEventListener('click', (event) => {
+            if (!state.collapsed) return;
+            event.preventDefault();
+            event.stopPropagation();
+            state.collapsed = false;
             updateUI();
         });
 

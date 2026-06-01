@@ -6,6 +6,9 @@ AI助手核心模块 - 包含三大核心功能（统一生成逻辑：四步生
 
 import json
 import logging
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("openai").setLevel(logging.WARNING)
 import re
 import sys
 import os
@@ -26,6 +29,9 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)]
 )
 logger = logging.getLogger(__name__)
+
+# 禁用 httpx 的 INFO 级别日志（避免输出每次 HTTP 请求的日志）
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # -------------------------- 常量定义 --------------------------
 # LLM响应清理相关常量
@@ -87,39 +93,6 @@ class AIAssistant:
     6.  支持 regular_format 格式模板（提升复杂参数填充准确性）
     """
     
-    def __init__(self, config: Optional[AIConfig] = None, searcher: Any = None):
-        """
-        初始化AI助手
-        
-        Args:
-            config: AI配置对象，如果为None则使用默认配置
-            searcher: 语义搜索器实例（可选），用于模板匹配功能
-                      支持依赖注入，如果为None则模板匹配将使用文件名回退方案
-        """
-        self.config = config or AIConfig()
-        self.config.validate()
-        
-        # 语义搜索器（支持依赖注入，保持原有逻辑）
-        self.searcher = searcher
-        
-        # 初始化OpenAI客户端（保持原有配置，确保与sc_direct.py兼容）
-        self.client = OpenAI(
-            api_key=self.config.api_key,
-            base_url=self.config.base_url,
-        )
-        
-        # 加载可用工具、regular_format 格式模板和Prompt构建器（新增：regular_format）
-        self.available_tools = self._load_tools()
-        self.regular_format = self._load_regular_format()  # 新增：加载格式模板
-        self.prompt_builder = PromptBuilder()
-        
-        # 初始化日志（优化：补充工具数量、格式模板明细，提升可追溯性）
-        logger.info(f"✅ AI助手初始化成功，加载了 {len(self.available_tools)} 个工具")
-        logger.info(f"✅ 加载了 {len(self.regular_format)} 个常用数据格式模板")
-        if self.searcher:
-            logger.info("✅ 语义搜索器已注入，模板匹配功能可用")
-        else:
-            logger.warning("⚠️ 语义搜索器未注入，模板匹配将使用文件名回退方案")
     def __init__(self, config: Optional[AIConfig] = None, searcher: Any = None):
         """
         初始化AI助手（新增：配置兜底，对齐 sc_direct.py 固定路径）
