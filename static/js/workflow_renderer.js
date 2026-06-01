@@ -1893,7 +1893,7 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
         } else {
             const centerX = block.bounds.x + block.bounds.width / 2;
             const centerY = block.bounds.y + block.bounds.height / 2;
-            const availableChars = Math.max(12, Math.floor((block.bounds.width - 72) / 10));
+            const availableChars = Math.max(10, Math.floor((block.bounds.width - 84) / 14));
             const truncateText = (value, maxChars) => {
                 const text = String(value || '');
                 return text.length > maxChars ? `${text.slice(0, maxChars - 1)}...` : text;
@@ -1907,8 +1907,8 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
 
             textGroup.append('circle')
                 .attr('cx', centerX)
-                .attr('cy', centerY - 56)
-                .attr('r', 16)
+                .attr('cy', centerY - 66)
+                .attr('r', 22)
                 .style('fill', '#dbeafe')
                 .style('stroke', '#bfdbfe')
                 .style('stroke-width', 1.5)
@@ -1916,9 +1916,9 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
 
             textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY - 50)
+                .attr('y', centerY - 58)
                 .attr('text-anchor', 'middle')
-                .style('font-size', '15px')
+                .style('font-size', '18px')
                 .style('font-weight', '800')
                 .style('fill', '#2563eb')
                 .style('pointer-events', 'none')
@@ -1927,12 +1927,12 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
 
             textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY - 20)
+                .attr('y', centerY - 24)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'description')
                 .attr('data-block-id', block.id)
-                .style('font-size', '21px')
-                .style('font-weight', '750')
+                .style('font-size', '30px')
+                .style('font-weight', '800')
                 .style('fill', '#0f172a')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('cursor', 'pointer')
@@ -1942,12 +1942,12 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
             const hasDetail = block.detail && block.detail.trim().length > 0;
             textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY + 8)
+                .attr('y', centerY + 16)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'detail')
                 .attr('data-block-id', block.id)
-                .style('font-size', '14px')
-                .style('font-weight', '500')
+                .style('font-size', '18px')
+                .style('font-weight', '600')
                 .style('fill', hasDetail ? '#475569' : '#94a3b8')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('cursor', 'pointer')
@@ -1956,15 +1956,15 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .text(truncateText(hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...', availableChars + 8));
 
             const countText = `\u5305\u542b ${nodeCount} \u4e2a\u8282\u70b9`;
-            const countY = centerY + 38;
-            const countWidth = Math.max(104, String(countText).length * 10 + 28);
+            const countY = centerY + 54;
+            const countWidth = Math.max(136, String(countText).length * 14 + 34);
             textGroup.append('rect')
                 .attr('x', centerX - countWidth / 2)
-                .attr('y', countY - 17)
+                .attr('y', countY - 23)
                 .attr('width', countWidth)
-                .attr('height', 24)
-                .attr('rx', 12)
-                .attr('ry', 12)
+                .attr('height', 32)
+                .attr('rx', 16)
+                .attr('ry', 16)
                 .style('fill', '#ffffff')
                 .style('stroke', '#dbeafe')
                 .style('stroke-width', 1)
@@ -1974,7 +1974,7 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .attr('x', centerX)
                 .attr('y', countY)
                 .attr('text-anchor', 'middle')
-                .style('font-size', '13px')
+                .style('font-size', '16px')
                 .style('font-weight', '700')
                 .style('fill', '#2563eb')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
