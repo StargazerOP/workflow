@@ -1900,34 +1900,15 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
             };
 
             rect
-                .style('fill', 'rgba(239, 246, 255, 0.94)')
-                .style('stroke', 'rgba(37, 99, 235, 0.48)')
+                .style('fill', 'rgba(239, 246, 255, 0.22)')
+                .style('stroke', 'rgba(37, 99, 235, 0.52)')
                 .style('stroke-width', 2.5)
-                .style('filter', 'drop-shadow(0 8px 18px rgba(15, 23, 42, 0.10))');
-
-            textGroup.append('circle')
-                .attr('cx', centerX)
-                .attr('cy', centerY - 66)
-                .attr('r', 22)
-                .style('fill', '#dbeafe')
-                .style('stroke', '#bfdbfe')
-                .style('stroke-width', 1.5)
-                .style('pointer-events', 'none');
+                .style('stroke-dasharray', '10 7')
+                .style('filter', 'drop-shadow(0 6px 14px rgba(15, 23, 42, 0.07))');
 
             textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY - 58)
-                .attr('text-anchor', 'middle')
-                .style('font-size', '18px')
-                .style('font-weight', '800')
-                .style('fill', '#2563eb')
-                .style('pointer-events', 'none')
-                .style('user-select', 'none')
-                .text('Fn');
-
-            textGroup.append('text')
-                .attr('x', centerX)
-                .attr('y', centerY - 24)
+                .attr('y', centerY - 20)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'description')
                 .attr('data-block-id', block.id)
@@ -1956,7 +1937,7 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .text(truncateText(hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...', availableChars + 8));
 
             const countText = `\u5305\u542b ${nodeCount} \u4e2a\u8282\u70b9`;
-            const countY = centerY + 54;
+            const countY = centerY + 56;
             const countWidth = Math.max(136, String(countText).length * 14 + 34);
             textGroup.append('rect')
                 .attr('x', centerX - countWidth / 2)
@@ -1965,8 +1946,8 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .attr('height', 32)
                 .attr('rx', 16)
                 .attr('ry', 16)
-                .style('fill', '#ffffff')
-                .style('stroke', '#dbeafe')
+                .style('fill', 'rgba(255, 255, 255, 0.76)')
+                .style('stroke', 'rgba(191, 219, 254, 0.9)')
                 .style('stroke-width', 1)
                 .style('pointer-events', 'none');
 
