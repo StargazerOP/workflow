@@ -259,6 +259,100 @@ function redrawNode(nodeId) {
  * @param {Object} stickyNoteGroup - 用于存储粘贴便签的 SVG 组
  * @param {Object} sharedDescGroup - 用于存储共享描述的 SVG 组
  */
+function getBlockNodes(block) {
+    const nodeIds = block.node_ids || block.nodeIds || [];
+    return nodeIds
+        .map(id => (window.nodeMap && window.nodeMap[id]) || null)
+        .filter(Boolean);
+}
+
+function syncWorkflowNodePosition(node) {
+    if (window.workflowData && window.workflowData.nodes && window.workflowData.nodes[node.id]) {
+        window.workflowData.nodes[node.id].x = node.x;
+        window.workflowData.nodes[node.id].y = node.y;
+    }
+}
+
+function updateMovedNodeViews(nodes) {
+    nodes.forEach(node => {
+        d3.select(document.getElementById(`node-${node.id}`))
+            .attr('transform', `translate(${node.x}, ${node.y})`);
+        updateConnectedLinks(node);
+    });
+}
+
+function pushWorkflowHistory() {
+    if (window.HistoryManager && typeof window.HistoryManager.push === 'function') {
+        window.HistoryManager.push();
+    }
+}
+
+function createFunctionBlockDragBehavior(rect, block, textGroup) {
+    let blockNodes = [];
+    let initialBounds = null;
+    let dragDistance = 0;
+
+    return d3.drag()
+        .filter(event => !event.button && !event.target.closest('text'))
+        .on('start', function(event) {
+            event.sourceEvent && event.sourceEvent.stopPropagation();
+            blockNodes = getBlockNodes(block);
+            initialBounds = { ...block.bounds };
+            dragDistance = 0;
+            block._isDragging = true;
+            d3.select(this).classed('dragging', true);
+            d3.select(this.parentNode).raise();
+        })
+        .on('drag', function(event) {
+            event.sourceEvent && event.sourceEvent.stopPropagation();
+            dragDistance += Math.abs(event.dx) + Math.abs(event.dy);
+            blockNodes.forEach(node => {
+                node.x += event.dx;
+                node.y += event.dy;
+                node.manuallyPositioned = true;
+                syncWorkflowNodePosition(node);
+            });
+            block.bounds.x += event.dx;
+            block.bounds.y += event.dy;
+            rect.attr('x', block.bounds.x).attr('y', block.bounds.y);
+            textGroup.attr('transform', `translate(${block.bounds.x - initialBounds.x}, ${block.bounds.y - initialBounds.y})`);
+            updateMovedNodeViews(blockNodes);
+        })
+        .on('end', function(event) {
+            event.sourceEvent && event.sourceEvent.stopPropagation();
+            d3.select(this).classed('dragging', false);
+
+            const snapDx = blockNodes.length
+                ? Math.round(blockNodes[0].x / GRID_SIZE) * GRID_SIZE - blockNodes[0].x
+                : 0;
+            const snapDy = blockNodes.length
+                ? Math.round(blockNodes[0].y / GRID_SIZE) * GRID_SIZE - blockNodes[0].y
+                : 0;
+            if (snapDx || snapDy) {
+                blockNodes.forEach(node => {
+                    node.x += snapDx;
+                    node.y += snapDy;
+                    syncWorkflowNodePosition(node);
+                });
+                updateMovedNodeViews(blockNodes);
+            }
+
+            if (window.FunctionBlocks && window.FunctionBlocks.calculateBlockBounds) {
+                window.FunctionBlocks.calculateBlockBounds();
+            }
+            const currentFunctionBlockGroup = svg.select('.function-blocks');
+            if (!currentFunctionBlockGroup.empty()) {
+                drawFunctionBlocks(currentFunctionBlockGroup);
+            }
+            if (dragDistance > 2) {
+                pushWorkflowHistory();
+            }
+            setTimeout(() => {
+                block._isDragging = false;
+            }, 100);
+        });
+}
+
 function drawNodes(stickyNoteGroup, sharedDescGroup) {
     // 创建拖拽行为，用于节点拖动交互
     const drag = createDragBehavior();
@@ -1866,12 +1960,13 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
             .style('fill', defaultColor)
             .style('stroke', strokeColor)
             .style('stroke-width', 2)
-            .style('cursor', 'pointer')
+            .style('cursor', 'grab')
             .style('pointer-events', 'all');
         
         // 绘制描述文字
         const textGroup = blockGroup.append('g')
             .attr('class', 'function-block-text');
+        rect.call(createFunctionBlockDragBehavior(rect, block, textGroup));
         
         const nodeIds = block.node_ids || block.nodeIds || [];
         const nodeCount = nodeIds.length;
