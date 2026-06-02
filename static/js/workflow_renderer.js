@@ -1893,6 +1893,18 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
         } else {
             const centerX = block.bounds.x + block.bounds.width / 2;
             const centerY = block.bounds.y + block.bounds.height / 2;
+            const blockNodeIds = block.node_ids || block.nodeIds || [];
+            const blockNodes = blockNodeIds
+                .map(id => (window.nodeMap && window.nodeMap[id]) || (window.workflowData && window.workflowData.nodes && window.workflowData.nodes[id]))
+                .filter(Boolean);
+            const hasBranchNode = blockNodes.some(node => {
+                const actionId = String(node.actionId || node.action_id || node.toolId || node.tool_id || node.type || node.name || node.title || '');
+                const children = Array.isArray(node.children) ? node.children : [];
+                const branchChildren = children.filter(child => child && child.type && child.type !== 'next').length;
+                return /choosefrommenu|conditional|if|menu|controlflow/i.test(actionId) || branchChildren > 0 || children.length > 1;
+            });
+            const isTallBlock = block.bounds.height > Math.max(220, block.bounds.width * 0.62);
+            const isBranchBlock = hasBranchNode || isTallBlock;
             const textWidth = Math.max(120, block.bounds.width - 56);
             const getWrappedLines = (value, fontSize, maxLines) => {
                 const text = String(value || '').replace(/\s+/g, ' ').trim();
@@ -1945,8 +1957,10 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .style('stroke-dasharray', '10 7')
                 .style('filter', 'drop-shadow(0 6px 14px rgba(15, 23, 42, 0.07))');
 
-            const titleFit = fitText(block.description || '\u529f\u80fd\u5757', 32, 24, 2);
-            const titleY = titleFit.lines.length > 1 ? centerY - 44 : centerY - 26;
+            const titleFit = fitText(block.description || '\u529f\u80fd\u5757', isBranchBlock ? 42 : 32, isBranchBlock ? 30 : 24, isBranchBlock ? 3 : 2);
+            const titleY = titleFit.lines.length > 1
+                ? centerY - (isBranchBlock ? 74 : 44)
+                : centerY - (isBranchBlock ? 38 : 26);
             const titleText = textGroup.append('text')
                 .attr('x', centerX)
                 .attr('y', titleY)
@@ -1962,8 +1976,13 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
             renderCenteredLines(titleText, titleFit.lines, titleFit.size * 1.08);
 
             const hasDetail = block.detail && block.detail.trim().length > 0;
-            const detailFit = fitText(hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...', 19, 15, 2);
-            const detailY = titleY + (titleFit.lines.length * titleFit.size * 1.08) + 16;
+            const detailFit = fitText(
+                hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...',
+                isBranchBlock ? 24 : 19,
+                isBranchBlock ? 18 : 15,
+                isBranchBlock ? 3 : 2
+            );
+            const detailY = titleY + (titleFit.lines.length * titleFit.size * 1.08) + (isBranchBlock ? 24 : 16);
             const detailText = textGroup.append('text')
                 .attr('x', centerX)
                 .attr('y', detailY)
@@ -1982,16 +2001,17 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
             const countText = `\u5305\u542b ${nodeCount} \u4e2a\u8282\u70b9`;
             const countY = Math.min(
                 block.bounds.y + block.bounds.height - 30,
-                detailY + (detailFit.lines.length * detailFit.size * 1.15) + 22
+                detailY + (detailFit.lines.length * detailFit.size * 1.15) + (isBranchBlock ? 30 : 22)
             );
-            const countWidth = Math.max(136, String(countText).length * 14 + 34);
+            const countFontSize = isBranchBlock ? 20 : 16;
+            const countWidth = Math.max(isBranchBlock ? 166 : 136, String(countText).length * (isBranchBlock ? 17 : 14) + 34);
             textGroup.append('rect')
                 .attr('x', centerX - countWidth / 2)
-                .attr('y', countY - 23)
+                .attr('y', countY - (isBranchBlock ? 28 : 23))
                 .attr('width', countWidth)
-                .attr('height', 32)
-                .attr('rx', 16)
-                .attr('ry', 16)
+                .attr('height', isBranchBlock ? 40 : 32)
+                .attr('rx', isBranchBlock ? 20 : 16)
+                .attr('ry', isBranchBlock ? 20 : 16)
                 .style('fill', 'rgba(255, 255, 255, 0.76)')
                 .style('stroke', 'rgba(191, 219, 254, 0.9)')
                 .style('stroke-width', 1)
@@ -2001,7 +2021,7 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .attr('x', centerX)
                 .attr('y', countY)
                 .attr('text-anchor', 'middle')
-                .style('font-size', '16px')
+                .style('font-size', `${countFontSize}px`)
                 .style('font-weight', '700')
                 .style('fill', '#2563eb')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
