@@ -1893,10 +1893,49 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
         } else {
             const centerX = block.bounds.x + block.bounds.width / 2;
             const centerY = block.bounds.y + block.bounds.height / 2;
-            const availableChars = Math.max(10, Math.floor((block.bounds.width - 84) / 14));
-            const truncateText = (value, maxChars) => {
-                const text = String(value || '');
-                return text.length > maxChars ? `${text.slice(0, maxChars - 1)}...` : text;
+            const textWidth = Math.max(120, block.bounds.width - 56);
+            const getWrappedLines = (value, fontSize, maxLines) => {
+                const text = String(value || '').replace(/\s+/g, ' ').trim();
+                if (!text) return [''];
+                const charsPerLine = Math.max(4, Math.floor(textWidth / (fontSize * 0.58)));
+                const lines = [];
+                let current = '';
+                Array.from(text).forEach(char => {
+                    const next = current + char;
+                    if (next.length > charsPerLine && current) {
+                        lines.push(current.trim());
+                        current = char.trimStart();
+                    } else {
+                        current = next;
+                    }
+                });
+                if (current) lines.push(current.trim());
+                if (lines.length > maxLines) {
+                    const kept = lines.slice(0, maxLines);
+                    const last = kept[maxLines - 1];
+                    kept[maxLines - 1] = `${last.slice(0, Math.max(1, last.length - 3))}...`;
+                    return kept;
+                }
+                return lines;
+            };
+            const fitText = (value, preferredSize, minSize, maxLines) => {
+                for (let size = preferredSize; size >= minSize; size -= 2) {
+                    const lines = getWrappedLines(value, size, maxLines);
+                    const overflowed = lines[lines.length - 1].endsWith('...');
+                    if (!overflowed || size === minSize) {
+                        return { size, lines };
+                    }
+                }
+                return { size: minSize, lines: getWrappedLines(value, minSize, maxLines) };
+            };
+            const renderCenteredLines = (selection, lines, lineHeight) => {
+                selection.text(null);
+                lines.forEach((line, index) => {
+                    selection.append('tspan')
+                        .attr('x', centerX)
+                        .attr('dy', index === 0 ? 0 : lineHeight)
+                        .text(line);
+                });
             };
 
             rect
@@ -1906,38 +1945,45 @@ window.drawFunctionBlocks = function drawFunctionBlocks(functionBlockGroup) {
                 .style('stroke-dasharray', '10 7')
                 .style('filter', 'drop-shadow(0 6px 14px rgba(15, 23, 42, 0.07))');
 
-            textGroup.append('text')
+            const titleFit = fitText(block.description || '\u529f\u80fd\u5757', 32, 24, 2);
+            const titleY = titleFit.lines.length > 1 ? centerY - 44 : centerY - 26;
+            const titleText = textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY - 20)
+                .attr('y', titleY)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'description')
                 .attr('data-block-id', block.id)
-                .style('font-size', '30px')
+                .style('font-size', `${titleFit.size}px`)
                 .style('font-weight', '800')
                 .style('fill', '#0f172a')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('cursor', 'pointer')
-                .style('user-select', 'none')
-                .text(truncateText(block.description || '\u529f\u80fd\u5757', availableChars));
+                .style('user-select', 'none');
+            renderCenteredLines(titleText, titleFit.lines, titleFit.size * 1.08);
 
             const hasDetail = block.detail && block.detail.trim().length > 0;
-            textGroup.append('text')
+            const detailFit = fitText(hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...', 19, 15, 2);
+            const detailY = titleY + (titleFit.lines.length * titleFit.size * 1.08) + 16;
+            const detailText = textGroup.append('text')
                 .attr('x', centerX)
-                .attr('y', centerY + 16)
+                .attr('y', detailY)
                 .attr('text-anchor', 'middle')
                 .attr('data-edit-type', 'detail')
                 .attr('data-block-id', block.id)
-                .style('font-size', '18px')
+                .style('font-size', `${detailFit.size}px`)
                 .style('font-weight', '600')
                 .style('fill', hasDetail ? '#475569' : '#94a3b8')
                 .style('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif')
                 .style('cursor', 'pointer')
                 .style('user-select', 'none')
-                .style('font-style', hasDetail ? 'normal' : 'italic')
-                .text(truncateText(hasDetail ? block.detail.trim() : '\u53cc\u51fb\u6dfb\u52a0\u8be6\u7ec6\u8bf4\u660e...', availableChars + 8));
+                .style('font-style', hasDetail ? 'normal' : 'italic');
+            renderCenteredLines(detailText, detailFit.lines, detailFit.size * 1.15);
 
             const countText = `\u5305\u542b ${nodeCount} \u4e2a\u8282\u70b9`;
-            const countY = centerY + 56;
+            const countY = Math.min(
+                block.bounds.y + block.bounds.height - 30,
+                detailY + (detailFit.lines.length * detailFit.size * 1.15) + 22
+            );
             const countWidth = Math.max(136, String(countText).length * 14 + 34);
             textGroup.append('rect')
                 .attr('x', centerX - countWidth / 2)
