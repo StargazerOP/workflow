@@ -6,7 +6,8 @@
         selectedNodeId: null,
         trace: [],
         codeLines: [],
-        nodeOrder: []
+        nodeOrder: [],
+        revealTimer: null
     };
 
     function getNodes() {
@@ -200,6 +201,33 @@
         }).join('');
     }
 
+    function revealCodeForSelectedNode() {
+        const container = document.getElementById('debug-code-view');
+        if (!container || !state.selectedNodeId) return;
+
+        requestAnimationFrame(() => {
+            const escapedNodeId = window.CSS && CSS.escape
+                ? CSS.escape(state.selectedNodeId)
+                : String(state.selectedNodeId).replace(/"/g, '\\"');
+            const targetLine = container.querySelector(`.debug-code-line[data-node-id="${escapedNodeId}"]`);
+            if (!targetLine) return;
+
+            const targetTop = targetLine.offsetTop;
+            const targetHeight = targetLine.offsetHeight || 20;
+            const nextScrollTop = Math.max(0, targetTop - (container.clientHeight / 2) + (targetHeight / 2));
+            container.scrollTo({
+                top: nextScrollTop,
+                behavior: 'smooth'
+            });
+
+            targetLine.classList.add('revealed');
+            if (state.revealTimer) clearTimeout(state.revealTimer);
+            state.revealTimer = setTimeout(() => {
+                targetLine.classList.remove('revealed');
+            }, 900);
+        });
+    }
+
     function renderTrace() {
         const container = document.getElementById('debug-trace-view');
         if (!container) return;
@@ -247,6 +275,7 @@
         renderCode();
         renderTrace();
         highlightCanvasNode();
+        revealCodeForSelectedNode();
     }
 
     function selectNode(nodeId) {
@@ -255,6 +284,7 @@
         renderCode();
         renderTrace();
         highlightCanvasNode();
+        revealCodeForSelectedNode();
     }
 
     function highlightCanvasNode() {

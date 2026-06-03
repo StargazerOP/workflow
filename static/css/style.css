@@ -779,6 +779,10 @@ body.debug-mode.debug-maximized .debug-grid {
     color: #ffffff;
 }
 
+.debug-code-line.revealed {
+    box-shadow: inset 3px 0 0 #facc15, inset 0 0 0 1px rgba(250, 204, 21, 0.5);
+}
+
 .debug-code-line.active .debug-line-number {
     color: #bfdbfe;
 }
