@@ -1079,7 +1079,7 @@ class ShortcutParser:
         """补齐动作缺失的输入引用，让 Shortcuts 的隐式管道在 Python 中显式化。"""
         if len(node.children):
             now = node.children[0]
-            now_key_paras = identifier2keyparams[now.action.replace(".", "_")]
+            now_key_paras = identifier2keyparams.get(now.action.replace(".", "_"), "")
             if len(now_key_paras) > 0 and now_key_paras not in now.params:
                 parent = self.node_map[self.node2parent[now.index_id]]
                 if node.action == "is.workflow.actions.conditional" and "WFInput" in parent.params:
@@ -1092,7 +1092,7 @@ class ShortcutParser:
         for index in range(1, len(node.children)):
             now = node.children[index]
             last = node.children[index - 1]
-            now_key_paras = identifier2keyparams[now.action.replace(".", "_")]
+            now_key_paras = identifier2keyparams.get(now.action.replace(".", "_"), "")
 
             if len(now_key_paras) > 0 and now_key_paras not in now.params:
                 if "UUID" in last.params and last.params["UUID"]:

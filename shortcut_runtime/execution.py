@@ -222,10 +222,7 @@ def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str
     try:
         code = convert_shortcut({"WFWorkflowActions": actions}) or ""
     except Exception as exc:
-        return [
-            {"text": "# shortcuts2python conversion failed", "node_id": None},
-            {"text": f"# {type(exc).__name__}: {exc}", "node_id": None},
-        ]
+        return _build_fallback_code_lines(workflow, exc)
 
     mapped_lines: List[Dict[str, Any]] = []
     current_node_id: str | None = None
@@ -237,6 +234,33 @@ def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str
         mapped_lines.append({"text": raw_line, "node_id": current_node_id})
 
     return mapped_lines
+
+
+def _build_fallback_code_lines(workflow: Dict[str, Any], error: Exception) -> List[Dict[str, Any]]:
+    lines: List[Dict[str, Any]] = [
+        {"text": "# shortcuts2python conversion failed; using safe fallback code view", "node_id": None},
+        {"text": f"# {type(error).__name__}: {error}", "node_id": None},
+        {"text": "import datetime", "node_id": None},
+        {"text": "", "node_id": None},
+    ]
+    for node_id, node in get_ordered_nodes(workflow):
+        tool = node.get("tool") or {}
+        action_id = tool.get("name")
+        if node.get("type") == "start" or not action_id:
+            continue
+        params = tool.get("params") or {}
+        param_names = [
+            key.replace("-", "_")
+            for key, value in params.items()
+            if key not in {"UUID", "CustomOutputName"} and value not in ("", None)
+        ]
+        args = ", ".join(f"{name}=..." for name in param_names[:8])
+        function_name = str(action_id).replace(".", "_")
+        output_var = tool.get("output_var") or f"{node_id}_output"
+        lines.append({"text": f"# {node.get('name') or node_id}", "node_id": node_id})
+        lines.append({"text": f"{output_var} = {function_name}({args})", "node_id": node_id})
+        lines.append({"text": "", "node_id": None})
+    return lines
 
 
 class MissingReferenceError(Exception):
