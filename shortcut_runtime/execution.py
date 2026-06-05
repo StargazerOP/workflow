@@ -6,9 +6,11 @@ from copy import deepcopy
 from typing import Any, Dict, Iterable, List, Set, Tuple
 
 from shortcut_runtime.action_registry import run_action_handler
+from shortcut_runtime.shortcuts2python.Convert_ShortCut_to_Python import convert_shortcut
 
 
 REFERENCE_TYPES = {"ActionOutput", "Variable"}
+CODE_MARKER_PREFIX = "__WORKFLOW_UI_NODE__:"
 
 
 def compact_value(value: Any) -> Any:
@@ -181,9 +183,60 @@ def execute_debug_run(
         "mode": mode,
         "selected_node_id": selected_node_id,
         "trace": trace,
+        "code_lines": build_shortcuts2python_code_lines(workflow),
         "final_output": _last_executed_output(trace),
         "phone_state_changes": phone_state_changes,
     }
+
+
+def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Render workflow code through shortcuts2python and map lines back to node ids."""
+    actions: List[Dict[str, Any]] = []
+    for node_id, node in get_ordered_nodes(workflow):
+        tool = node.get("tool") or {}
+        action_id = tool.get("name")
+        if node.get("type") == "start" or not action_id:
+            continue
+        params = deepcopy(tool.get("params") or {})
+        marker = f"{CODE_MARKER_PREFIX}{node_id}"
+        actions.append(
+            {
+                "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                "WFWorkflowActionParameters": {"WFCommentActionText": marker},
+            }
+        )
+        actions.append(
+            {
+                "WFWorkflowActionIdentifier": action_id,
+                "WFWorkflowActionParameters": params,
+            }
+        )
+
+    if not actions:
+        return [
+            {"text": "import datetime", "node_id": None},
+            {"text": "", "node_id": None},
+            {"text": "# No executable Shortcut actions.", "node_id": None},
+        ]
+
+    try:
+        code = convert_shortcut({"WFWorkflowActions": actions}) or ""
+    except Exception as exc:
+        return [
+            {"text": "# shortcuts2python conversion failed", "node_id": None},
+            {"text": f"# {type(exc).__name__}: {exc}", "node_id": None},
+        ]
+
+    mapped_lines: List[Dict[str, Any]] = []
+    current_node_id: str | None = None
+    for raw_line in code.splitlines():
+        stripped = raw_line.strip()
+        if stripped.startswith(f"# {CODE_MARKER_PREFIX}"):
+            current_node_id = stripped.replace("# ", "", 1).split(CODE_MARKER_PREFIX, 1)[1]
+            continue
+        mapped_lines.append({"text": raw_line, "node_id": current_node_id})
+
+    return mapped_lines
 
 
 class MissingReferenceError(Exception):

@@ -9,6 +9,7 @@
         backendError: null,
         trace: [],
         codeLines: [],
+        backendCodeLines: [],
         nodeOrder: [],
         revealTimer: null,
         requestToken: 0
@@ -165,7 +166,15 @@
         if (!response.ok) {
             throw new Error(payload.error || `Debug runtime returned ${response.status}`);
         }
-        return Array.isArray(payload.trace) ? payload.trace : [];
+        return {
+            trace: Array.isArray(payload.trace) ? payload.trace : [],
+            codeLines: Array.isArray(payload.code_lines)
+                ? payload.code_lines.map(line => ({
+                    text: line.text || '',
+                    nodeId: line.node_id || line.nodeId || null
+                }))
+                : []
+        };
     }
 
     function buildCodeLines() {
@@ -316,7 +325,7 @@
         if (!state.trace.length) {
             state.trace = buildTrace();
         }
-        state.codeLines = buildCodeLines();
+        state.codeLines = state.backendCodeLines.length ? state.backendCodeLines : buildCodeLines();
         renderNodeList();
         renderCode();
         renderTrace();
@@ -354,17 +363,20 @@
         state.running = true;
         state.backendError = null;
         state.trace = [];
+        state.backendCodeLines = [];
         const requestToken = ++state.requestToken;
         renderAll();
         updateRunModeButtons();
         try {
-            const trace = await requestBackendTrace(mode);
+            const result = await requestBackendTrace(mode);
             if (requestToken !== state.requestToken) return;
-            state.trace = trace;
+            state.trace = result.trace;
+            state.backendCodeLines = result.codeLines;
         } catch (error) {
             if (requestToken !== state.requestToken) return;
             state.backendError = `后端 runtime 暂不可用，已回退到前端 mock：${error.message}`;
             state.trace = buildTrace();
+            state.backendCodeLines = [];
         } finally {
             if (requestToken !== state.requestToken) return;
             state.running = false;
