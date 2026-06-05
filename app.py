@@ -19,6 +19,8 @@ try:
 except ImportError:
     BGEM3FlagModel = None
 
+from shortcut_runtime.execution import execute_debug_run
+
 
 class OnnxBGEM3Model:
     """Minimal BGE-M3 ONNX encoder compatible with BGEM3FlagModel.encode()."""
@@ -711,6 +713,32 @@ def load_workflow():
 
 
 # --- 修改后的保存路由函数 ---
+@app.route('/api/debug/run', methods=['POST'])
+def debug_run_workflow():
+    try:
+        payload = request.get_json(force=True) or {}
+        workflow_data = payload.get('workflow') or {}
+        mode = payload.get('mode') or 'all'
+        selected_node_id = payload.get('selected_node_id')
+        user_inputs = payload.get('user_inputs') or {}
+        if mode not in {'node', 'to-current', 'all'}:
+            return jsonify({'error': f'Unsupported debug run mode: {mode}'}), 400
+        if not isinstance(workflow_data, dict) or 'nodes' not in workflow_data:
+            return jsonify({'error': 'workflow.nodes is required'}), 400
+        return jsonify(execute_debug_run(
+            workflow=workflow_data,
+            selected_node_id=selected_node_id,
+            mode=mode,
+            user_inputs=user_inputs,
+        ))
+    except Exception as exc:
+        logging.exception("Debug runtime failed")
+        return jsonify({
+            'error': f'{type(exc).__name__}: {exc}',
+            'trace': [],
+        }), 500
+
+
 @app.route('/save_workflow', methods=['POST'])
 def save_workflow():
     """

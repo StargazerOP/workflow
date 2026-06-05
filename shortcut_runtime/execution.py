@@ -1,0 +1,342 @@
+"""Debug-time mock execution for internal workflow graphs."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any, Dict, Iterable, List, Set, Tuple
+
+from shortcut_runtime.action_registry import run_action_handler
+
+
+REFERENCE_TYPES = {"ActionOutput", "Variable"}
+
+
+def compact_value(value: Any) -> Any:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value if len(value) <= 120 else f"{value[:120]}..."
+    if isinstance(value, (int, float, bool)):
+        return value
+    if isinstance(value, list):
+        return [compact_value(item) for item in value[:8]]
+    if isinstance(value, dict):
+        return {key: compact_value(item) for key, item in list(value.items())[:10]}
+    return str(value)
+
+
+def get_ordered_nodes(workflow: Dict[str, Any]) -> List[Tuple[str, Dict[str, Any]]]:
+    nodes = workflow.get("nodes") or {}
+    visited: Set[str] = set()
+    ordered: List[Tuple[str, Dict[str, Any]]] = []
+
+    start_id = next((node_id for node_id, node in nodes.items() if node.get("type") == "start"), None)
+
+    def visit(node_id: str | None) -> None:
+        if not node_id or node_id in visited or node_id not in nodes:
+            return
+        visited.add(node_id)
+        node = nodes[node_id]
+        ordered.append((node_id, node))
+        for key in ("next", "true_branch", "false_branch", "next_in_loop", "next_after_loop", "back"):
+            visit(node.get(key))
+
+    visit(start_id)
+
+    for node_id in sorted(nodes.keys(), key=_natural_node_key):
+        visit(node_id)
+
+    return ordered
+
+
+def execute_debug_run(
+    workflow: Dict[str, Any],
+    selected_node_id: str | None,
+    mode: str = "all",
+    user_inputs: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
+    ordered = get_ordered_nodes(workflow)
+    execution_ids = _get_execution_ids(ordered, selected_node_id, mode)
+    variables: Dict[str, Any] = {}
+    outputs_by_uuid: Dict[str, Any] = {}
+    outputs_by_name: Dict[str, Any] = {}
+    phone_state_changes: List[Dict[str, Any]] = []
+    trace: List[Dict[str, Any]] = []
+    stopped = False
+    context_input = (user_inputs or {}).get("shortcut_input", "<mock shortcut input>")
+
+    for index, (node_id, node) in enumerate(ordered, start=1):
+        tool = node.get("tool") or {}
+        params = deepcopy(tool.get("params") or {})
+        references = _find_references(params)
+        should_execute = node_id in execution_ids and not stopped
+        action_name = tool.get("name") or node.get("type") or "unknown"
+        output_var = tool.get("output_var") or f"step_{index}"
+        uuid = params.get("UUID")
+
+        trace_item = {
+            "node_id": node_id,
+            "index": index,
+            "name": node.get("name") or node_id,
+            "action": action_name,
+            "status": "skipped",
+            "input": {
+                "params": compact_value(params),
+                "references": references,
+            },
+            "output": None,
+            "variables": dict(variables),
+            "state_change": {},
+            "error": None,
+        }
+
+        if not should_execute:
+            trace.append(trace_item)
+            continue
+
+        if mode == "node" and references:
+            trace_item.update(
+                status="error",
+                error={
+                    "reason": "当前节点依赖前序 ActionOutput，单节点运行无法自动获得该输入。",
+                    "suggestion": "请改用 Run To Here，从头执行到当前节点以自动传递前序输出。",
+                    "missing_references": references,
+                },
+            )
+            stopped = True
+            trace.append(trace_item)
+            continue
+
+        if node.get("type") == "start":
+            output = context_input
+            trace_item.update(
+                status="success",
+                output={"kind": "data_return", "value": compact_value(output)},
+            )
+            _remember_output(output, output_var, uuid, node_id, variables, outputs_by_uuid, outputs_by_name)
+            trace_item["variables"] = dict(variables)
+            trace.append(trace_item)
+            continue
+
+        try:
+            resolved_params = _resolve_references(params, variables, outputs_by_uuid, outputs_by_name)
+        except MissingReferenceError as exc:
+            trace_item.update(
+                status="error",
+                error={
+                    "reason": str(exc),
+                    "suggestion": "检查前序节点是否已执行，或切换到 Run To Here / Run All。",
+                    "missing_references": exc.references,
+                },
+            )
+            stopped = True
+            trace.append(trace_item)
+            continue
+
+        try:
+            result = run_action_handler(action_name, resolved_params)
+            status = "warning" if result.kind == "unsupported" else "success"
+            output_kind = "data_return" if result.kind == "unsupported" else result.kind
+            trace_item["status"] = status
+            trace_item["input"] = {
+                "params": compact_value(resolved_params),
+                "references": references,
+            }
+            trace_item["output"] = {
+                "kind": output_kind,
+                "value": compact_value(result.output),
+            }
+            if status == "warning":
+                trace_item["error"] = {
+                    "reason": f"未覆盖动作：{action_name}",
+                    "suggestion": "当前使用 fallback mock output；后续可补充对应 action handler。",
+                }
+            if result.phone_state and result.phone_state not in {"<none>", "<unsupported>"}:
+                state_change = {"target": action_name, "effect": result.phone_state}
+                trace_item["state_change"] = state_change
+                phone_state_changes.append({"node_id": node_id, **state_change})
+            _remember_output(
+                result.output,
+                output_var,
+                uuid,
+                node_id,
+                variables,
+                outputs_by_uuid,
+                outputs_by_name,
+            )
+            trace_item["variables"] = dict(variables)
+            trace.append(trace_item)
+        except Exception as exc:  # Keep debug execution contained and explainable.
+            trace_item.update(
+                status="error",
+                error={
+                    "reason": f"{type(exc).__name__}: {exc}",
+                    "suggestion": "检查该 action handler 的参数格式，或补充更稳健的 mock 输入。",
+                },
+            )
+            stopped = True
+            trace.append(trace_item)
+
+    return {
+        "mode": mode,
+        "selected_node_id": selected_node_id,
+        "trace": trace,
+        "final_output": _last_executed_output(trace),
+        "phone_state_changes": phone_state_changes,
+    }
+
+
+class MissingReferenceError(Exception):
+    def __init__(self, message: str, references: List[Dict[str, Any]]):
+        super().__init__(message)
+        self.references = references
+
+
+def _get_execution_ids(
+    ordered: Iterable[Tuple[str, Dict[str, Any]]],
+    selected_node_id: str | None,
+    mode: str,
+) -> Set[str]:
+    ordered_ids = [node_id for node_id, _ in ordered]
+    if mode == "all":
+        return set(ordered_ids)
+    if not selected_node_id:
+        return set()
+    if mode == "node":
+        return {selected_node_id}
+    if selected_node_id not in ordered_ids:
+        return set()
+    target_index = ordered_ids.index(selected_node_id)
+    return set(ordered_ids[: target_index + 1])
+
+
+def _find_references(value: Any) -> List[Dict[str, Any]]:
+    refs: List[Dict[str, Any]] = []
+
+    def visit(item: Any) -> None:
+        if isinstance(item, list):
+            for child in item:
+                visit(child)
+            return
+        if not isinstance(item, dict):
+            return
+        value_obj = item.get("Value")
+        if isinstance(value_obj, dict) and value_obj.get("Type") in REFERENCE_TYPES:
+            refs.append(
+                {
+                    "type": value_obj.get("Type"),
+                    "outputName": value_obj.get("OutputName") or value_obj.get("VariableName"),
+                    "outputUUID": value_obj.get("OutputUUID"),
+                }
+            )
+        if item.get("Type") in REFERENCE_TYPES or item.get("VariableName"):
+            refs.append(
+                {
+                    "type": item.get("Type") or "Variable",
+                    "outputName": item.get("OutputName") or item.get("VariableName"),
+                    "outputUUID": item.get("OutputUUID"),
+                }
+            )
+        for child in item.values():
+            visit(child)
+
+    visit(value)
+    return refs
+
+
+def _resolve_references(
+    value: Any,
+    variables: Dict[str, Any],
+    outputs_by_uuid: Dict[str, Any],
+    outputs_by_name: Dict[str, Any],
+) -> Any:
+    missing: List[Dict[str, Any]] = []
+
+    def resolve(item: Any) -> Any:
+        if isinstance(item, list):
+            return [resolve(child) for child in item]
+        if not isinstance(item, dict):
+            return item
+
+        reference = _extract_reference(item)
+        if reference is not None:
+            resolved = _lookup_reference(reference, variables, outputs_by_uuid, outputs_by_name)
+            if resolved is _MISSING:
+                missing.append(reference)
+                return item
+            return resolved
+
+        return {key: resolve(child) for key, child in item.items()}
+
+    resolved_value = resolve(value)
+    if missing:
+        raise MissingReferenceError("无法解析前序 ActionOutput / Variable 引用。", missing)
+    return resolved_value
+
+
+def _extract_reference(item: Dict[str, Any]) -> Dict[str, Any] | None:
+    value_obj = item.get("Value")
+    if isinstance(value_obj, dict) and value_obj.get("Type") in REFERENCE_TYPES:
+        return {
+            "type": value_obj.get("Type"),
+            "outputName": value_obj.get("OutputName") or value_obj.get("VariableName"),
+            "outputUUID": value_obj.get("OutputUUID"),
+        }
+    if item.get("Type") in REFERENCE_TYPES or item.get("VariableName"):
+        return {
+            "type": item.get("Type") or "Variable",
+            "outputName": item.get("OutputName") or item.get("VariableName"),
+            "outputUUID": item.get("OutputUUID"),
+        }
+    return None
+
+
+_MISSING = object()
+
+
+def _lookup_reference(
+    reference: Dict[str, Any],
+    variables: Dict[str, Any],
+    outputs_by_uuid: Dict[str, Any],
+    outputs_by_name: Dict[str, Any],
+) -> Any:
+    output_uuid = reference.get("outputUUID")
+    output_name = reference.get("outputName")
+    if output_uuid and output_uuid in outputs_by_uuid:
+        return outputs_by_uuid[output_uuid]
+    if output_name and output_name in outputs_by_name:
+        return outputs_by_name[output_name]
+    if output_name and output_name in variables:
+        return variables[output_name]
+    return _MISSING
+
+
+def _remember_output(
+    output: Any,
+    output_var: str | None,
+    uuid: str | None,
+    node_id: str,
+    variables: Dict[str, Any],
+    outputs_by_uuid: Dict[str, Any],
+    outputs_by_name: Dict[str, Any],
+) -> None:
+    variables[f"{node_id}_output"] = compact_value(output)
+    if output_var:
+        variables[output_var] = compact_value(output)
+        outputs_by_name[output_var] = output
+    if uuid:
+        outputs_by_uuid[uuid] = output
+
+
+def _last_executed_output(trace: List[Dict[str, Any]]) -> Any:
+    for item in reversed(trace):
+        if item.get("status") in {"success", "warning"} and item.get("output") is not None:
+            return item["output"]
+    return None
+
+
+def _natural_node_key(node_id: str) -> Tuple[str, int]:
+    prefix, _, suffix = node_id.rpartition("_")
+    if suffix.isdigit():
+        return prefix, int(suffix)
+    return node_id, 0

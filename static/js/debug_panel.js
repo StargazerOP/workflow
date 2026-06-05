@@ -5,10 +5,13 @@
         actionsCollapsed: false,
         selectedNodeId: null,
         runMode: 'all',
+        running: false,
+        backendError: null,
         trace: [],
         codeLines: [],
         nodeOrder: [],
-        revealTimer: null
+        revealTimer: null,
+        requestToken: 0
     };
 
     function getNodes() {
@@ -147,6 +150,24 @@
         });
     }
 
+    async function requestBackendTrace(mode) {
+        const response = await fetch('/api/debug/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workflow: window.workflowData || {},
+                selected_node_id: state.selectedNodeId,
+                mode,
+                user_inputs: {}
+            })
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+            throw new Error(payload.error || `Debug runtime returned ${response.status}`);
+        }
+        return Array.isArray(payload.trace) ? payload.trace : [];
+    }
+
     function buildCodeLines() {
         const lines = [
             { text: 'def run_shortcut(context):', nodeId: null },
@@ -193,7 +214,7 @@
 
         container.innerHTML = state.nodeOrder.map(({ id, node }, index) => {
             const trace = state.trace.find(item => item.node_id === id);
-            const statusClass = trace && trace.status === 'error' ? ' error' : '';
+            const statusClass = trace && trace.status === 'error' ? ' error' : (trace && trace.status === 'warning' ? ' warning' : '');
             const skippedClass = trace && trace.status === 'skipped' ? ' skipped' : '';
             const activeClass = state.selectedNodeId === id ? ' active' : '';
             const actionName = node.tool ? node.tool.name : node.type;
@@ -252,12 +273,15 @@
         if (!container) return;
         const trace = state.trace.find(item => item.node_id === state.selectedNodeId);
         if (!trace) {
-            container.innerHTML = '<div class="debug-empty">选择一个节点查看模拟输入、输出、变量和错误。</div>';
+            container.innerHTML = state.running
+                ? '<div class="debug-empty">Running mock runtime...</div>'
+                : '<div class="debug-empty">选择一个节点查看模拟输入、输出、变量和错误。</div>';
             return;
         }
 
         container.innerHTML = `
-            <span class="debug-trace-status ${trace.status === 'error' ? 'error' : ''}">${trace.status}</span>
+            ${state.backendError ? `<div class="debug-runtime-error">${escapeHtml(state.backendError)}</div>` : ''}
+            <span class="debug-trace-status ${trace.status === 'error' ? 'error' : (trace.status === 'warning' ? 'warning' : '')}">${trace.status}</span>
             <span class="debug-trace-mode">${escapeHtml(getRunModeLabel())}</span>
             <div class="debug-trace-section">
                 <h4>Input</h4>
@@ -289,7 +313,9 @@
         if (!state.selectedNodeId && state.nodeOrder.length) {
             state.selectedNodeId = state.nodeOrder[0].id;
         }
-        state.trace = buildTrace();
+        if (!state.trace.length) {
+            state.trace = buildTrace();
+        }
         state.codeLines = buildCodeLines();
         renderNodeList();
         renderCode();
@@ -300,6 +326,10 @@
 
     function selectNode(nodeId) {
         state.selectedNodeId = nodeId;
+        if (state.runMode === 'node' || state.runMode === 'to-current') {
+            executeMode(state.runMode);
+            return;
+        }
         renderNodeList();
         renderCode();
         renderTrace();
@@ -313,7 +343,7 @@
         return 'Run All';
     }
 
-    function executeMode(mode) {
+    async function executeMode(mode) {
         if (!state.nodeOrder.length) {
             state.nodeOrder = getOrderedNodes();
         }
@@ -321,8 +351,26 @@
             state.selectedNodeId = state.nodeOrder[0].id;
         }
         state.runMode = mode;
+        state.running = true;
+        state.backendError = null;
+        state.trace = [];
+        const requestToken = ++state.requestToken;
         renderAll();
         updateRunModeButtons();
+        try {
+            const trace = await requestBackendTrace(mode);
+            if (requestToken !== state.requestToken) return;
+            state.trace = trace;
+        } catch (error) {
+            if (requestToken !== state.requestToken) return;
+            state.backendError = `后端 runtime 暂不可用，已回退到前端 mock：${error.message}`;
+            state.trace = buildTrace();
+        } finally {
+            if (requestToken !== state.requestToken) return;
+            state.running = false;
+            renderAll();
+            updateRunModeButtons();
+        }
     }
 
     function updateRunModeButtons() {
@@ -356,7 +404,7 @@
         if (panel) panel.classList.toggle('hidden', !state.enabled);
         if (button) button.classList.toggle('active', state.enabled);
         applyLayoutState();
-        if (state.enabled) renderAll();
+        if (state.enabled) executeMode(state.runMode);
         else {
             state.maximized = false;
             applyLayoutState();
@@ -462,7 +510,7 @@
         initResizeHandle();
 
         window.addEventListener('workflow-loaded', () => {
-            if (state.enabled) renderAll();
+            if (state.enabled) executeMode(state.runMode);
         });
     });
 
