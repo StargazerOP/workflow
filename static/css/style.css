@@ -670,12 +670,16 @@ body.debug-mode.debug-maximized .debug-grid {
 
 .debug-grid {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr) minmax(320px, 0.9fr);
+    grid-template-columns: 230px minmax(520px, 1.8fr) minmax(280px, 0.62fr);
     gap: 10px;
     padding: 10px;
     min-height: 0;
     flex: 1;
     overflow: hidden;
+}
+
+body.debug-trace-collapsed .debug-grid {
+    grid-template-columns: 230px minmax(0, 1fr) 44px;
 }
 
 .debug-pane {
@@ -696,6 +700,58 @@ body.debug-mode.debug-maximized .debug-grid {
     font-size: 12px;
     font-weight: 700;
     color: #334155;
+}
+
+.trace-pane-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.debug-pane-toggle {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.debug-pane-toggle:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+body.debug-trace-collapsed .trace-pane {
+    min-width: 44px;
+}
+
+body.debug-trace-collapsed .trace-pane-title {
+    height: 100%;
+    padding: 8px 0;
+    justify-content: flex-start;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+}
+
+body.debug-trace-collapsed .trace-pane-title span {
+    font-size: 13px;
+    letter-spacing: 0;
+}
+
+body.debug-trace-collapsed .debug-pane-toggle {
+    margin-top: 8px;
+    transform: rotate(180deg);
+}
+
+body.debug-trace-collapsed .debug-trace-view {
+    display: none;
 }
 
 .debug-node-list,
@@ -754,6 +810,8 @@ body.debug-mode.debug-maximized .debug-grid {
     background: #0f172a;
     color: #dbeafe;
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    overflow-x: auto;
+    overflow-y: auto;
 }
 
 .debug-code-line {
@@ -761,7 +819,8 @@ body.debug-mode.debug-maximized .debug-grid {
     grid-template-columns: 42px minmax(0, 1fr);
     min-height: 19px;
     white-space: pre;
-    overflow-wrap: anywhere;
+    width: max-content;
+    min-width: 100%;
 }
 
 .debug-code-line.blank {
@@ -778,8 +837,7 @@ body.debug-mode.debug-maximized .debug-grid {
 .debug-line-text {
     min-width: 0;
     padding: 0 12px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
 }
 
 .debug-code-line.active {

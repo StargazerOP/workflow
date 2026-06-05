@@ -3,6 +3,7 @@
         enabled: false,
         maximized: false,
         actionsCollapsed: false,
+        traceCollapsed: false,
         selectedNodeId: null,
         runMode: 'all',
         running: false,
@@ -360,6 +361,7 @@
             state.selectedNodeId = state.nodeOrder[0].id;
         }
         state.runMode = mode;
+        state.traceCollapsed = false;
         state.running = true;
         state.backendError = null;
         state.trace = [];
@@ -428,9 +430,11 @@
     function applyLayoutState() {
         document.body.classList.toggle('debug-maximized', state.enabled && state.maximized);
         document.body.classList.toggle('actions-collapsed', state.actionsCollapsed);
+        document.body.classList.toggle('debug-trace-collapsed', state.enabled && state.traceCollapsed);
 
         const maximizeButton = document.getElementById('debug-maximize-btn');
         const actionsButton = document.getElementById('actions-toggle-btn');
+        const traceToggleButton = document.getElementById('debug-trace-toggle-btn');
         if (maximizeButton) {
             maximizeButton.innerHTML = state.maximized
                 ? '<i class="fas fa-down-left-and-up-right-to-center"></i>'
@@ -446,6 +450,14 @@
             actionsButton.setAttribute('aria-label', actionsButton.title);
             actionsButton.classList.toggle('active', state.actionsCollapsed);
         }
+        if (traceToggleButton) {
+            traceToggleButton.innerHTML = state.traceCollapsed
+                ? '<i class="fas fa-chevron-left"></i>'
+                : '<i class="fas fa-chevron-right"></i>';
+            traceToggleButton.title = state.traceCollapsed ? '展开模拟执行结果' : '折叠模拟执行结果';
+            traceToggleButton.setAttribute('aria-label', traceToggleButton.title);
+            traceToggleButton.classList.toggle('active', state.traceCollapsed);
+        }
         updateRunModeButtons();
     }
 
@@ -459,6 +471,13 @@
         state.actionsCollapsed = !state.actionsCollapsed;
         applyLayoutState();
         window.dispatchEvent(new Event('resize'));
+    }
+
+    function toggleTraceCollapsed() {
+        state.traceCollapsed = !state.traceCollapsed;
+        applyLayoutState();
+        window.dispatchEvent(new Event('resize'));
+        revealCodeForSelectedNode();
     }
 
     function initResizeHandle() {
@@ -512,10 +531,12 @@
         const runSliceButton = document.getElementById('debug-run-slice-btn');
         const maximizeButton = document.getElementById('debug-maximize-btn');
         const actionsButton = document.getElementById('actions-toggle-btn');
+        const traceToggleButton = document.getElementById('debug-trace-toggle-btn');
 
         if (debugButton) debugButton.addEventListener('click', () => toggleDebugPanel());
         if (maximizeButton) maximizeButton.addEventListener('click', toggleMaximized);
         if (actionsButton) actionsButton.addEventListener('click', toggleActionsCollapsed);
+        if (traceToggleButton) traceToggleButton.addEventListener('click', toggleTraceCollapsed);
         if (runNodeButton) runNodeButton.addEventListener('click', () => executeMode('node'));
         if (runSliceButton) runSliceButton.addEventListener('click', () => executeMode('to-current'));
         if (runAllButton) runAllButton.addEventListener('click', () => executeMode('all'));
@@ -532,6 +553,7 @@
         toggle: toggleDebugPanel,
         toggleMaximized,
         toggleActionsCollapsed,
+        toggleTraceCollapsed,
         isEnabled: () => state.enabled
     };
 })();
