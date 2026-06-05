@@ -6,7 +6,7 @@
     <title>WORKFLOW Studio</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260603000200">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260605000100">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
         /* AI Chat Panel Styles */
@@ -764,14 +764,17 @@
                     <div class="debug-subtitle">节点级模拟执行、代码映射与错误定位</div>
                 </div>
                 <div class="debug-actions">
-                    <button id="debug-maximize-btn" class="debug-icon-btn" title="放大 Debug Console" aria-label="放大 Debug Console">
+                    <button id="debug-maximize-btn" class="debug-icon-btn" title="Maximize Debug Console" aria-label="Maximize Debug Console">
                         <i class="fas fa-up-right-and-down-left-from-center"></i>
                     </button>
-                    <button id="debug-run-all-btn" class="debug-icon-btn primary" title="全流程执行" aria-label="全流程执行">
-                        <i class="fas fa-play"></i>
+                    <button id="debug-run-node-btn" class="debug-icon-btn" title="Run selected node" aria-label="Run selected node">
+                        <i class="fas fa-dot-circle"></i>
                     </button>
-                    <button id="debug-run-slice-btn" class="debug-icon-btn" title="片段执行" aria-label="片段执行">
+                    <button id="debug-run-slice-btn" class="debug-icon-btn" title="Run from start to selected node" aria-label="Run from start to selected node">
                         <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button id="debug-run-all-btn" class="debug-icon-btn primary" title="Run all nodes" aria-label="Run all nodes">
+                        <i class="fas fa-play"></i>
                     </button>
                 </div>
             </div>
@@ -914,7 +917,7 @@
     <script src="{{ url_for('static', filename='js/ai_agent.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/ai_chat.js') }}?v=20260204225400"></script>
     <script src="{{ url_for('static', filename='js/sidebar_chat.js') }}?v=20251110200600"></script>
-    <script src="{{ url_for('static', filename='js/debug_panel.js') }}?v=20260603000200"></script>
+    <script src="{{ url_for('static', filename='js/debug_panel.js') }}?v=20260605000100"></script>
     <script src="{{ url_for('static', filename='js/font-optimization-patch.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

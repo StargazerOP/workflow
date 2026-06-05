@@ -4,6 +4,7 @@
         maximized: false,
         actionsCollapsed: false,
         selectedNodeId: null,
+        runMode: 'all',
         trace: [],
         codeLines: [],
         nodeOrder: [],
@@ -80,20 +81,35 @@
         return refs;
     }
 
+    function getExecutionIds(mode = state.runMode) {
+        if (!state.nodeOrder.length) return new Set();
+        if (mode === 'all') return new Set(state.nodeOrder.map(item => item.id));
+        if (!state.selectedNodeId) return new Set();
+        if (mode === 'node') return new Set([state.selectedNodeId]);
+
+        const targetIndex = state.nodeOrder.findIndex(item => item.id === state.selectedNodeId);
+        if (targetIndex < 0) return new Set();
+        return new Set(state.nodeOrder.slice(0, targetIndex + 1).map(item => item.id));
+    }
+
     function buildTrace() {
         const variables = {};
+        const executionIds = getExecutionIds();
         return state.nodeOrder.map(({ id, node }, index) => {
             const params = node.tool && node.tool.params ? node.tool.params : {};
             const references = findReferences(params);
             const actionName = node.tool ? node.tool.name : node.type;
             const unsupported = node.type === 'task' && !node.tool;
             const hasMissingReference = references.some(ref => ref.outputName === 'previous_output');
-            const status = unsupported || hasMissingReference ? 'error' : 'success';
+            const shouldExecute = executionIds.has(id);
+            const status = shouldExecute
+                ? (unsupported || hasMissingReference ? 'error' : 'success')
+                : 'skipped';
             const outputName = node.tool && node.tool.output_var
                 ? node.tool.output_var
                 : (node.tool && node.tool.params && node.tool.params.UUID ? `output_${index + 1}` : null);
 
-            if (outputName && status === 'success') {
+            if (shouldExecute && outputName && status === 'success') {
                 variables[outputName] = `<${node.name || actionName} result>`;
             }
 
@@ -152,6 +168,8 @@
 
             if (trace && trace.status === 'error') {
                 lines.push({ text: `    raise MockExecutionError("${trace.error.reason}")`, nodeId: id });
+            } else if (trace && trace.status === 'skipped') {
+                lines.push({ text: `    # skipped by ${state.runMode} execution mode`, nodeId: id });
             } else if (trace && trace.output.kind === 'phone_state_change') {
                 lines.push({ text: `    phone_state.update(run_action("${actionName}", step_${index + 1}_input))`, nodeId: id });
             } else {
@@ -176,12 +194,13 @@
         container.innerHTML = state.nodeOrder.map(({ id, node }, index) => {
             const trace = state.trace.find(item => item.node_id === id);
             const statusClass = trace && trace.status === 'error' ? ' error' : '';
+            const skippedClass = trace && trace.status === 'skipped' ? ' skipped' : '';
             const activeClass = state.selectedNodeId === id ? ' active' : '';
             const actionName = node.tool ? node.tool.name : node.type;
             return `
-                <button class="debug-node-item${statusClass}${activeClass}" data-node-id="${id}">
+                <button class="debug-node-item${statusClass}${skippedClass}${activeClass}" data-node-id="${id}">
                     <span class="debug-node-name">${index + 1}. ${escapeHtml(node.name || id)}</span>
-                    <span class="debug-node-meta">${escapeHtml(id)} · ${escapeHtml(actionName || 'unknown')}</span>
+                    <span class="debug-node-meta">${escapeHtml(id)} / ${escapeHtml(actionName || 'unknown')} / ${trace ? trace.status : 'pending'}</span>
                 </button>
             `;
         }).join('');
@@ -239,6 +258,7 @@
 
         container.innerHTML = `
             <span class="debug-trace-status ${trace.status === 'error' ? 'error' : ''}">${trace.status}</span>
+            <span class="debug-trace-mode">${escapeHtml(getRunModeLabel())}</span>
             <div class="debug-trace-section">
                 <h4>Input</h4>
                 <pre class="debug-json">${escapeHtml(JSON.stringify(trace.input, null, 2))}</pre>
@@ -266,11 +286,11 @@
 
     function renderAll() {
         state.nodeOrder = getOrderedNodes();
-        state.trace = buildTrace();
-        state.codeLines = buildCodeLines();
         if (!state.selectedNodeId && state.nodeOrder.length) {
             state.selectedNodeId = state.nodeOrder[0].id;
         }
+        state.trace = buildTrace();
+        state.codeLines = buildCodeLines();
         renderNodeList();
         renderCode();
         renderTrace();
@@ -285,6 +305,35 @@
         renderTrace();
         highlightCanvasNode();
         revealCodeForSelectedNode();
+    }
+
+    function getRunModeLabel() {
+        if (state.runMode === 'node') return 'Run Node';
+        if (state.runMode === 'to-current') return 'Run To Here';
+        return 'Run All';
+    }
+
+    function executeMode(mode) {
+        if (!state.nodeOrder.length) {
+            state.nodeOrder = getOrderedNodes();
+        }
+        if (!state.selectedNodeId && state.nodeOrder.length) {
+            state.selectedNodeId = state.nodeOrder[0].id;
+        }
+        state.runMode = mode;
+        renderAll();
+        updateRunModeButtons();
+    }
+
+    function updateRunModeButtons() {
+        const buttonMap = {
+            node: document.getElementById('debug-run-node-btn'),
+            'to-current': document.getElementById('debug-run-slice-btn'),
+            all: document.getElementById('debug-run-all-btn')
+        };
+        Object.entries(buttonMap).forEach(([mode, button]) => {
+            if (button) button.classList.toggle('active', state.runMode === mode);
+        });
     }
 
     function highlightCanvasNode() {
@@ -337,6 +386,7 @@
             actionsButton.setAttribute('aria-label', actionsButton.title);
             actionsButton.classList.toggle('active', state.actionsCollapsed);
         }
+        updateRunModeButtons();
     }
 
     function toggleMaximized() {
@@ -397,6 +447,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const debugButton = document.getElementById('debug-mode-btn');
+        const runNodeButton = document.getElementById('debug-run-node-btn');
         const runAllButton = document.getElementById('debug-run-all-btn');
         const runSliceButton = document.getElementById('debug-run-slice-btn');
         const maximizeButton = document.getElementById('debug-maximize-btn');
@@ -405,11 +456,9 @@
         if (debugButton) debugButton.addEventListener('click', () => toggleDebugPanel());
         if (maximizeButton) maximizeButton.addEventListener('click', toggleMaximized);
         if (actionsButton) actionsButton.addEventListener('click', toggleActionsCollapsed);
-        if (runAllButton) runAllButton.addEventListener('click', renderAll);
-        if (runSliceButton) runSliceButton.addEventListener('click', () => {
-            if (!state.selectedNodeId && state.nodeOrder.length) state.selectedNodeId = state.nodeOrder[0].id;
-            renderAll();
-        });
+        if (runNodeButton) runNodeButton.addEventListener('click', () => executeMode('node'));
+        if (runSliceButton) runSliceButton.addEventListener('click', () => executeMode('to-current'));
+        if (runAllButton) runAllButton.addEventListener('click', () => executeMode('all'));
         initResizeHandle();
 
         window.addEventListener('workflow-loaded', () => {

@@ -725,6 +725,10 @@ body.debug-mode.debug-maximized .debug-grid {
     border-left: 3px solid #ef4444;
 }
 
+.debug-node-item.skipped {
+    opacity: 0.55;
+}
+
 .debug-node-name {
     display: block;
     font-size: 13px;
@@ -801,6 +805,17 @@ body.debug-mode.debug-maximized .debug-grid {
     font-weight: 700;
     background: #dcfce7;
     color: #166534;
+}
+
+.debug-trace-mode {
+    display: inline-flex;
+    margin-left: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .debug-trace-status.error {
