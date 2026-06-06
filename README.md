@@ -14,10 +14,11 @@
 |------|------|
 | **可视化编辑** | D3.js 图形渲染，支持拖拽、缩放、平移，节点类型丰富 |
 | **双格式支持** | Apple Shortcuts (.shortcut) ↔ 内部图格式 双向自动转换 |
-| **属性渲染** | 126 个 Action 完整定义，15+ 种参数类型的智能编辑器 |
+| **属性渲染** | 127 个 Action 完整定义，15+ 种参数类型的智能编辑器 |
 | **AI 助手** | 工具推荐、工作流解释、自动生成工作流（四步生成法） |
 | **语义搜索** | BGE-M3 向量模型驱动，支持模板语义匹配 |
 | **功能块分组** | AI 自动将节点分组为逻辑功能块 |
+| **Debug Console** | 基于 `shortcut_runtime` 的节点级执行、代码映射、错误定位与执行结果查看 |
 
 ---
 
@@ -62,7 +63,7 @@
 集成三大核心功能和一个附加功能：
 
 #### 3.1 工具推荐（Tool Suggestion）
-根据用户需求描述，从 126 个工具库中推荐最相关的 3-5 个工具。
+根据用户需求描述，从 127 个工具库中推荐最相关的 3-5 个工具。
 
 ```
 输入：用户需求描述（如"我想保存图片"）
@@ -104,6 +105,18 @@ AI 自动将工作流节点分组成逻辑功能块：
 - 控制流节点与其内部节点归入同一功能块
 - 生成短标题（≤15字）和详细说明
 
+### 6. Mock Execution Debug Console
+
+面向 Apple Shortcuts 的可视化调试闭环：
+
+- **三种运行模式**：`Run Node`（仅当前节点）、`Run To Here`（从开始到当前节点）、`Run All`（完整运行）。
+- **显式执行**：点击“工作流节点”只负责选中、高亮和代码跳转；只有点击右上角运行按钮才会执行。
+- **执行结果面板**：运行后自动展开“执行结果”，展示节点状态、输入、输出、变量表、phone state change 和错误。
+- **错误前置**：失败节点会在执行结果顶部显示 `Run Error`、错误原因和修正建议。
+- **Shortcut 输入提示**：运行范围包含 `ExtensionInput` 时，会推断输入类型（URL、图片路径、文件路径、JSON、列表、日期、联系人、位置或文本）并提示用户填写 mock 输入。
+- **真实代码映射**：中间代码区优先使用 `shortcuts2python` 生成的 Python-like 代码，并通过 source map 保持“一节点一代码块”高亮和滚动定位。
+- **变量名对齐**：代码展示和执行 trace 尽量使用 `shortcuts2python` 的可读变量名，如 `contents_of_url`，而不是 `step_x_output`。
+
 ---
 
 ## 🏗️ 架构设计
@@ -138,11 +151,20 @@ AI 自动将工作流节点分组成逻辑功能块：
 
 ```
 workflow/
-├── app.py                          # Flask 应用入口（1481行）
+├── app.py                          # Flask 应用入口（路由、格式转换、Debug API）
 │   ├── 格式转换逻辑                  # shortcut ↔ 内部图格式双向转换
 │   ├── 语义搜索器 LiteSearcher      # BGE-M3 向量搜索
 │   ├── AI 分析路由                  # /ai_analysis, /ai_group_workflow 等
-│   └── 工作流 CRUD                  # 加载、保存、上传、导出
+│   ├── 工作流 CRUD                  # 加载、保存、上传、导出
+│   └── Debug API                    # /api/debug/run, /api/debug/code
+│
+├── shortcut_runtime/                # Shortcuts 模拟执行与转译运行时
+│   ├── execution.py                 # Debug trace、三种运行模式、输入/引用解析
+│   ├── action_registry.py           # action handler 加载、参数适配、结果归一化
+│   ├── shortcuts2func/              # 单个 Shortcut action 的 Python handler
+│   ├── shortcuts2python/            # 完整 Shortcut -> Python-like code 转译
+│   ├── grounding/                   # 控制流 / 数据流 grounding 检查与修复工具
+│   └── metadata/action_127.json     # runtime 使用的本地 action schema
 │
 ├── ai_assistant/                   # AI 助手模块
 │   ├── __init__.py                 # 模块入口，导出 AIAssistant + AIConfig
@@ -173,10 +195,11 @@ workflow/
 │   │   ├── workflow_utils.js       # 工具函数
 │   │   ├── connection_editor.js    # 连接编辑器
 │   │   ├── toolbox.js              # 左侧工具箱
-│   │   ├── property_renderer.js    # 智能属性渲染器（668行）
+│   │   ├── property_renderer.js    # 智能属性渲染器
 │   │   ├── function_blocks.js      # 功能块视图
 │   │   ├── ai_chat.js              # AI 对话面板
 │   │   ├── ai_agent.js             # AI 代理集成
+│   │   ├── debug_panel.js           # Mock Execution Debug Console
 │   │   ├── sidebar_chat.js         # 侧边栏聊天
 │   │   ├── history_manager.js      # 撤销/重做管理
 │   │   └── font-optimization-patch.js # 字体优化
@@ -187,7 +210,7 @@ workflow/
 │   └── favicon.svg
 │
 ├── templates/
-│   └── index.html                  # 主页面模板（~34KB，单文件）
+│   └── index.html                  # 主页面模板
 │
 ├── api_desc/                       # API 文档生成工具
 │   ├── 1_generate_unified_api_doc.py
@@ -378,6 +401,8 @@ python -m ai_assistant --base-url "https://api.openai.com/v1" --api-key "sk-xxx"
 | `/find_similar_template` | POST | 查找语义相似的工作流模板 |
 | `/save_recommended_tools` | POST | 保存推荐的工具列表 |
 | `/export_for_download` | POST | 导出为 Shortcut 格式并下载 |
+| `/api/debug/code` | POST | 返回 `shortcuts2python` 生成的代码行和节点映射 |
+| `/api/debug/run` | POST | 按 `node` / `to-current` / `all` 三种模式执行 Debug runtime |
 | `/convert_and_save` | GET | 转换并保存（测试用） |
 | `/actions/<filename>` | GET | 提供 actions 目录下的 JSON 配置文件 |
 
@@ -390,6 +415,7 @@ python -m ai_assistant --base-url "https://api.openai.com/v1" --api-key "sk-xxx"
 - Python 3.10+
 - Web 浏览器（推荐 Chrome 或 Firefox）
 - （可选）BGE-M3 模型用于语义搜索
+- （可选）`shortcut_runtime` 的 action handlers 用于 Debug Console 节点级模拟执行
 
 ### 安装步骤
 
@@ -401,7 +427,7 @@ python -m ai_assistant --base-url "https://api.openai.com/v1" --api-key "sk-xxx"
 
 2. 安装 Python 依赖：
    ```bash
-   pip install flask openai FlagEmbedding
+   pip install flask openai FlagEmbedding modelscope requests
    ```
 
 3. （可选）准备语义搜索数据：
@@ -521,6 +547,7 @@ python -m ai_assistant --base-url "https://your-service.com/v1" --api-key "your-
 | **前端交互** | 原生 JavaScript | 交互逻辑、事件处理 |
 | **样式** | HTML5 + CSS3 | 界面样式 |
 | **数据格式** | JSON | 工作流数据持久化 |
+| **Debug Runtime** | `shortcut_runtime` / `shortcuts2func` / `shortcuts2python` | 节点级执行、Python-like 代码展示、错误定位 |
 | **流式通信** | Server-Sent Events (SSE) | AI 响应流式输出 |
 
 ---
@@ -529,14 +556,16 @@ python -m ai_assistant --base-url "https://your-service.com/v1" --api-key "your-
 
 - 该应用为开发环境版本，不适合直接用于生产环境
 - 建议在 Chrome 或 Firefox 浏览器中使用
-- 语义搜索功能需要本地运行 BGE-M3 模型（约 2GB 显存）
+- 语义搜索功能需要本地 BGE-M3 模型或可用的向量缓存；当前也支持通过 ModelScope 下载模型到独立目录后配置路径
 - 大型工作流（100+ 节点）可能需要调整性能优化
 - 所有数据值在内部以字符串格式存储，保存时自动恢复类型
+- Debug Console 是 mock execution，不等同于真实 iOS Shortcuts 环境；未覆盖 action 会以 warning/fallback mock output 呈现
 
 ---
 
 ## 📝 更新日志
 
+- **v2.1** (2026-06): 接入 Mock Execution Debug Console，支持三种运行模式、`shortcuts2python` 代码映射、执行结果面板、错误前置和 ExtensionInput 输入类型提示
 - **v2.0** (2025-04): AI 助手模块化重构，四步生成法，语义搜索集成
 - **v1.5** (2025-02): 功能块分组、AI 代理面板、流式响应优化
 - **v1.4** (2025-01): 属性渲染系统完善，多选框实现，输出名称优化

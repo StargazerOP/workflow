@@ -15,8 +15,9 @@ were left behind.
   Python-like code.
 - `grounding/`: conservative control-flow and data-flow repair utilities.
 - `metadata/action_127.json`: local schema used by the compiler and grounding.
-- `action_registry.py`: small adapter for future mock execution. It loads an
-  action handler by Shortcut action identifier and normalizes the result.
+- `action_registry.py`: adapter for mock execution. It loads an action handler
+  by Shortcut action identifier, drops Shortcuts bookkeeping parameters such as
+  `UUID`, maps simple `WFInput` aliases, and normalizes the result.
 
 ## How To Think About The Layers
 
@@ -42,4 +43,17 @@ The original PrepStation code expected an external `Ingredients/` directory and
 some pickle metadata. In this project, the compiler reads
 `shortcut_runtime/metadata/action_127.json`. Missing pickle metadata is derived
 conservatively from `action_127.json` so imports work without external files.
+
+Debug execution currently supports three modes through `execution.py`:
+
+- `node`: run only the selected node. If it depends on a previous `ActionOutput`
+  or variable, the runtime reports an error and suggests `Run To Here`.
+- `to-current`: run from the start node to the selected node and pass previous
+  outputs through `outputs_by_uuid`, `outputs_by_name`, and `variables`.
+- `all`: run the complete workflow trace. Unsupported handlers return fallback
+  mock output and mark the node as `warning`.
+
+The runtime also resolves common Shortcuts text-token structures such as
+`WFTextTokenString` / `attachmentsByRange`, and accepts `user_inputs` for
+`ExtensionInput` so frontend debug runs can provide mock Shortcut input.
 

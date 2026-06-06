@@ -18,12 +18,12 @@ Debug Console 按钮
 
 ```text
 trace: 每个节点的运行状态、输入、输出、变量表、phone state change、错误信息
-code_lines: 由 shortcuts2python 生成并带 node_id 映射的 Python 代码行
+code_lines: 由 shortcuts2python 生成并带 node_id / output_var 映射的 Python 代码行
 final_output: 本次运行范围内最后一个有效输出
 phone_state_changes: 本次运行产生的手机状态变化列表
 ```
 
-前端如果请求后端失败，会回退到 `debug_panel.js` 里的旧前端 mock，避免 Debug Console 空白。
+前端如果请求后端失败，会回退到 `debug_panel.js` 里的旧前端 mock，避免 Debug Console 空白。点击节点只会选中、高亮和滚动到对应代码块；只有点击右上角运行按钮才会触发执行。
 
 ## 2. 三种运行方式
 
@@ -73,7 +73,7 @@ outputs_by_name
 variables
 ```
 
-后续节点如果引用前序 `ActionOutput`，会从这些表里自动取值。
+后续节点如果引用前序 `ActionOutput`，会从这些表里自动取值。`WFTextTokenString` / `attachmentsByRange` 这类 Shortcuts 魔法文本也会被还原成前序输出或拼接文本。
 
 例如：
 
@@ -199,15 +199,18 @@ marker 后面的代码行 -> 归属于这个 node_id
 shortcuts2func -> 节点级 handler 执行
 shortcuts2python -> 中间代码面板真实代码生成
 source map -> 一节点一代码块联动
+output_var -> 代码展示与执行 trace 变量名对齐
+Run Error -> 执行结果顶部展示错误原因和修正建议
+ExtensionInput -> 前端推断输入类型并通过 user_inputs 传给后端
 ```
 
-当前仍未完成：
+当前仍未完成 / 仍需增强：
 
 ```text
-用户输入面板
 Grounding 运行前检查
 复杂控制流下更精细的分支 trace
 将原始 Shortcut JSON 全量保留并作为 shortcuts2python 的首选输入
+把 prompt 式输入升级为真正的类型化输入面板（URL、文件、JSON、列表等控件）
 ```
 
-下一步最自然的是把用户输入面板接入 `/api/debug/run` 的 `user_inputs` 字段，并把 Grounding 的控制流/引用检查结果合并到节点 error/warning 里。
+下一步最自然的是把 Grounding 的控制流/引用检查结果合并到节点 error/warning 里，并将当前 prompt 式 Shortcut 输入升级为可复用的输入面板。
