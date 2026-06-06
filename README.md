@@ -565,14 +565,38 @@ python -m ai_assistant --base-url "https://your-service.com/v1" --api-key "your-
 
 ## 📝 更新日志
 
-- **v2.1** (2026-06): 接入 Mock Execution Debug Console，支持三种运行模式、`shortcuts2python` 代码映射、执行结果面板、错误前置和 ExtensionInput 输入类型提示
-- **v2.0** (2025-04): AI 助手模块化重构，四步生成法，语义搜索集成
-- **v1.5** (2025-02): 功能块分组、AI 代理面板、流式响应优化
-- **v1.4** (2025-01): 属性渲染系统完善，多选框实现，输出名称优化
-- **v1.3** (2024-11): 智能属性渲染器，类型切换器，引用输出选择器
-- **v1.2** (2024-10): 双格式转换（shortcut ↔ graph），语义搜索器
-- **v1.1** (2024-09): AI 助手初版（工具推荐、解释、生成）
-- **v1.0** (2023-10): 初始版本，基础可视化编辑功能
+### 2026-06 Debug Runtime 与交互闭环
+
+- `9d7161f`：更新 README 与 Debug 运行逻辑文档，补齐 `shortcut_runtime`、Debug API、执行模式和输入提示说明。
+- `5ae84cf`：为 Debug 运行加入 Shortcut 输入类型推断，覆盖 URL、图片/文件路径、JSON、列表、日期、联系人、位置和普通文本。
+- `a6374ef`：运行范围包含 `ExtensionInput` 时，执行前提示用户输入 mock Shortcut input，并通过 `user_inputs` 传给后端。
+- `50ba290`：点击三种 Run 按钮后自动展开“执行结果”面板。
+- `78270eb`：取消“点击工作流节点自动执行”，改为只有右上角 Run 按钮触发执行。
+- `77a216b`：将 `Run Error` 前置到执行结果顶部，优先展示错误原因和修正建议。
+- `1b74c09`：解析 `WFTextTokenString` / `attachmentsByRange`，让前序输出能还原为真实 URL、文本等运行时值。
+- `63fe15f`：增强 action handler 参数适配，过滤 `UUID` 等内部字段，并补充 `WFInput` 到 `Text` / `Input` 等常见别名映射。
+- `0976a42`：统一代码区与执行 trace 的输出变量名，使用 `shortcuts2python` 的 readable variable name。
+- `f820800`：为代码区加入“节点序号 + 节点名称”的块级注释标题。
+- `1df13d8`：打开 Debug 面板时优先加载 `shortcuts2python` 生成代码，而不是只依赖前端 mock 代码。
+- `8512bd4`：优化执行结果面板的拖拽调整、最小化和代码可读性。
+- `35b0d04`：改进 Debug 代码区换行、长参数展示和执行结果布局。
+- `dff28b0`：加入可折叠的执行结果面板。
+- `875b06d`：增强 `shortcuts2python` 代码生成失败时的 fallback 展示。
+- `77bd037`：通过 marker/source map 将 `shortcuts2python` 代码行映射回前端节点，实现一节点一代码块联动。
+- `751578f`：将 Debug Panel 接入后端 mock runtime，支持节点级 trace、输入、输出和错误信息。
+- `bc5e3b0`：迁移 PrepStation 可复用运行时资产到 `shortcut_runtime/`。
+- `710a4b5`：点击 Debug 节点时自动滚动并高亮对应代码块。
+- `3c76f13`：支持拖动功能块时同步移动块内节点。
+
+### 早期里程碑
+
+- **v2.0**：AI 助手模块化重构，四步生成法，语义搜索集成。
+- **v1.5**：功能块分组、AI 代理面板、流式响应优化。
+- **v1.4**：属性渲染系统完善，多选框实现，输出名称优化。
+- **v1.3**：智能属性渲染器，类型切换器，引用输出选择器。
+- **v1.2**：双格式转换（shortcut ↔ graph），语义搜索器。
+- **v1.1**：AI 助手初版（工具推荐、解释、生成）。
+- **v1.0**：初始版本，基础可视化编辑功能。
 
 ---
 
