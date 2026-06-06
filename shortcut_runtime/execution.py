@@ -61,13 +61,13 @@ def execute_debug_run(
     debug_view = build_shortcuts2python_debug_view(workflow)
     readable_output_vars = debug_view["output_vars"]
     execution_ids = _get_execution_ids(ordered, selected_node_id, mode)
+    context_input = (user_inputs or {}).get("shortcut_input", "<mock shortcut input>")
     variables: Dict[str, Any] = {}
     outputs_by_uuid: Dict[str, Any] = {}
-    outputs_by_name: Dict[str, Any] = {}
+    outputs_by_name: Dict[str, Any] = {"ExtensionInput": context_input, "ShortcutInput": context_input}
     phone_state_changes: List[Dict[str, Any]] = []
     trace: List[Dict[str, Any]] = []
     stopped = False
-    context_input = (user_inputs or {}).get("shortcut_input", "<mock shortcut input>")
 
     for index, (node_id, node) in enumerate(ordered, start=1):
         tool = node.get("tool") or {}
@@ -353,6 +353,14 @@ def _get_execution_ids(
 
 def _find_references(value: Any) -> List[Dict[str, Any]]:
     refs: List[Dict[str, Any]] = []
+    seen: Set[Tuple[Any, Any, Any]] = set()
+
+    def append_ref(ref: Dict[str, Any]) -> None:
+        key = (ref.get("type"), ref.get("outputName"), ref.get("outputUUID"))
+        if key in seen:
+            return
+        seen.add(key)
+        refs.append(ref)
 
     def visit(item: Any) -> None:
         if isinstance(item, list):
@@ -363,7 +371,7 @@ def _find_references(value: Any) -> List[Dict[str, Any]]:
             return
         value_obj = item.get("Value")
         if isinstance(value_obj, dict) and value_obj.get("Type") in REFERENCE_TYPES:
-            refs.append(
+            append_ref(
                 {
                     "type": value_obj.get("Type"),
                     "outputName": value_obj.get("OutputName") or value_obj.get("VariableName"),
@@ -371,7 +379,7 @@ def _find_references(value: Any) -> List[Dict[str, Any]]:
                 }
             )
         if item.get("Type") in REFERENCE_TYPES or item.get("VariableName"):
-            refs.append(
+            append_ref(
                 {
                     "type": item.get("Type") or "Variable",
                     "outputName": item.get("OutputName") or item.get("VariableName"),
@@ -399,6 +407,12 @@ def _resolve_references(
         if not isinstance(item, dict):
             return item
 
+        if item.get("Type") == "ExtensionInput":
+            return outputs_by_name.get("ExtensionInput", "<mock shortcut input>")
+
+        if item.get("WFSerializationType") == "WFTextTokenString":
+            return _resolve_text_token_string(item, variables, outputs_by_uuid, outputs_by_name, missing)
+
         reference = _extract_reference(item)
         if reference is not None:
             resolved = _lookup_reference(reference, variables, outputs_by_uuid, outputs_by_name)
@@ -413,6 +427,79 @@ def _resolve_references(
     if missing:
         raise MissingReferenceError("无法解析前序 ActionOutput / Variable 引用。", missing)
     return resolved_value
+
+
+def _resolve_text_token_string(
+    item: Dict[str, Any],
+    variables: Dict[str, Any],
+    outputs_by_uuid: Dict[str, Any],
+    outputs_by_name: Dict[str, Any],
+    missing: List[Dict[str, Any]],
+) -> Any:
+    value_obj = item.get("Value")
+    if not isinstance(value_obj, dict):
+        return item
+
+    base_string = value_obj.get("string", "")
+    attachments = value_obj.get("attachmentsByRange") or {}
+    if not attachments:
+        return base_string
+
+    resolved_attachments: List[Tuple[int, int, Any]] = []
+    for range_key, attachment in sorted(attachments.items(), key=lambda pair: _range_start(pair[0])):
+        if not isinstance(attachment, dict):
+            continue
+        start, length = _parse_range(range_key)
+        if attachment.get("Type") == "ExtensionInput":
+            resolved_attachments.append((start, length, outputs_by_name.get("ExtensionInput", "<mock shortcut input>")))
+            continue
+        reference = _extract_reference(attachment)
+        if reference is None:
+            resolved_attachments.append((start, length, attachment))
+            continue
+        resolved = _lookup_reference(reference, variables, outputs_by_uuid, outputs_by_name)
+        if resolved is _MISSING:
+            missing.append(reference)
+            resolved_attachments.append((start, length, attachment))
+        else:
+            resolved_attachments.append((start, length, resolved))
+
+    stripped_base = base_string.replace("\ufffc", "")
+    if len(resolved_attachments) == 1 and stripped_base == "":
+        return resolved_attachments[0][2]
+
+    parts: List[str] = []
+    cursor = 0
+    for start, length, resolved in resolved_attachments:
+        if start > cursor:
+            parts.append(base_string[cursor:start])
+        parts.append(_token_to_text(resolved))
+        cursor = start + length
+    if cursor < len(base_string):
+        parts.append(base_string[cursor:])
+    return "".join(parts)
+
+
+def _parse_range(range_key: str) -> Tuple[int, int]:
+    try:
+        start, length = str(range_key).strip("{}").split(",", 1)
+        return int(start.strip()), int(length.strip())
+    except Exception:
+        return 0, 0
+
+
+def _range_start(range_key: str) -> int:
+    return _parse_range(range_key)[0]
+
+
+def _token_to_text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (list, tuple, set)):
+        return "\n".join(_token_to_text(item) for item in value)
+    return str(value)
 
 
 def _extract_reference(item: Dict[str, Any]) -> Dict[str, Any] | None:
