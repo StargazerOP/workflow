@@ -3,10 +3,11 @@
         enabled: false,
         maximized: false,
         actionsCollapsed: false,
-        traceCollapsed: false,
+        traceCollapsed: true,
         selectedNodeId: null,
         runMode: 'all',
         running: false,
+        hasRun: false,
         backendError: null,
         trace: [],
         codeLines: [],
@@ -170,12 +171,76 @@
         return {
             trace: Array.isArray(payload.trace) ? payload.trace : [],
             codeLines: Array.isArray(payload.code_lines)
-                ? payload.code_lines.map(line => ({
+                ? expandCodeLines(payload.code_lines.map(line => ({
                     text: line.text || '',
                     nodeId: line.node_id || line.nodeId || null
-                }))
+                })))
                 : []
         };
+    }
+
+    function expandCodeLines(lines) {
+        const expanded = [];
+        lines.forEach(line => {
+            const text = line.text || '';
+            const openParen = text.indexOf('(');
+            const closeParen = text.lastIndexOf(')');
+            const shouldSplit = text.length > 120 && openParen > 0 && closeParen > openParen;
+            if (!shouldSplit) {
+                expanded.push(line);
+                return;
+            }
+
+            const prefix = text.slice(0, openParen + 1);
+            const body = text.slice(openParen + 1, closeParen);
+            const suffix = text.slice(closeParen);
+            const parts = splitTopLevelArguments(body);
+            if (parts.length < 2) {
+                expanded.push(line);
+                return;
+            }
+
+            expanded.push({ text: prefix, nodeId: line.nodeId });
+            parts.forEach((part, index) => {
+                expanded.push({
+                    text: `    ${part.trim()}${index === parts.length - 1 ? '' : ','}`,
+                    nodeId: line.nodeId,
+                    continuation: true
+                });
+            });
+            expanded.push({ text: suffix, nodeId: line.nodeId, continuation: true });
+        });
+        return expanded;
+    }
+
+    function splitTopLevelArguments(text) {
+        const parts = [];
+        let start = 0;
+        let depth = 0;
+        let quote = null;
+        let escaped = false;
+
+        for (let i = 0; i < text.length; i += 1) {
+            const char = text[i];
+            if (quote) {
+                if (escaped) escaped = false;
+                else if (char === '\\') escaped = true;
+                else if (char === quote) quote = null;
+                continue;
+            }
+            if (char === '"' || char === "'") {
+                quote = char;
+                continue;
+            }
+            if (char === '(' || char === '[' || char === '{') depth += 1;
+            else if (char === ')' || char === ']' || char === '}') depth = Math.max(0, depth - 1);
+            else if (char === ',' && depth === 0) {
+                parts.push(text.slice(start, i));
+                start = i + 1;
+            }
+        }
+        parts.push(text.slice(start));
+        return parts.filter(part => part.trim());
     }
 
     function buildCodeLines() {
@@ -246,8 +311,9 @@
         if (!container) return;
         container.innerHTML = state.codeLines.map((line, index) => {
             const active = line.nodeId && line.nodeId === state.selectedNodeId ? ' active' : '';
+            const continuation = line.continuation ? ' continuation' : '';
             const nodeAttr = line.nodeId ? ` data-node-id="${line.nodeId}"` : '';
-            return `<span class="debug-code-line${active}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
+            return `<span class="debug-code-line${active}${continuation}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
         }).join('');
     }
 
@@ -323,7 +389,7 @@
         if (!state.selectedNodeId && state.nodeOrder.length) {
             state.selectedNodeId = state.nodeOrder[0].id;
         }
-        if (!state.trace.length) {
+        if (!state.trace.length && state.hasRun && !state.running) {
             state.trace = buildTrace();
         }
         state.codeLines = state.backendCodeLines.length ? state.backendCodeLines : buildCodeLines();
@@ -362,6 +428,7 @@
         }
         state.runMode = mode;
         state.traceCollapsed = false;
+        state.hasRun = true;
         state.running = true;
         state.backendError = null;
         state.trace = [];
@@ -418,7 +485,10 @@
         if (panel) panel.classList.toggle('hidden', !state.enabled);
         if (button) button.classList.toggle('active', state.enabled);
         applyLayoutState();
-        if (state.enabled) executeMode(state.runMode);
+        if (state.enabled) {
+            state.traceCollapsed = true;
+            renderAll();
+        }
         else {
             state.maximized = false;
             applyLayoutState();
@@ -437,9 +507,9 @@
         const traceToggleButton = document.getElementById('debug-trace-toggle-btn');
         if (maximizeButton) {
             maximizeButton.innerHTML = state.maximized
-                ? '<i class="fas fa-down-left-and-up-right-to-center"></i>'
+                ? '<i class="fas fa-window-minimize"></i>'
                 : '<i class="fas fa-up-right-and-down-left-from-center"></i>';
-            maximizeButton.title = state.maximized ? '还原 Debug Console' : '放大 Debug Console';
+            maximizeButton.title = state.maximized ? '最小化 Debug Console' : '放大 Debug Console';
             maximizeButton.setAttribute('aria-label', maximizeButton.title);
         }
         if (actionsButton) {
@@ -452,9 +522,9 @@
         }
         if (traceToggleButton) {
             traceToggleButton.innerHTML = state.traceCollapsed
-                ? '<i class="fas fa-chevron-left"></i>'
-                : '<i class="fas fa-chevron-right"></i>';
-            traceToggleButton.title = state.traceCollapsed ? '展开模拟执行结果' : '折叠模拟执行结果';
+                ? '<i class="fas fa-window-restore"></i>'
+                : '<i class="fas fa-window-minimize"></i>';
+            traceToggleButton.title = state.traceCollapsed ? '展开模拟执行结果' : '最小化模拟执行结果';
             traceToggleButton.setAttribute('aria-label', traceToggleButton.title);
             traceToggleButton.classList.toggle('active', state.traceCollapsed);
         }
@@ -478,6 +548,44 @@
         applyLayoutState();
         window.dispatchEvent(new Event('resize'));
         revealCodeForSelectedNode();
+    }
+
+    function initTraceResizeHandle() {
+        const handle = document.getElementById('debug-trace-resizer');
+        if (!handle) return;
+
+        let startX = 0;
+        let startWidth = 0;
+
+        const onPointerMove = (event) => {
+            const delta = startX - event.clientX;
+            const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+            const minWidth = 280;
+            const maxWidth = Math.max(minWidth, Math.round(viewportWidth * 0.56));
+            const nextWidth = Math.min(maxWidth, Math.max(minWidth, startWidth + delta));
+            document.documentElement.style.setProperty('--debug-trace-width', `${nextWidth}px`);
+        };
+
+        const onPointerUp = () => {
+            document.body.classList.remove('debug-trace-resizing');
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+        };
+
+        handle.addEventListener('pointerdown', (event) => {
+            const pane = document.querySelector('.trace-pane');
+            if (!pane) return;
+            if (state.traceCollapsed) {
+                state.traceCollapsed = false;
+                applyLayoutState();
+            }
+            startX = event.clientX;
+            startWidth = pane.getBoundingClientRect().width;
+            document.body.classList.add('debug-trace-resizing');
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            event.preventDefault();
+        });
     }
 
     function initResizeHandle() {
@@ -541,9 +649,13 @@
         if (runSliceButton) runSliceButton.addEventListener('click', () => executeMode('to-current'));
         if (runAllButton) runAllButton.addEventListener('click', () => executeMode('all'));
         initResizeHandle();
+        initTraceResizeHandle();
 
         window.addEventListener('workflow-loaded', () => {
-            if (state.enabled) executeMode(state.runMode);
+            state.hasRun = false;
+            state.trace = [];
+            state.backendCodeLines = [];
+            if (state.enabled) renderAll();
         });
     });
 

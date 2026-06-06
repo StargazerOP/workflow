@@ -6,7 +6,7 @@
     <title>WORKFLOW Studio</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260606000300">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260606000400">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
         /* AI Chat Panel Styles */
@@ -788,10 +788,11 @@
                     <pre id="debug-code-view" class="debug-code-view"></pre>
                 </div>
                 <div class="debug-pane trace-pane">
+                    <div id="debug-trace-resizer" class="debug-trace-resizer" aria-hidden="true"></div>
                     <div class="debug-pane-title trace-pane-title">
                         <span>模拟执行结果</span>
                         <button id="debug-trace-toggle-btn" class="debug-pane-toggle" title="折叠模拟执行结果" aria-label="折叠模拟执行结果">
-                            <i class="fas fa-chevron-right"></i>
+                            <i class="fas fa-window-minimize"></i>
                         </button>
                     </div>
                     <div id="debug-trace-view" class="debug-trace-view"></div>
@@ -922,7 +923,7 @@
     <script src="{{ url_for('static', filename='js/ai_agent.js') }}?v=20251110200600"></script>
     <script src="{{ url_for('static', filename='js/ai_chat.js') }}?v=20260204225400"></script>
     <script src="{{ url_for('static', filename='js/sidebar_chat.js') }}?v=20251110200600"></script>
-    <script src="{{ url_for('static', filename='js/debug_panel.js') }}?v=20260606000300"></script>
+    <script src="{{ url_for('static', filename='js/debug_panel.js') }}?v=20260606000400"></script>
     <script src="{{ url_for('static', filename='js/font-optimization-patch.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {

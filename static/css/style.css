@@ -670,7 +670,7 @@ body.debug-mode.debug-maximized .debug-grid {
 
 .debug-grid {
     display: grid;
-    grid-template-columns: 230px minmax(520px, 1.8fr) minmax(280px, 0.62fr);
+    grid-template-columns: 220px minmax(0, 1fr) minmax(280px, var(--debug-trace-width, 360px));
     gap: 10px;
     padding: 10px;
     min-height: 0;
@@ -679,7 +679,7 @@ body.debug-mode.debug-maximized .debug-grid {
 }
 
 body.debug-trace-collapsed .debug-grid {
-    grid-template-columns: 230px minmax(0, 1fr) 44px;
+    grid-template-columns: 220px minmax(0, 1fr) 44px;
 }
 
 .debug-pane {
@@ -691,6 +691,36 @@ body.debug-trace-collapsed .debug-grid {
     background: #ffffff;
     border: 1px solid #d9e2ef;
     border-radius: 8px;
+}
+
+.trace-pane {
+    position: relative;
+}
+
+.debug-trace-resizer {
+    position: absolute;
+    left: -6px;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    cursor: col-resize;
+    z-index: 3;
+}
+
+.debug-trace-resizer::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.debug-trace-resizer:hover::before,
+body.debug-trace-resizing .debug-trace-resizer::before {
+    background: #93c5fd;
 }
 
 .debug-pane-title {
@@ -747,10 +777,13 @@ body.debug-trace-collapsed .trace-pane-title span {
 
 body.debug-trace-collapsed .debug-pane-toggle {
     margin-top: 8px;
-    transform: rotate(180deg);
 }
 
 body.debug-trace-collapsed .debug-trace-view {
+    display: none;
+}
+
+body.debug-trace-collapsed .debug-trace-resizer {
     display: none;
 }
 
@@ -819,8 +852,8 @@ body.debug-trace-collapsed .debug-trace-view {
     grid-template-columns: 42px minmax(0, 1fr);
     min-height: 19px;
     white-space: pre;
-    width: max-content;
     min-width: 100%;
+    width: 100%;
 }
 
 .debug-code-line.blank {
@@ -838,6 +871,15 @@ body.debug-trace-collapsed .debug-trace-view {
     min-width: 0;
     padding: 0 12px;
     white-space: pre;
+    overflow-wrap: normal;
+}
+
+.debug-code-line.continuation .debug-line-number {
+    color: transparent;
+}
+
+.debug-code-line.continuation .debug-line-text {
+    color: #bfdbfe;
 }
 
 .debug-code-line.active {
