@@ -565,38 +565,72 @@ python -m ai_assistant --base-url "https://your-service.com/v1" --api-key "your-
 
 ## 📝 更新日志
 
-### 2026-06 Debug Runtime 与交互闭环
-
-- `9d7161f`：更新 README 与 Debug 运行逻辑文档，补齐 `shortcut_runtime`、Debug API、执行模式和输入提示说明。
-- `5ae84cf`：为 Debug 运行加入 Shortcut 输入类型推断，覆盖 URL、图片/文件路径、JSON、列表、日期、联系人、位置和普通文本。
-- `a6374ef`：运行范围包含 `ExtensionInput` 时，执行前提示用户输入 mock Shortcut input，并通过 `user_inputs` 传给后端。
-- `50ba290`：点击三种 Run 按钮后自动展开“执行结果”面板。
-- `78270eb`：取消“点击工作流节点自动执行”，改为只有右上角 Run 按钮触发执行。
-- `77a216b`：将 `Run Error` 前置到执行结果顶部，优先展示错误原因和修正建议。
-- `1b74c09`：解析 `WFTextTokenString` / `attachmentsByRange`，让前序输出能还原为真实 URL、文本等运行时值。
-- `63fe15f`：增强 action handler 参数适配，过滤 `UUID` 等内部字段，并补充 `WFInput` 到 `Text` / `Input` 等常见别名映射。
-- `0976a42`：统一代码区与执行 trace 的输出变量名，使用 `shortcuts2python` 的 readable variable name。
-- `f820800`：为代码区加入“节点序号 + 节点名称”的块级注释标题。
-- `1df13d8`：打开 Debug 面板时优先加载 `shortcuts2python` 生成代码，而不是只依赖前端 mock 代码。
-- `8512bd4`：优化执行结果面板的拖拽调整、最小化和代码可读性。
-- `35b0d04`：改进 Debug 代码区换行、长参数展示和执行结果布局。
-- `dff28b0`：加入可折叠的执行结果面板。
-- `875b06d`：增强 `shortcuts2python` 代码生成失败时的 fallback 展示。
-- `77bd037`：通过 marker/source map 将 `shortcuts2python` 代码行映射回前端节点，实现一节点一代码块联动。
-- `751578f`：将 Debug Panel 接入后端 mock runtime，支持节点级 trace、输入、输出和错误信息。
-- `bc5e3b0`：迁移 PrepStation 可复用运行时资产到 `shortcut_runtime/`。
-- `710a4b5`：点击 Debug 节点时自动滚动并高亮对应代码块。
-- `3c76f13`：支持拖动功能块时同步移动块内节点。
-
-### 早期里程碑
-
-- **v2.0**：AI 助手模块化重构，四步生成法，语义搜索集成。
-- **v1.5**：功能块分组、AI 代理面板、流式响应优化。
-- **v1.4**：属性渲染系统完善，多选框实现，输出名称优化。
-- **v1.3**：智能属性渲染器，类型切换器，引用输出选择器。
-- **v1.2**：双格式转换（shortcut ↔ graph），语义搜索器。
-- **v1.1**：AI 助手初版（工具推荐、解释、生成）。
-- **v1.0**：初始版本，基础可视化编辑功能。
+- 2026-06-07 `a66d4da` Restructure README changelog from commit history
+- 2026-06-07 `9d7161f` Update README for debug runtime workflow
+- 2026-06-06 `5ae84cf` Infer shortcut input hints for debug runs
+- 2026-06-06 `a6374ef` Prompt for shortcut input during debug runs
+- 2026-06-06 `50ba290` Expand debug results on explicit run
+- 2026-06-06 `78270eb` Require explicit debug run button clicks
+- 2026-06-06 `77a216b` Promote debug run errors in trace view
+- 2026-06-06 `1b74c09` Resolve Shortcut text tokens in debug runtime
+- 2026-06-06 `63fe15f` Harden debug runtime parameter adaptation
+- 2026-06-06 `0976a42` Align debug code output variable names
+- 2026-06-06 `f820800` Add node headers to debug code view
+- 2026-06-06 `1df13d8` Load shortcuts2python code before debug execution
+- 2026-06-06 `8512bd4` Polish debug trace resizing and code readability
+- 2026-06-06 `35b0d04` Refine debug trace layout and code wrapping
+- 2026-06-06 `dff28b0` Add collapsible debug trace pane
+- 2026-06-06 `875b06d` Harden shortcuts2python debug code rendering
+- 2026-06-06 `77bd037` Map shortcuts2python code to debug nodes
+- 2026-06-06 `751578f` Connect debug panel to mock runtime
+- 2026-06-05 `bc5e3b0` Integrate PrepStation runtime assets
+- 2026-06-03 `710a4b5` Reveal selected debug code block
+- 2026-06-03 `3c76f13` Enable dragging function blocks as groups
+- 2026-06-03 `44be835` Scale collapsed branch blocks by layout span
+- 2026-06-02 `cadd1d0` Auto fit collapsed block text
+- 2026-06-02 `6d2a271` Refine collapsed function block overlay
+- 2026-06-02 `4aafe76` Increase collapsed function block readability
+- 2026-06-02 `be39173` Improve workflow debug UI and project structure
+- 2026-04-21 `34ad378` “4.21”
+- 2026-02-05 `3fa16d7` 整合generate
+- 2026-02-04 `b7d6df1` 模块化三大输出模式
+- 2026-02-01 `c266e01` 添加语义搜索器（路径要改）
+- 2026-01-22 `68a8ce9` 1
+- 2026-01-22 `64fa2a1` generate工作流、流式回答
+- 2025-12-13 `dc18769` 新增一句话描述
+- 2025-12-12 `a26266c` Merge branch 'master' of https://gitee.com/test123_17_0/workflow good
+- 2025-12-05 `229b5f9` 节点预测-优化
+- 2025-12-04 `8799022` 解决冲突
+- 2025-12-04 `f15ad2b` 功能块细节优化
+- 2025-12-02 `418c62f` 合并预测和功能块模式
+- 2025-11-24 `aefb812` 冲突修复
+- 2025-11-24 `2395fa7` 功能块功能
+- 2025-11-13 `1aa2ed1` 导出快捷指令
+- 2025-11-10 `186319e` ai智能推荐action(1)
+- 2025-11-10 `f8844be` 修改explain部分的ai逻辑
+- 2025-10-30 `a40cc25` Merge branch 'master' of https://gitee.com/test123_17_0/workflow
+- 2025-10-30 `0589d13` WFControlFlowMode和repeat内部显示
+- 2025-10-29 `dbeb75e` 处理冲突
+- 2025-10-29 `4d4d3c1` 实现工作流demo2和引用关联
+- 2025-10-25 `7ca5ba7` 优化了条件节点的显示（不显示else if节点）
+- 2025-10-16 `743902b` 实现属性封装与工作流demo1
+- 2025-10-13 `01c5fea` workflow_new.js 的拆分
+- 2025-10-13 `63e9429` WFControlFlowMode为1的修改
+- 2025-09-24 `e960a4a` 修改了循环action的创建逻辑
+- 2025-09-22 `c0e1792` 解决新工作流中不同节点的变量引用问题
+- 2025-09-22 `010a859` 修复了新建空白工作流编辑后无法保存的bug
+- 2025-09-22 `cbf7a71` Merge branch 'master' of https://gitee.com/test123_17_0/workflow
+- 2025-09-20 `83a0834` 新增推荐工具功能
+- 2025-09-17 `07d3473` 详情面板INPUT可下拉修改
+- 2025-09-15 `86b5880` 增加control-z功能
+- 2025-09-14 `877bc62` 连接到大语言模型
+- 2025-09-10 `c960305` 合入ui_tmp的样式修改
+- 2025-09-03 `de4a755` 修改节点卡片样式，但呈现字段暂未调试好
+- 2025-09-01 `d2a3850` 菜单和标题栏样式修改合入
+- 2025-09-01 `189aaf2` 删除第二层目录
+- 2025-08-28 `ad48b10` 王凌云上传
+- 2025-08-14 `8026079` 更新到最新版本
+- 2025-08-14 `10c9805` Initial commit
 
 ---
 
