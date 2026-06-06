@@ -172,10 +172,10 @@
         return {
             trace: Array.isArray(payload.trace) ? payload.trace : [],
             codeLines: Array.isArray(payload.code_lines)
-                ? expandCodeLines(payload.code_lines.map(line => ({
+                ? decorateCodeLines(expandCodeLines(payload.code_lines.map(line => ({
                     text: line.text || '',
                     nodeId: line.node_id || line.nodeId || null
-                })))
+                }))))
                 : []
         };
     }
@@ -193,11 +193,35 @@
             throw new Error(payload.error || `Debug code renderer returned ${response.status}`);
         }
         return Array.isArray(payload.code_lines)
-            ? expandCodeLines(payload.code_lines.map(line => ({
+            ? decorateCodeLines(expandCodeLines(payload.code_lines.map(line => ({
                 text: line.text || '',
                 nodeId: line.node_id || line.nodeId || null
-            })))
+            }))))
             : [];
+    }
+
+    function decorateCodeLines(lines) {
+        const seen = new Set();
+        const nodeIndex = new Map(state.nodeOrder.map((item, index) => [item.id, { index, node: item.node }]));
+        const decorated = [];
+        lines.forEach(line => {
+            if (line.nodeId && !seen.has(line.nodeId)) {
+                const entry = nodeIndex.get(line.nodeId);
+                const nodeName = entry && entry.node ? (entry.node.name || line.nodeId) : line.nodeId;
+                const indexText = entry ? `${entry.index + 1}. ` : '';
+                if (decorated.length && decorated[decorated.length - 1].text !== '') {
+                    decorated.push({ text: '', nodeId: null });
+                }
+                decorated.push({
+                    text: `# ${indexText}${nodeName}`,
+                    nodeId: line.nodeId,
+                    blockHeader: true
+                });
+                seen.add(line.nodeId);
+            }
+            decorated.push(line);
+        });
+        return decorated;
     }
 
     function expandCodeLines(lines) {
@@ -364,8 +388,9 @@
             const active = line.nodeId && line.nodeId === state.selectedNodeId ? ' active' : '';
             const continuation = line.continuation ? ' continuation' : '';
             const softWrap = line.softWrap ? ' soft-wrap' : '';
+            const blockHeader = line.blockHeader ? ' block-header' : '';
             const nodeAttr = line.nodeId ? ` data-node-id="${line.nodeId}"` : '';
-            return `<span class="debug-code-line${active}${continuation}${softWrap}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
+            return `<span class="debug-code-line${active}${continuation}${softWrap}${blockHeader}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
         }).join('');
     }
 

@@ -897,6 +897,16 @@ body.debug-trace-collapsed .debug-trace-resizer {
     overflow-wrap: anywhere;
 }
 
+.debug-code-line.block-header {
+    margin-top: 6px;
+    background: rgba(30, 41, 59, 0.78);
+}
+
+.debug-code-line.block-header .debug-line-text {
+    color: #fde68a;
+    font-weight: 700;
+}
+
 .debug-code-line.active {
     background: #1d4ed8;
     color: #ffffff;
