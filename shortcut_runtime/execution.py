@@ -6,7 +6,7 @@ from copy import deepcopy
 from typing import Any, Dict, Iterable, List, Set, Tuple
 
 from shortcut_runtime.action_registry import run_action_handler
-from shortcut_runtime.shortcuts2python.Convert_ShortCut_to_Python import convert_shortcut
+from shortcut_runtime.shortcuts2python.Convert_ShortCut_to_Python import build_uuid_var_map, convert_shortcut
 
 
 REFERENCE_TYPES = {"ActionOutput", "Variable"}
@@ -58,6 +58,7 @@ def execute_debug_run(
     user_inputs: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
     ordered = get_ordered_nodes(workflow)
+    readable_output_vars = build_shortcuts2python_output_vars(workflow)
     execution_ids = _get_execution_ids(ordered, selected_node_id, mode)
     variables: Dict[str, Any] = {}
     outputs_by_uuid: Dict[str, Any] = {}
@@ -73,7 +74,8 @@ def execute_debug_run(
         references = _find_references(params)
         should_execute = node_id in execution_ids and not stopped
         action_name = tool.get("name") or node.get("type") or "unknown"
-        output_var = tool.get("output_var") or f"step_{index}"
+        legacy_output_var = tool.get("output_var")
+        output_var = readable_output_vars.get(node_id) or legacy_output_var or f"step_{index}"
         uuid = params.get("UUID")
 
         trace_item = {
@@ -87,6 +89,7 @@ def execute_debug_run(
                 "references": references,
             },
             "output": None,
+            "output_var": output_var,
             "variables": dict(variables),
             "state_change": {},
             "error": None,
@@ -116,6 +119,7 @@ def execute_debug_run(
                 output={"kind": "data_return", "value": compact_value(output)},
             )
             _remember_output(output, output_var, uuid, node_id, variables, outputs_by_uuid, outputs_by_name)
+            _remember_output_alias(output, legacy_output_var, output_var, variables, outputs_by_name)
             trace_item["variables"] = dict(variables)
             trace.append(trace_item)
             continue
@@ -166,6 +170,7 @@ def execute_debug_run(
                 outputs_by_uuid,
                 outputs_by_name,
             )
+            _remember_output_alias(result.output, legacy_output_var, output_var, variables, outputs_by_name)
             trace_item["variables"] = dict(variables)
             trace.append(trace_item)
         except Exception as exc:  # Keep debug execution contained and explainable.
@@ -191,26 +196,7 @@ def execute_debug_run(
 
 def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Render workflow code through shortcuts2python and map lines back to node ids."""
-    actions: List[Dict[str, Any]] = []
-    for node_id, node in get_ordered_nodes(workflow):
-        tool = node.get("tool") or {}
-        action_id = tool.get("name")
-        if node.get("type") == "start" or not action_id:
-            continue
-        params = deepcopy(tool.get("params") or {})
-        marker = f"{CODE_MARKER_PREFIX}{node_id}"
-        actions.append(
-            {
-                "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
-                "WFWorkflowActionParameters": {"WFCommentActionText": marker},
-            }
-        )
-        actions.append(
-            {
-                "WFWorkflowActionIdentifier": action_id,
-                "WFWorkflowActionParameters": params,
-            }
-        )
+    actions, node_actions = _build_shortcut_actions(workflow, include_markers=True)
 
     if not actions:
         return [
@@ -224,6 +210,7 @@ def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str
     except Exception as exc:
         return _build_fallback_code_lines(workflow, exc)
 
+    node_output_vars = _node_output_vars_from_actions(node_actions)
     mapped_lines: List[Dict[str, Any]] = []
     current_node_id: str | None = None
     for raw_line in code.splitlines():
@@ -231,9 +218,77 @@ def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str
         if stripped.startswith(f"# {CODE_MARKER_PREFIX}"):
             current_node_id = stripped.replace("# ", "", 1).split(CODE_MARKER_PREFIX, 1)[1]
             continue
-        mapped_lines.append({"text": raw_line, "node_id": current_node_id})
+        mapped_lines.append(
+            {
+                "text": raw_line,
+                "node_id": current_node_id,
+                "output_var": node_output_vars.get(current_node_id) if current_node_id else None,
+            }
+        )
 
     return mapped_lines
+
+
+def build_shortcuts2python_output_vars(workflow: Dict[str, Any]) -> Dict[str, str]:
+    """Return the readable output variable name used by shortcuts2python for each node."""
+    actions, node_actions = _build_shortcut_actions(workflow, include_markers=False)
+    if not actions:
+        return {}
+    try:
+        convert_shortcut({"WFWorkflowActions": actions})
+    except Exception:
+        return _fallback_output_vars(workflow)
+    return _node_output_vars_from_actions(node_actions) or _fallback_output_vars(workflow)
+
+
+def _build_shortcut_actions(
+    workflow: Dict[str, Any],
+    include_markers: bool,
+) -> Tuple[List[Dict[str, Any]], List[Tuple[str, Dict[str, Any]]]]:
+    actions: List[Dict[str, Any]] = []
+    node_actions: List[Tuple[str, Dict[str, Any]]] = []
+    for node_id, node in get_ordered_nodes(workflow):
+        tool = node.get("tool") or {}
+        action_id = tool.get("name")
+        if node.get("type") == "start" or not action_id:
+            continue
+        params = deepcopy(tool.get("params") or {})
+        if include_markers:
+            marker = f"{CODE_MARKER_PREFIX}{node_id}"
+            actions.append(
+                {
+                    "WFWorkflowActionIdentifier": "is.workflow.actions.comment",
+                    "WFWorkflowActionParameters": {"WFCommentActionText": marker},
+                }
+            )
+        action = {
+            "WFWorkflowActionIdentifier": action_id,
+            "WFWorkflowActionParameters": params,
+        }
+        actions.append(action)
+        node_actions.append((node_id, action))
+    return actions, node_actions
+
+
+def _node_output_vars_from_actions(node_actions: List[Tuple[str, Dict[str, Any]]]) -> Dict[str, str]:
+    uuid2var = build_uuid_var_map([action for _, action in node_actions])
+    node_output_vars: Dict[str, str] = {}
+    for node_id, action in node_actions:
+        params = action.get("WFWorkflowActionParameters", {}) or {}
+        uuid = params.get("UUID")
+        if uuid and uuid in uuid2var:
+            node_output_vars[node_id] = uuid2var[uuid]
+    return node_output_vars
+
+
+def _fallback_output_vars(workflow: Dict[str, Any]) -> Dict[str, str]:
+    output_vars: Dict[str, str] = {}
+    for node_id, node in get_ordered_nodes(workflow):
+        tool = node.get("tool") or {}
+        output_var = tool.get("output_var")
+        if output_var:
+            output_vars[node_id] = output_var
+    return output_vars
 
 
 def _build_fallback_code_lines(workflow: Dict[str, Any], error: Exception) -> List[Dict[str, Any]]:
@@ -257,8 +312,8 @@ def _build_fallback_code_lines(workflow: Dict[str, Any], error: Exception) -> Li
         args = ", ".join(f"{name}=..." for name in param_names[:8])
         function_name = str(action_id).replace(".", "_")
         output_var = tool.get("output_var") or f"{node_id}_output"
-        lines.append({"text": f"# {node.get('name') or node_id}", "node_id": node_id})
-        lines.append({"text": f"{output_var} = {function_name}({args})", "node_id": node_id})
+        lines.append({"text": f"# {node.get('name') or node_id}", "node_id": node_id, "output_var": output_var})
+        lines.append({"text": f"{output_var} = {function_name}({args})", "node_id": node_id, "output_var": output_var})
         lines.append({"text": "", "node_id": None})
     return lines
 
@@ -403,6 +458,19 @@ def _remember_output(
         outputs_by_name[output_var] = output
     if uuid:
         outputs_by_uuid[uuid] = output
+
+
+def _remember_output_alias(
+    output: Any,
+    alias: str | None,
+    primary_output_var: str | None,
+    variables: Dict[str, Any],
+    outputs_by_name: Dict[str, Any],
+) -> None:
+    if not alias or alias == primary_output_var:
+        return
+    variables[alias] = compact_value(output)
+    outputs_by_name[alias] = output
 
 
 def _last_executed_output(trace: List[Dict[str, Any]]) -> Any:

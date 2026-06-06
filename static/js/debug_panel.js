@@ -174,7 +174,8 @@
             codeLines: Array.isArray(payload.code_lines)
                 ? decorateCodeLines(expandCodeLines(payload.code_lines.map(line => ({
                     text: line.text || '',
-                    nodeId: line.node_id || line.nodeId || null
+                    nodeId: line.node_id || line.nodeId || null,
+                    outputVar: line.output_var || line.outputVar || null
                 }))))
                 : []
         };
@@ -195,7 +196,8 @@
         return Array.isArray(payload.code_lines)
             ? decorateCodeLines(expandCodeLines(payload.code_lines.map(line => ({
                 text: line.text || '',
-                nodeId: line.node_id || line.nodeId || null
+                nodeId: line.node_id || line.nodeId || null,
+                outputVar: line.output_var || line.outputVar || null
             }))))
             : [];
     }
@@ -203,18 +205,27 @@
     function decorateCodeLines(lines) {
         const seen = new Set();
         const nodeIndex = new Map(state.nodeOrder.map((item, index) => [item.id, { index, node: item.node }]));
+        const nodeOutputVars = new Map();
+        lines.forEach(line => {
+            if (line.nodeId && line.outputVar && !nodeOutputVars.has(line.nodeId)) {
+                nodeOutputVars.set(line.nodeId, line.outputVar);
+            }
+        });
         const decorated = [];
         lines.forEach(line => {
             if (line.nodeId && !seen.has(line.nodeId)) {
                 const entry = nodeIndex.get(line.nodeId);
                 const nodeName = entry && entry.node ? (entry.node.name || line.nodeId) : line.nodeId;
                 const indexText = entry ? `${entry.index + 1}. ` : '';
+                const outputVar = nodeOutputVars.get(line.nodeId) || getNodeOutputVar(entry && entry.node);
+                const outputText = outputVar ? ` -> ${outputVar}` : '';
                 if (decorated.length && decorated[decorated.length - 1].text !== '') {
                     decorated.push({ text: '', nodeId: null });
                 }
                 decorated.push({
-                    text: `# ${indexText}${nodeName}`,
+                    text: `# ${indexText}${nodeName}${outputText}`,
                     nodeId: line.nodeId,
+                    outputVar,
                     blockHeader: true
                 });
                 seen.add(line.nodeId);
@@ -222,6 +233,11 @@
             decorated.push(line);
         });
         return decorated;
+    }
+
+    function getNodeOutputVar(node) {
+        if (!node || !node.tool) return null;
+        return node.tool.output_var || node.tool.params?.CustomOutputName || node.tool.params?.WFOutputName || null;
     }
 
     function expandCodeLines(lines) {
@@ -245,11 +261,12 @@
                 return;
             }
 
-            expanded.push({ text: prefix, nodeId: line.nodeId });
+            expanded.push({ ...line, text: prefix });
             parts.forEach((part, index) => {
                 const wrappedParts = wrapLongArgument(part.trim());
                 const comma = index === parts.length - 1 ? '' : ',';
                 expanded.push({
+                    ...line,
                     text: `    ${wrappedParts.length === 1 ? `${wrappedParts[0]}${comma}` : wrappedParts[0]}`,
                     nodeId: line.nodeId,
                     continuation: true
@@ -257,6 +274,7 @@
                 wrappedParts.slice(1).forEach((wrappedPart, wrappedIndex) => {
                     const isLastWrappedPart = wrappedIndex === wrappedParts.length - 2;
                     expanded.push({
+                        ...line,
                         text: `        ${wrappedPart}${isLastWrappedPart ? comma : ''}`,
                         nodeId: line.nodeId,
                         continuation: true,
@@ -264,7 +282,7 @@
                     });
                 });
             });
-            expanded.push({ text: suffix, nodeId: line.nodeId, continuation: true });
+            expanded.push({ ...line, text: suffix, nodeId: line.nodeId, continuation: true });
         });
         return expanded;
     }
@@ -436,6 +454,7 @@
             ${state.backendError ? `<div class="debug-runtime-error">${escapeHtml(state.backendError)}</div>` : ''}
             <span class="debug-trace-status ${trace.status === 'error' ? 'error' : (trace.status === 'warning' ? 'warning' : '')}">${trace.status}</span>
             <span class="debug-trace-mode">${escapeHtml(getRunModeLabel())}</span>
+            ${trace.output_var ? `<span class="debug-trace-mode">var ${escapeHtml(trace.output_var)}</span>` : ''}
             <div class="debug-trace-section">
                 <h4>Input</h4>
                 <pre class="debug-json">${escapeHtml(JSON.stringify(trace.input, null, 2))}</pre>
