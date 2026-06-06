@@ -12,6 +12,7 @@
         trace: [],
         codeLines: [],
         backendCodeLines: [],
+        nodeOutputVars: new Map(),
         nodeOrder: [],
         revealTimer: null,
         requestToken: 0,
@@ -112,9 +113,8 @@
             const status = shouldExecute
                 ? (unsupported || hasMissingReference ? 'error' : 'success')
                 : 'skipped';
-            const outputName = node.tool && node.tool.output_var
-                ? node.tool.output_var
-                : (node.tool && node.tool.params && node.tool.params.UUID ? `output_${index + 1}` : null);
+            const outputName = getNodeOutputVar(node, id)
+                || (node.tool && node.tool.params && node.tool.params.UUID ? `output_${index + 1}` : null);
 
             if (shouldExecute && outputName && status === 'success') {
                 variables[outputName] = `<${node.name || actionName} result>`;
@@ -140,6 +140,7 @@
                             : `${node.name || actionName} returns mock data`
                     }
                     : null,
+                output_var: outputName,
                 variables: { ...variables },
                 state_change: isPhoneStateChange && status === 'success'
                     ? { target: actionName, effect: 'mock state updated' }
@@ -217,7 +218,7 @@
                 const entry = nodeIndex.get(line.nodeId);
                 const nodeName = entry && entry.node ? (entry.node.name || line.nodeId) : line.nodeId;
                 const indexText = entry ? `${entry.index + 1}. ` : '';
-                const outputVar = nodeOutputVars.get(line.nodeId) || getNodeOutputVar(entry && entry.node);
+                const outputVar = nodeOutputVars.get(line.nodeId) || getNodeOutputVar(entry && entry.node, line.nodeId);
                 const outputText = outputVar ? ` -> ${outputVar}` : '';
                 if (decorated.length && decorated[decorated.length - 1].text !== '') {
                     decorated.push({ text: '', nodeId: null });
@@ -235,9 +236,18 @@
         return decorated;
     }
 
-    function getNodeOutputVar(node) {
+    function getNodeOutputVar(node, nodeId = null) {
+        if (nodeId && state.nodeOutputVars.has(nodeId)) return state.nodeOutputVars.get(nodeId);
         if (!node || !node.tool) return null;
         return node.tool.output_var || node.tool.params?.CustomOutputName || node.tool.params?.WFOutputName || null;
+    }
+
+    function rememberNodeOutputVars(lines) {
+        lines.forEach(line => {
+            if (line.nodeId && line.outputVar) {
+                state.nodeOutputVars.set(line.nodeId, line.outputVar);
+            }
+        });
     }
 
     function expandCodeLines(lines) {
@@ -516,6 +526,7 @@
             const codeLines = await requestBackendCode();
             if (requestToken !== state.codeRequestToken) return;
             state.backendCodeLines = codeLines;
+            rememberNodeOutputVars(codeLines);
             renderAll();
         } catch (error) {
             if (requestToken !== state.codeRequestToken) return;
@@ -544,7 +555,6 @@
         state.running = true;
         state.backendError = null;
         state.trace = [];
-        state.backendCodeLines = [];
         const requestToken = ++state.requestToken;
         renderAll();
         updateRunModeButtons();
@@ -553,6 +563,7 @@
             if (requestToken !== state.requestToken) return;
             state.trace = result.trace;
             state.backendCodeLines = result.codeLines;
+            rememberNodeOutputVars(result.codeLines);
         } catch (error) {
             if (requestToken !== state.requestToken) return;
             state.backendError = `后端 runtime 暂不可用，已回退到前端 mock：${error.message}`;

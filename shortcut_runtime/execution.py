@@ -58,7 +58,8 @@ def execute_debug_run(
     user_inputs: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
     ordered = get_ordered_nodes(workflow)
-    readable_output_vars = build_shortcuts2python_output_vars(workflow)
+    debug_view = build_shortcuts2python_debug_view(workflow)
+    readable_output_vars = debug_view["output_vars"]
     execution_ids = _get_execution_ids(ordered, selected_node_id, mode)
     variables: Dict[str, Any] = {}
     outputs_by_uuid: Dict[str, Any] = {}
@@ -188,7 +189,7 @@ def execute_debug_run(
         "mode": mode,
         "selected_node_id": selected_node_id,
         "trace": trace,
-        "code_lines": build_shortcuts2python_code_lines(workflow),
+        "code_lines": debug_view["code_lines"],
         "final_output": _last_executed_output(trace),
         "phone_state_changes": phone_state_changes,
     }
@@ -196,19 +197,31 @@ def execute_debug_run(
 
 def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Render workflow code through shortcuts2python and map lines back to node ids."""
+    return build_shortcuts2python_debug_view(workflow)["code_lines"]
+
+
+def build_shortcuts2python_debug_view(workflow: Dict[str, Any]) -> Dict[str, Any]:
+    """Render code lines and readable output variables in one shortcuts2python pass."""
     actions, node_actions = _build_shortcut_actions(workflow, include_markers=True)
 
     if not actions:
-        return [
-            {"text": "import datetime", "node_id": None},
-            {"text": "", "node_id": None},
-            {"text": "# No executable Shortcut actions.", "node_id": None},
-        ]
+        return {
+            "code_lines": [
+                {"text": "import datetime", "node_id": None},
+                {"text": "", "node_id": None},
+                {"text": "# No executable Shortcut actions.", "node_id": None},
+            ],
+            "output_vars": {},
+        }
 
     try:
         code = convert_shortcut({"WFWorkflowActions": actions}) or ""
     except Exception as exc:
-        return _build_fallback_code_lines(workflow, exc)
+        fallback_output_vars = _fallback_output_vars(workflow)
+        return {
+            "code_lines": _build_fallback_code_lines(workflow, exc),
+            "output_vars": fallback_output_vars,
+        }
 
     node_output_vars = _node_output_vars_from_actions(node_actions)
     mapped_lines: List[Dict[str, Any]] = []
@@ -226,19 +239,15 @@ def build_shortcuts2python_code_lines(workflow: Dict[str, Any]) -> List[Dict[str
             }
         )
 
-    return mapped_lines
+    return {
+        "code_lines": mapped_lines,
+        "output_vars": node_output_vars or _fallback_output_vars(workflow),
+    }
 
 
 def build_shortcuts2python_output_vars(workflow: Dict[str, Any]) -> Dict[str, str]:
     """Return the readable output variable name used by shortcuts2python for each node."""
-    actions, node_actions = _build_shortcut_actions(workflow, include_markers=False)
-    if not actions:
-        return {}
-    try:
-        convert_shortcut({"WFWorkflowActions": actions})
-    except Exception:
-        return _fallback_output_vars(workflow)
-    return _node_output_vars_from_actions(node_actions) or _fallback_output_vars(workflow)
+    return build_shortcuts2python_debug_view(workflow)["output_vars"]
 
 
 def _build_shortcut_actions(
