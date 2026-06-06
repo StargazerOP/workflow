@@ -723,6 +723,11 @@ body.debug-trace-resizing .debug-trace-resizer::before {
     background: #93c5fd;
 }
 
+body.debug-trace-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
 .debug-pane-title {
     flex: 0 0 auto;
     padding: 10px 12px;
@@ -765,7 +770,7 @@ body.debug-trace-collapsed .trace-pane {
 body.debug-trace-collapsed .trace-pane-title {
     height: 100%;
     padding: 8px 0;
-    justify-content: flex-start;
+    justify-content: center;
     writing-mode: vertical-rl;
     text-orientation: mixed;
 }
@@ -880,6 +885,16 @@ body.debug-trace-collapsed .debug-trace-resizer {
 
 .debug-code-line.continuation .debug-line-text {
     color: #bfdbfe;
+}
+
+.debug-code-line.soft-wrap {
+    min-height: 16px;
+}
+
+.debug-code-line.soft-wrap .debug-line-text {
+    color: #93c5fd;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .debug-code-line.active {

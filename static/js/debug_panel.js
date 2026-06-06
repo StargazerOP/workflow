@@ -185,7 +185,7 @@
             const text = line.text || '';
             const openParen = text.indexOf('(');
             const closeParen = text.lastIndexOf(')');
-            const shouldSplit = text.length > 120 && openParen > 0 && closeParen > openParen;
+            const shouldSplit = text.length > 96 && openParen > 0 && closeParen > openParen;
             if (!shouldSplit) {
                 expanded.push(line);
                 return;
@@ -202,15 +202,45 @@
 
             expanded.push({ text: prefix, nodeId: line.nodeId });
             parts.forEach((part, index) => {
+                const wrappedParts = wrapLongArgument(part.trim());
+                const comma = index === parts.length - 1 ? '' : ',';
                 expanded.push({
-                    text: `    ${part.trim()}${index === parts.length - 1 ? '' : ','}`,
+                    text: `    ${wrappedParts.length === 1 ? `${wrappedParts[0]}${comma}` : wrappedParts[0]}`,
                     nodeId: line.nodeId,
                     continuation: true
+                });
+                wrappedParts.slice(1).forEach((wrappedPart, wrappedIndex) => {
+                    const isLastWrappedPart = wrappedIndex === wrappedParts.length - 2;
+                    expanded.push({
+                        text: `        ${wrappedPart}${isLastWrappedPart ? comma : ''}`,
+                        nodeId: line.nodeId,
+                        continuation: true,
+                        softWrap: true
+                    });
                 });
             });
             expanded.push({ text: suffix, nodeId: line.nodeId, continuation: true });
         });
         return expanded;
+    }
+
+    function wrapLongArgument(text, maxLength = 108) {
+        if (text.length <= maxLength) return [text];
+        const chunks = [];
+        let rest = text;
+        while (rest.length > maxLength) {
+            const windowText = rest.slice(0, maxLength);
+            const breakAt = Math.max(
+                windowText.lastIndexOf('_'),
+                windowText.lastIndexOf('.'),
+                windowText.lastIndexOf(' ')
+            );
+            const index = breakAt > 32 ? breakAt + 1 : maxLength;
+            chunks.push(rest.slice(0, index));
+            rest = rest.slice(index);
+        }
+        if (rest) chunks.push(rest);
+        return chunks;
     }
 
     function splitTopLevelArguments(text) {
@@ -275,7 +305,7 @@
 
         lines.push({ text: '', nodeId: null });
         lines.push({ text: '    return variables, phone_state', nodeId: null });
-        return lines;
+        return expandCodeLines(lines);
     }
 
     function renderNodeList() {
@@ -312,8 +342,9 @@
         container.innerHTML = state.codeLines.map((line, index) => {
             const active = line.nodeId && line.nodeId === state.selectedNodeId ? ' active' : '';
             const continuation = line.continuation ? ' continuation' : '';
+            const softWrap = line.softWrap ? ' soft-wrap' : '';
             const nodeAttr = line.nodeId ? ` data-node-id="${line.nodeId}"` : '';
-            return `<span class="debug-code-line${active}${continuation}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
+            return `<span class="debug-code-line${active}${continuation}${softWrap}${line.text ? '' : ' blank'}"${nodeAttr}><span class="debug-line-number">${index + 1}</span><span class="debug-line-text">${escapeHtml(line.text)}</span></span>`;
         }).join('');
     }
 
