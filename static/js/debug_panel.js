@@ -14,7 +14,8 @@
         backendCodeLines: [],
         nodeOrder: [],
         revealTimer: null,
-        requestToken: 0
+        requestToken: 0,
+        codeRequestToken: 0
     };
 
     function getNodes() {
@@ -177,6 +178,26 @@
                 })))
                 : []
         };
+    }
+
+    async function requestBackendCode() {
+        const response = await fetch('/api/debug/code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                workflow: window.workflowData || {}
+            })
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+            throw new Error(payload.error || `Debug code renderer returned ${response.status}`);
+        }
+        return Array.isArray(payload.code_lines)
+            ? expandCodeLines(payload.code_lines.map(line => ({
+                text: line.text || '',
+                nodeId: line.node_id || line.nodeId || null
+            })))
+            : [];
     }
 
     function expandCodeLines(lines) {
@@ -444,6 +465,22 @@
         revealCodeForSelectedNode();
     }
 
+    async function refreshBackendCode() {
+        if (!state.enabled) return;
+        const requestToken = ++state.codeRequestToken;
+        try {
+            const codeLines = await requestBackendCode();
+            if (requestToken !== state.codeRequestToken) return;
+            state.backendCodeLines = codeLines;
+            renderAll();
+        } catch (error) {
+            if (requestToken !== state.codeRequestToken) return;
+            state.backendError = `代码转换暂不可用，已回退到前端 mock：${error.message}`;
+            state.backendCodeLines = [];
+            renderAll();
+        }
+    }
+
     function getRunModeLabel() {
         if (state.runMode === 'node') return 'Run Node';
         if (state.runMode === 'to-current') return 'Run To Here';
@@ -519,6 +556,7 @@
         if (state.enabled) {
             state.traceCollapsed = true;
             renderAll();
+            refreshBackendCode();
         }
         else {
             state.maximized = false;
@@ -686,7 +724,10 @@
             state.hasRun = false;
             state.trace = [];
             state.backendCodeLines = [];
-            if (state.enabled) renderAll();
+            if (state.enabled) {
+                renderAll();
+                refreshBackendCode();
+            }
         });
     });
 

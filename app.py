@@ -19,7 +19,7 @@ try:
 except ImportError:
     BGEM3FlagModel = None
 
-from shortcut_runtime.execution import execute_debug_run
+from shortcut_runtime.execution import build_shortcuts2python_code_lines, execute_debug_run
 
 
 class OnnxBGEM3Model:
@@ -736,6 +736,24 @@ def debug_run_workflow():
         return jsonify({
             'error': f'{type(exc).__name__}: {exc}',
             'trace': [],
+        }), 500
+
+
+@app.route('/api/debug/code', methods=['POST'])
+def debug_code_workflow():
+    try:
+        payload = request.get_json(force=True) or {}
+        workflow_data = payload.get('workflow') or {}
+        if not isinstance(workflow_data, dict) or 'nodes' not in workflow_data:
+            return jsonify({'error': 'workflow.nodes is required'}), 400
+        return jsonify({
+            'code_lines': build_shortcuts2python_code_lines(workflow_data),
+        })
+    except Exception as exc:
+        logging.exception("Debug code rendering failed")
+        return jsonify({
+            'error': f'{type(exc).__name__}: {exc}',
+            'code_lines': [],
         }), 500
 
 
