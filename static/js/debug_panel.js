@@ -16,7 +16,8 @@
         nodeOrder: [],
         revealTimer: null,
         requestToken: 0,
-        codeRequestToken: 0
+        codeRequestToken: 0,
+        shortcutInputValue: ''
     };
 
     function getNodes() {
@@ -155,7 +156,7 @@
         });
     }
 
-    async function requestBackendTrace(mode) {
+    async function requestBackendTrace(mode, userInputs = {}) {
         const response = await fetch('/api/debug/run', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -163,7 +164,7 @@
                 workflow: window.workflowData || {},
                 selected_node_id: state.selectedNodeId,
                 mode,
-                user_inputs: {}
+                user_inputs: userInputs
             })
         });
         const payload = await response.json();
@@ -542,6 +543,33 @@
         return 'Run All';
     }
 
+    function containsExtensionInput(value) {
+        if (!value || typeof value !== 'object') return false;
+        if (Array.isArray(value)) return value.some(containsExtensionInput);
+        if (value.Type === 'ExtensionInput') return true;
+        if (value.Value && containsExtensionInput(value.Value)) return true;
+        return Object.values(value).some(containsExtensionInput);
+    }
+
+    function needsShortcutInputForRun(mode) {
+        const executionIds = getExecutionIds(mode);
+        return state.nodeOrder.some(({ id, node }) => {
+            if (!executionIds.has(id)) return false;
+            return containsExtensionInput(node.tool?.params || {});
+        });
+    }
+
+    function collectUserInputsForRun(mode) {
+        if (!needsShortcutInputForRun(mode)) return {};
+        const nextValue = window.prompt(
+            '当前运行范围需要 Shortcut 输入。请输入用于模拟执行的输入内容：',
+            state.shortcutInputValue || ''
+        );
+        if (nextValue === null) return null;
+        state.shortcutInputValue = nextValue;
+        return { shortcut_input: nextValue };
+    }
+
     async function executeMode(mode) {
         if (!state.nodeOrder.length) {
             state.nodeOrder = getOrderedNodes();
@@ -549,6 +577,8 @@
         if (!state.selectedNodeId && state.nodeOrder.length) {
             state.selectedNodeId = state.nodeOrder[0].id;
         }
+        const userInputs = collectUserInputsForRun(mode);
+        if (userInputs === null) return;
         state.runMode = mode;
         state.traceCollapsed = false;
         state.hasRun = true;
@@ -560,7 +590,7 @@
         renderAll();
         updateRunModeButtons();
         try {
-            const result = await requestBackendTrace(mode);
+            const result = await requestBackendTrace(mode, userInputs);
             if (requestToken !== state.requestToken) return;
             state.trace = result.trace;
             state.backendCodeLines = result.codeLines;
