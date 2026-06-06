@@ -512,10 +512,6 @@
 
     function selectNode(nodeId) {
         state.selectedNodeId = nodeId;
-        if (state.runMode === 'node' || state.runMode === 'to-current') {
-            executeMode(state.runMode);
-            return;
-        }
         renderNodeList();
         renderCode();
         renderTrace();
@@ -652,7 +648,7 @@
             traceToggleButton.innerHTML = state.traceCollapsed
                 ? '<i class="fas fa-window-restore"></i>'
                 : '<i class="fas fa-window-minimize"></i>';
-            traceToggleButton.title = state.traceCollapsed ? '展开模拟执行结果' : '最小化模拟执行结果';
+            traceToggleButton.title = state.traceCollapsed ? '展开执行结果' : '最小化执行结果';
             traceToggleButton.setAttribute('aria-label', traceToggleButton.title);
             traceToggleButton.classList.toggle('active', state.traceCollapsed);
         }
