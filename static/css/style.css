@@ -968,6 +968,37 @@ body.debug-trace-collapsed .debug-trace-resizer {
     line-height: 1.45;
 }
 
+.debug-trace-error-card {
+    padding: 10px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fff7f7;
+}
+
+.debug-trace-error-card h4 {
+    color: #991b1b;
+}
+
+.debug-error-reason {
+    margin-bottom: 6px;
+    color: #7f1d1d;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.debug-error-suggestion {
+    margin-bottom: 8px;
+    color: #b45309;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.debug-trace-error-card .debug-json {
+    max-height: 150px;
+    background: #fff1f2;
+}
+
 .debug-trace-section {
     margin-top: 12px;
 }

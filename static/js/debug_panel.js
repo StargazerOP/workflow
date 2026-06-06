@@ -460,11 +460,21 @@
             return;
         }
 
+        const errorBlock = trace.error ? `
+            <div class="debug-trace-section debug-trace-error-card">
+                <h4>Run Error</h4>
+                ${trace.error.reason ? `<div class="debug-error-reason">${escapeHtml(trace.error.reason)}</div>` : ''}
+                ${trace.error.suggestion ? `<div class="debug-error-suggestion">${escapeHtml(trace.error.suggestion)}</div>` : ''}
+                <pre class="debug-json">${escapeHtml(JSON.stringify(trace.error, null, 2))}</pre>
+            </div>
+        ` : '';
+
         container.innerHTML = `
             ${state.backendError ? `<div class="debug-runtime-error">${escapeHtml(state.backendError)}</div>` : ''}
             <span class="debug-trace-status ${trace.status === 'error' ? 'error' : (trace.status === 'warning' ? 'warning' : '')}">${trace.status}</span>
             <span class="debug-trace-mode">${escapeHtml(getRunModeLabel())}</span>
             ${trace.output_var ? `<span class="debug-trace-mode">var ${escapeHtml(trace.output_var)}</span>` : ''}
+            ${errorBlock}
             <div class="debug-trace-section">
                 <h4>Input</h4>
                 <pre class="debug-json">${escapeHtml(JSON.stringify(trace.input, null, 2))}</pre>
@@ -481,12 +491,6 @@
                 <h4>Phone State Change</h4>
                 <pre class="debug-json">${escapeHtml(JSON.stringify(trace.state_change, null, 2))}</pre>
             </div>
-            ${trace.error ? `
-                <div class="debug-trace-section">
-                    <h4>Error</h4>
-                    <pre class="debug-json">${escapeHtml(JSON.stringify(trace.error, null, 2))}</pre>
-                </div>
-            ` : ''}
         `;
     }
 
