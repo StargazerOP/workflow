@@ -565,72 +565,15 @@ python -m ai_assistant --base-url "https://your-service.com/v1" --api-key "your-
 
 ## 📝 更新日志
 
-- 2026-06-07 `a66d4da` Restructure README changelog from commit history
-- 2026-06-07 `9d7161f` Update README for debug runtime workflow
-- 2026-06-06 `5ae84cf` Infer shortcut input hints for debug runs
-- 2026-06-06 `a6374ef` Prompt for shortcut input during debug runs
-- 2026-06-06 `50ba290` Expand debug results on explicit run
-- 2026-06-06 `78270eb` Require explicit debug run button clicks
-- 2026-06-06 `77a216b` Promote debug run errors in trace view
-- 2026-06-06 `1b74c09` Resolve Shortcut text tokens in debug runtime
-- 2026-06-06 `63fe15f` Harden debug runtime parameter adaptation
-- 2026-06-06 `0976a42` Align debug code output variable names
-- 2026-06-06 `f820800` Add node headers to debug code view
-- 2026-06-06 `1df13d8` Load shortcuts2python code before debug execution
-- 2026-06-06 `8512bd4` Polish debug trace resizing and code readability
-- 2026-06-06 `35b0d04` Refine debug trace layout and code wrapping
-- 2026-06-06 `dff28b0` Add collapsible debug trace pane
-- 2026-06-06 `875b06d` Harden shortcuts2python debug code rendering
-- 2026-06-06 `77bd037` Map shortcuts2python code to debug nodes
-- 2026-06-06 `751578f` Connect debug panel to mock runtime
-- 2026-06-05 `bc5e3b0` Integrate PrepStation runtime assets
-- 2026-06-03 `710a4b5` Reveal selected debug code block
-- 2026-06-03 `3c76f13` Enable dragging function blocks as groups
-- 2026-06-03 `44be835` Scale collapsed branch blocks by layout span
-- 2026-06-02 `cadd1d0` Auto fit collapsed block text
-- 2026-06-02 `6d2a271` Refine collapsed function block overlay
-- 2026-06-02 `4aafe76` Increase collapsed function block readability
-- 2026-06-02 `be39173` Improve workflow debug UI and project structure
-- 2026-04-21 `34ad378` “4.21”
-- 2026-02-05 `3fa16d7` 整合generate
-- 2026-02-04 `b7d6df1` 模块化三大输出模式
-- 2026-02-01 `c266e01` 添加语义搜索器（路径要改）
-- 2026-01-22 `68a8ce9` 1
-- 2026-01-22 `64fa2a1` generate工作流、流式回答
-- 2025-12-13 `dc18769` 新增一句话描述
-- 2025-12-12 `a26266c` Merge branch 'master' of https://gitee.com/test123_17_0/workflow good
-- 2025-12-05 `229b5f9` 节点预测-优化
-- 2025-12-04 `8799022` 解决冲突
-- 2025-12-04 `f15ad2b` 功能块细节优化
-- 2025-12-02 `418c62f` 合并预测和功能块模式
-- 2025-11-24 `aefb812` 冲突修复
-- 2025-11-24 `2395fa7` 功能块功能
-- 2025-11-13 `1aa2ed1` 导出快捷指令
-- 2025-11-10 `186319e` ai智能推荐action(1)
-- 2025-11-10 `f8844be` 修改explain部分的ai逻辑
-- 2025-10-30 `a40cc25` Merge branch 'master' of https://gitee.com/test123_17_0/workflow
-- 2025-10-30 `0589d13` WFControlFlowMode和repeat内部显示
-- 2025-10-29 `dbeb75e` 处理冲突
-- 2025-10-29 `4d4d3c1` 实现工作流demo2和引用关联
-- 2025-10-25 `7ca5ba7` 优化了条件节点的显示（不显示else if节点）
-- 2025-10-16 `743902b` 实现属性封装与工作流demo1
-- 2025-10-13 `01c5fea` workflow_new.js 的拆分
-- 2025-10-13 `63e9429` WFControlFlowMode为1的修改
-- 2025-09-24 `e960a4a` 修改了循环action的创建逻辑
-- 2025-09-22 `c0e1792` 解决新工作流中不同节点的变量引用问题
-- 2025-09-22 `010a859` 修复了新建空白工作流编辑后无法保存的bug
-- 2025-09-22 `cbf7a71` Merge branch 'master' of https://gitee.com/test123_17_0/workflow
-- 2025-09-20 `83a0834` 新增推荐工具功能
-- 2025-09-17 `07d3473` 详情面板INPUT可下拉修改
-- 2025-09-15 `86b5880` 增加control-z功能
-- 2025-09-14 `877bc62` 连接到大语言模型
-- 2025-09-10 `c960305` 合入ui_tmp的样式修改
-- 2025-09-03 `de4a755` 修改节点卡片样式，但呈现字段暂未调试好
-- 2025-09-01 `d2a3850` 菜单和标题栏样式修改合入
-- 2025-09-01 `189aaf2` 删除第二层目录
-- 2025-08-28 `ad48b10` 王凌云上传
-- 2025-08-14 `8026079` 更新到最新版本
-- 2025-08-14 `10c9805` Initial commit
+- **2026-06**：完成 Mock Execution Debug Console 主线，接入 PrepStation runtime、节点级运行、三种运行模式、代码联动、错误定位和输入提示。
+- **2026-04**：整理阶段性演示版本，为后续系统展示保留稳定节点。
+- **2026-02**：完善生成链路，加入语义搜索器，并模块化工具推荐、解释和生成三类输出。
+- **2026-01**：接入工作流生成与流式回答，让 AI 助手从静态推荐走向交互式生成。
+- **2025-12**：合并节点预测与功能块模式，优化功能块细节、节点预测和一句话描述。
+- **2025-11**：完善 AI explain、智能 action 推荐、功能块视图，并支持导出 Apple Shortcuts。
+- **2025-10**：重构前端主逻辑，完善控制流、属性封装、示例工作流、引用关联和条件/循环节点显示。
+- **2025-09**：完成基础交互建设，包括菜单样式、节点卡片、LLM 接入、撤销、详情面板、工具推荐和变量引用。
+- **2025-08**：初始化项目并建立工作流可视化编辑器的基础工程。
 
 ---
 
