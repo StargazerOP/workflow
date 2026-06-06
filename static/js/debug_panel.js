@@ -556,6 +556,7 @@
         state.backendError = null;
         state.trace = [];
         const requestToken = ++state.requestToken;
+        applyLayoutState();
         renderAll();
         updateRunModeButtons();
         try {
