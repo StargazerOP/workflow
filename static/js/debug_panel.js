@@ -559,11 +559,94 @@
         });
     }
 
+    function getExecutedNodes(mode) {
+        const executionIds = getExecutionIds(mode);
+        return state.nodeOrder.filter(({ id }) => executionIds.has(id));
+    }
+
+    function inferShortcutInputSpec(mode) {
+        const executedNodes = getExecutedNodes(mode);
+        const actionNames = executedNodes
+            .filter(({ node }) => containsExtensionInput(node.tool?.params || {}))
+            .map(({ node }) => node.tool?.name || node.type || '')
+            .join(' ');
+        const downstreamNames = executedNodes
+            .map(({ node }) => node.tool?.name || node.type || '')
+            .join(' ');
+        const haystack = `${actionNames} ${downstreamNames}`.toLowerCase();
+
+        const rules = [
+            {
+                test: /detect\.link|downloadurl|openurl|url/,
+                type: 'URL / 含链接文本',
+                example: 'https://example.com',
+                help: '当前流程会检测或下载链接，请输入一个 URL，或一段包含 URL 的文本。'
+            },
+            {
+                test: /detect\.images|selectphoto|photo|image|wallpaper|savetocameraroll/,
+                type: '图片 / 图片路径',
+                example: 'C:\\\\Users\\\\...\\\\Pictures\\\\sample.jpg',
+                help: '当前流程会处理图片，请输入图片路径、图片 URL，或可代表图片的 mock 文本。'
+            },
+            {
+                test: /file|documentpicker|folder/,
+                type: '文件 / 文件路径',
+                example: 'C:\\\\Users\\\\...\\\\Downloads\\\\sample.pdf',
+                help: '当前流程会处理文件，请输入本地文件路径或文件 URL。'
+            },
+            {
+                test: /dictionary|json/,
+                type: '字典 / JSON',
+                example: '{"title":"demo","count":3}',
+                help: '当前流程会解析字典，请输入 JSON 对象或键值文本。'
+            },
+            {
+                test: /choosefromlist|getitemfromlist|list|count/,
+                type: '列表 / 多行文本',
+                example: '["item 1","item 2","item 3"]',
+                help: '当前流程会处理列表，请输入 JSON 数组，或用换行分隔多个项目。'
+            },
+            {
+                test: /date|timebetween|calendar/,
+                type: '日期 / 时间',
+                example: '2026-06-06 10:30',
+                help: '当前流程会处理日期，请输入日期或日期时间字符串。'
+            },
+            {
+                test: /contact|phone|email|message/,
+                type: '联系人 / 通讯信息',
+                example: '{"name":"Alice","email":"alice@example.com"}',
+                help: '当前流程会处理联系人或通讯信息，请输入姓名、邮箱、手机号，或 JSON 对象。'
+            },
+            {
+                test: /location|maps|placemark|weather/,
+                type: '位置 / 地址',
+                example: 'Cupertino, CA',
+                help: '当前流程会处理位置，请输入地址、地点名称，或经纬度。'
+            }
+        ];
+
+        const matched = rules.find(rule => rule.test.test(haystack));
+        return matched || {
+            type: '文本',
+            example: '用于模拟执行的输入文本',
+            help: '当前流程需要外部 Shortcut 输入，请输入一段文本作为 mock 输入。'
+        };
+    }
+
     function collectUserInputsForRun(mode) {
         if (!needsShortcutInputForRun(mode)) return {};
+        const spec = inferShortcutInputSpec(mode);
         const nextValue = window.prompt(
-            '当前运行范围需要 Shortcut 输入。请输入用于模拟执行的输入内容：',
-            state.shortcutInputValue || ''
+            [
+                '当前运行范围需要 Shortcut 输入。',
+                `推断输入类型：${spec.type}`,
+                spec.help,
+                `示例：${spec.example}`,
+                '',
+                '请输入用于模拟执行的输入内容：'
+            ].join('\n'),
+            state.shortcutInputValue || spec.example
         );
         if (nextValue === null) return null;
         state.shortcutInputValue = nextValue;
